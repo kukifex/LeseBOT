@@ -1,6 +1,6 @@
 /* Service Worker: legt alle Dateien der App auf dem Geraet ab, damit sie ohne Internet laeuft.
    Bei jeder neuen Fassung VERSION hochzaehlen (gleich wie LB.VERSION in js/kern.js) – sonst bleibt das iPad auf dem alten Stand. */
-var VERSION = '0.3.1';
+var VERSION = '0.3.2';
 var CACHE = 'lesebot-' + VERSION;
 var DATEIEN = [
     './',
@@ -128,6 +128,17 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
     if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) { return; }
+    /* Startseite und App-Symbole: zuerst aus dem Netz (frische Fassung, frisches Symbol beim Hinzufuegen zum Home-Bildschirm),
+       nur ohne Netz aus dem Speicher. Bis 0.3.1 kam alles zuerst aus dem Speicher – dann sah das Geraet die alte Seite mit den
+       alten, kaputten Symbolen, bis zweimal neu geladen wurde (22.12.2026). Alles andere: zuerst aus dem Speicher (schnell, offline). */
+    var pfad = new URL(e.request.url).pathname;
+    if (e.request.mode === 'navigate' || /\/(index\.html)?$/.test(pfad) || /\/img\/symbol-|manifest\.webmanifest$/.test(pfad)) {
+        e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(function (antwort) {
+            if (antwort && antwort.ok) { var kopie = antwort.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, kopie); }); }
+            return antwort;
+        }).catch(function () { return caches.match(e.request, { ignoreSearch: true }).then(function (t) { return t || caches.match('index.html'); }); }));
+        return;
+    }
     e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (treffer) {
         return treffer || fetch(e.request);
     }));
