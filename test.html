@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>LeseBot – Tests</title>
+<link rel="stylesheet" href="css/robot.css">
+<link rel="stylesheet" href="css/schrift.css">
+<link rel="stylesheet" href="css/app.css">
+<!-- CSS -->
+<link rel="stylesheet" href="css/s-detektiv.css">
+<link rel="stylesheet" href="css/s-disco.css">
+<link rel="stylesheet" href="css/s-extras.css">
+<link rel="stylesheet" href="css/s-familie.css">
+<link rel="stylesheet" href="css/s-funk.css">
+<link rel="stylesheet" href="css/s-gelaende.css">
+<link rel="stylesheet" href="css/s-hockey.css">
+<link rel="stylesheet" href="css/s-huepf.css">
+<link rel="stylesheet" href="css/s-labyrinth.css">
+<link rel="stylesheet" href="css/s-lack.css">
+<link rel="stylesheet" href="css/s-mine.css">
+<link rel="stylesheet" href="css/s-mixer.css">
+<link rel="stylesheet" href="css/s-programm.css">
+<link rel="stylesheet" href="css/s-regen.css">
+<link rel="stylesheet" href="css/s-rennen.css">
+<link rel="stylesheet" href="css/s-schatz.css">
+<link rel="stylesheet" href="css/s-schmiede.css">
+<link rel="stylesheet" href="css/s-terminal.css">
+<link rel="stylesheet" href="css/s-tor.css">
+<link rel="stylesheet" href="css/s-turm.css">
+<!-- /CSS -->
+<style>
+    html, body { overflow: auto; height: auto; }
+    #buehne { position: relative; inset: auto; width: 900px; height: 600px; margin: 8px; outline: 1px solid #456; }
+    #aus { font: 14px/1.35 Consolas, monospace; padding: 8px; white-space: pre-wrap; columns: 2; }
+    .ok { color: #7dff8a; } .nein { color: #ff6b5a; font-weight: 700; } #summe { font: 700 22px Consolas, monospace; padding: 8px; }
+</style>
+</head>
+<body>
+<div id="summe">läuft …</div>
+<div id="aus"></div>
+<div id="buehne"></div>
+<script src="js/kern.js"></script>
+<script src="js/robot.js"></script>
+<script src="js/teile/kopf.js"></script>
+<script src="js/teile/visier.js"></script>
+<script src="js/teile/torso.js"></script>
+<script src="js/teile/kern.js"></script>
+<script src="js/teile/arme.js"></script>
+<script src="js/teile/haende.js"></script>
+<script src="js/teile/schultern.js"></script>
+<script src="js/teile/beine.js"></script>
+<script src="js/teile/fuesse.js"></script>
+<script src="js/teile/ruecken.js"></script>
+<script src="js/inhalt.js"></script>
+<script src="js/speicher.js"></script>
+<script src="js/lernen.js"></script>
+<script src="js/belohnung.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/statistik.js"></script>
+<script src="js/app.js"></script>
+<script src="js/spiele.js"></script>
+<script src="js/hangar.js"></script>
+<script src="js/eltern.js"></script>
+<script src="js/kampagne.js"></script>
+<!-- SPIELE -->
+<script src="js/spiele/kran.js"></script>
+<script src="js/spiele/jetpack.js"></script>
+<script src="js/spiele/detektiv.js"></script>
+<script src="js/spiele/disco.js"></script>
+<script src="js/spiele/funk.js"></script>
+<script src="js/spiele/gelaende.js"></script>
+<script src="js/spiele/hockey.js"></script>
+<script src="js/spiele/huepf.js"></script>
+<script src="js/spiele/labyrinth.js"></script>
+<script src="js/spiele/lack.js"></script>
+<script src="js/spiele/mine.js"></script>
+<script src="js/spiele/mixer.js"></script>
+<script src="js/spiele/programm.js"></script>
+<script src="js/spiele/regen.js"></script>
+<script src="js/spiele/rennen.js"></script>
+<script src="js/spiele/schatz.js"></script>
+<script src="js/spiele/schmiede.js"></script>
+<script src="js/spiele/terminal.js"></script>
+<script src="js/spiele/tor.js"></script>
+<script src="js/spiele/turm.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/familie.js"></script>
+<!-- /SPIELE -->
+<script>
+/* Tests im Browser (kein Node auf dem Entwicklungsrechner). Aufruf: test.html?demo=1 – dann ohne Datenbank.
+   Ergebnis steht als Liste auf der Seite; tools\Shot.ps1 macht ein Bild davon. */
+(function () {
+    var aus = document.getElementById('aus'), n = 0, f = 0;
+    function t(name, bed, info) {
+        n++; if (!bed) { f++; }
+        var z = document.createElement('div'); z.className = bed ? 'ok' : 'nein';
+        z.textContent = (bed ? 'ok   ' : 'FEHLER ') + name + (bed || info == null ? '' : ' → ' + info); aus.appendChild(z);
+    }
+    function gleich(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    function klick(el) { el.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+    function warte(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    function logik() {
+        var I = LB.inhalt, R = LB.robot, S = LB.stand, i, a;
+        /* Zeichen */
+        t('braucht Schuh', gleich(I.braucht('Schuh'), ['sch', 'u', 'dh']), I.braucht('Schuh'));
+        t('braucht Sonne', gleich(I.braucht('Sonne'), ['s', 'o', 'n', 'dd', 'e']), I.braucht('Sonne'));
+        t('braucht Stern', gleich(I.braucht('Stern'), ['st', 'e', 'r', 'n']), I.braucht('Stern'));
+        t('braucht Laster (st in der Mitte = s, t)', gleich(I.braucht('Laster'), ['l', 'a', 's', 't', 'e', 'r']), I.braucht('Laster'));
+        t('braucht Katze', gleich(I.braucht('Katze'), ['k', 'a', 'tz', 'e']), I.braucht('Katze'));
+        t('braucht Feuer', gleich(I.braucht('Feuer'), ['f', 'eu', 'e', 'r']), I.braucht('Feuer'));
+        t('braucht Biene', gleich(I.braucht('Biene'), ['b', 'ie', 'n', 'e']), I.braucht('Biene'));
+        t('braucht Uhr', gleich(I.braucht('Uhr'), ['u', 'dh', 'r']), I.braucht('Uhr'));
+        t('braucht Kirsche', gleich(I.braucht('Kirsche'), ['k', 'i', 'r', 'sch', 'e']), I.braucht('Kirsche'));
+        t('sch ist nicht s+c+h', !I.lesbar('Schaf', ['s', 'c', 'h', 'a', 'f']));
+        t('Lama lesbar mit l a m', I.lesbar('Lama', ['l', 'a', 'm']));
+        t('Lupe nicht lesbar ohne p', !I.lesbar('Lupe', ['l', 'u', 'e']));
+        var ids = {}, dopp = [];
+        I.WOERTER.forEach(function (w) { if (ids[w.id]) { dopp.push(w.id); } ids[w.id] = 1; });
+        t('Wort-IDs eindeutig (' + I.WOERTER.length + ' Wörter)', !dopp.length, dopp.join(','));
+        t('Silben ergeben das Wort', I.WOERTER.every(function (w) { return w.silben.join('') === w.text; }),
+            I.WOERTER.filter(function (w) { return w.silben.join('') !== w.text; }).map(function (w) { return w.text; }).join(','));
+        var alle = I.alleZeichen();
+        t('alle Wörter mit allen Zeichen lesbar', I.woerter(alle).length === I.WOERTER.length,
+            I.WOERTER.filter(function (w) { return !I.lesbar(w.text, alle); }).map(function (w) { return w.text + ':' + w.g.join('|'); }).join(' '));
+        t('kleiner Stand m a l o i: Wörter', I.woerter(['m', 'a', 'l', 'o', 'i']).length >= 3, I.woerter(['m', 'a', 'l', 'o', 'i']).map(function (w) { return w.text; }).join(','));
+
+        /* Aufgaben: je Stufe und Buchstabenstand */
+        [['alle', alle], ['m a l o i', ['m', 'a', 'l', 'o', 'i']], ['m a l o i s e n r t u', ['m', 'a', 'l', 'o', 'i', 's', 'e', 'n', 'r', 't', 'u']]].forEach(function (fall) {
+            S.grapheme.bekannt = fall[1];
+            LB.lernen.moeglich().forEach(function (st) {
+                var fehler = [], rnd = LB.zufall(7);
+                S.einstellungen.lesestufe = st;
+                for (i = 0; i < 300; i++) {
+                    a = LB.lernen.aufgabe('kran', {}, rnd);
+                    if (!a) { fehler.push('keine Aufgabe'); break; }
+                    var okZahl = a.optionen.filter(function (o) { return o.ok; }).length, txt = {};
+                    if (okZahl !== 1) { fehler.push(a.zielText + ': ' + okZahl + ' richtige'); }
+                    if (a.optionen.length < 3) { fehler.push(a.zielText + ': nur ' + a.optionen.length + ' Kisten'); }
+                    a.optionen.forEach(function (o) {
+                        if (txt[o.text]) { fehler.push(a.zielText + ': doppelt ' + o.text); } txt[o.text] = 1;
+                        if (!I.lesbar(o.text, fall[1])) { fehler.push('nicht lesbar: ' + o.text); }
+                        a.optionen.forEach(function (p) { if (st === 'wort' && I.verwechselbar(o.text, p.text)) { fehler.push('verwechselbar: ' + o.text + '/' + p.text); } });
+                    });
+                    if (a.zettel.text && !I.lesbar(a.zettel.text, fall[1])) { fehler.push('Zettel nicht lesbar: ' + a.zettel.text); }
+                }
+                t('Aufgaben ' + st + ' bei [' + fall[0] + ']', !fehler.length, fehler.slice(0, 4).join(' | '));
+            });
+        });
+        S.grapheme.bekannt = []; S.einstellungen.lesestufe = 'auto';
+        t('ohne Buchstaben: keine Stufe, keine Aufgabe', LB.lernen.stufe('kran') === null && LB.lernen.aufgabe('kran') === null);
+        S.grapheme.bekannt = alle;
+
+        /* Stufe steigt nach guter Runde, faellt nach schlechter */
+        S.einstellungen.lesestufe = 'auto'; S.lernen.stufe.kran = 'silbe'; S.lernen.verlauf = { 'kran:silbe': [1, 1, 1, 1, 1] };
+        t('Stufe hoch nach 5 Treffern', LB.lernen.rundeEnde('kran') === 'wort');
+        S.lernen.verlauf = { 'kran:wort': [0, 0, 1, 0, 0, 0] };
+        t('Stufe runter nach vielen Fehlgriffen', LB.lernen.rundeEnde('kran') === 'silbe');
+        S.lernen.stufe.kran = 'wort'; S.lernen.verlauf = {};
+
+        /* Belohnung */
+        var vorher = S.besitz.length;
+        t('Starter: 30 Teile (3 Stile × 10 Plätze)', vorher === 30 || Object.keys(R.alle).length < 300, vorher);
+        S.bauplan = null; S.angebot = null; S.zellen = 0; S.zeigen = [];
+        var ang = LB.belohnung.angebot();
+        t('Angebot: 3 fehlende Teile', ang.length === 3 && ang.every(function (id) { return !LB.belohnung.hat(id); }), ang.join(','));
+        LB.belohnung.waehle(ang[0]);
+        var bed = S.bauplan.bedarf, fertig = null;
+        for (i = 0; i < bed; i++) { fertig = LB.belohnung.schritt(); }
+        t('Bauplan fertig nach ' + bed + ' Zellen', fertig === ang[0] && LB.belohnung.hat(ang[0]) && S.besitz.length === vorher + 1);
+        LB.belohnung.schritt(); LB.belohnung.schritt();
+        t('Zellen ohne Bauplan werden angespart', S.zellen === 2 && S.bauplan === null);
+        var ang2 = LB.belohnung.angebot(); LB.belohnung.waehle(ang2[0]);
+        t('Angesparte Zellen fließen in den neuen Bauplan', S.bauplan && S.bauplan.fort === 2 && S.zellen === 0);
+        S.akku = 0; for (i = 0; i < 9; i++) { LB.belohnung.leseRundeFertig(); }
+        t('Akku hat eine Obergrenze', S.akku === S.einstellungen.akkuMax);
+        var k1 = LB.belohnung.kapsel('test'), einmal = S.besitz.filter(function (x) { return x === k1; }).length;
+        t('Kapsel bringt ein neues Teil genau einmal', !!k1 && einmal === 1);
+        var menge = {}; S.besitz.forEach(function (x) { menge[x] = (menge[x] || 0) + 1; });
+        t('Kein Teil doppelt im Besitz', Object.keys(menge).every(function (x) { return menge[x] === 1; }));
+        t('Besitz nur aus vorhandenen Teilen', S.besitz.every(function (x) { return !!R.teil(x); }));
+
+        /* Teile-Katalog */
+        var gesamt = Object.keys(R.alle).length;
+        t('Katalog: 300 Teile (jetzt ' + gesamt + ')', gesamt === 300, gesamt);
+        t('Je Platz 30', R.REIHE.every(function (p) { return (R.jePlatz[p] || []).length === 30; }), R.REIHE.map(function (p) { return p + ':' + (R.jePlatz[p] || []).length; }).join(' '));
+        t('Jetpack-Teil vorhanden', !!R.teil('ruecken-flieger-s'));
+
+        /* Auswertung */
+        var ev = [], T0 = Date.now() - 3600000;
+        function e(typ, d, dt) { d.t = T0 + dt; d.typ = typ; d.sid = 's1'; ev.push(d); }
+        e('ansicht', { name: 'kran', art: 'lesen', ms: 120000 }, 0); e('ansicht', { name: 'jetpack', art: 'spass', ms: 60000 }, 1);
+        for (i = 0; i < 10; i++) {
+            e('versuch', { spiel: 'kran', stufe: 'wort', ziel: 'Lupe', wahl: i < 7 ? 'Lupe' : 'Lampe', ok: i < 7, nr: 1, ms: i < 7 ? 4000 : 900, pos: i % 4, posOk: 1 }, 10 + i);
+            e('lesemoment', { spiel: 'kran', stufe: 'wort', art: 'bild-wort', item: 'w-lupe', ziel: 'Lupe', selbst: i < 7, versuche: i < 7 ? 1 : 2, hilfe: false, ms: 4000, g: ['l', 'u', 'p', 'e'] }, 30 + i);
+        }
+        e('runde', { spiel: 'kran', art: 'lesen', n: 5, selbst: 4, ms: 90000, abbruch: false }, 50);
+        e('spass', { spiel: 'jetpack', ms: 45000, punkte: 23, kapsel: true, rempler: 2 }, 60);
+        var r = LB.statistik.rechne(ev, S);
+        t('Auswertung: 10 Lesemomente, 7 selbst', r.gesamt.lesemomente === 10 && r.gesamt.selbst === 7);
+        t('Auswertung: Zeit Lesen 2 min, Spaß 1 min', r.gesamt.msLesen === 120000 && r.gesamt.msSpass === 60000);
+        t('Auswertung: Fehlgriff Lupe → Lampe 3-mal', r.verwechslung['Lupe → Lampe'] === 3);
+        t('Auswertung: schnelle Fehlgriffe 3', r.raten.schnellFalsch === 3 && r.raten.falschErst === 3);
+        t('Auswertung: Darstellung ohne Fehler', LB.statistik.html(r).length > 500 && LB.statistik.text(r).indexOf('Lesemomente 10') > 0);
+    }
+
+    /* Durchlauf mit echten Klicks: eine Runde Frachtkran, einmal absichtlich daneben */
+    function ablauf() {
+        var S = LB.stand, B = document.getElementById('buehne');
+        LB.app.ohneZwischen = true;      /* Extra, Codewort und Gutschein haben eigene Tests (tests\t-*.js) */
+        S.grapheme.bekannt = LB.inhalt.alleZeichen(); S.einstellungen.lesestufe = 'wort'; S.einstellungen.runde = 3; S.einstellungen.ton = false; S.einstellungen.sprache = false;
+        S.akku = 0; S.bauplan = { id: 'ruecken-flieger-s', fort: 0, bedarf: 3 }; S.zeigen = []; S.besitz = S.besitz.filter(function (x) { return x !== 'ruecken-flieger-s'; });
+        var vorher = S.zaehler.lesemomente;
+        LB.app.zeige('kran');
+        function eine(falschZuerst) {
+            var kisten = LB.qa('.kr-kiste', B), gut = -1, schlecht = -1, zettel = LB.q('.kr-zinhalt', B).textContent;
+            var p = Promise.resolve();
+            /* richtige Kiste ueber den Inhalt finden: Bild- oder Wortvergleich mit der Wortliste */
+            kisten.forEach(function (k, i) {
+                var s = LB.q('.schild', k).textContent, w = LB.inhalt.WOERTER.filter(function (x) { return x.text === s || x.bild === s; })[0];
+                var passt = w && (w.text === zettel || w.bild === zettel);
+                if (passt) { gut = i; } else if (schlecht < 0) { schlecht = i; }
+            });
+            if (falschZuerst) {
+                p = p.then(function () { klick(kisten[schlecht]); klick(LB.q('.greif', B)); return warte(3800); });
+            }
+            return p.then(function () { klick(kisten[gut]); klick(LB.q('.greif', B)); return warte(2700); });
+        }
+        /* Warten: nach 12 s sagt Piko die Anleitung noch einmal, nach 30 s kommt die Hilfe (beides wird mitgeschrieben) */
+        return warte(300).then(function () {
+            t('Anleitung: Ohr-Knopf vorhanden', !!LB.q('.rd-ohr', B));
+            klick(LB.q('.rd-ohr', B));
+            return warte(31500);
+        }).then(function () {
+            t('Warten: Hilfe leuchtet nach 30 s', !!LB.q('.kr-kiste.tipp', B));
+            return LB.speicher.ereignisse();
+        }).then(function (ev) {
+            var an = ev.filter(function (x) { return x.typ === 'anleitung'; }), hi = ev.filter(function (x) { return x.typ === 'hilfe' && x.grund === 'wartezeit'; });
+            t('Warten: Anleitung 1-mal von Hand, 2-mal von selbst', an.filter(function (x) { return !x.auto; }).length === 1 && an.filter(function (x) { return x.auto; }).length === 2, JSON.stringify(an.map(function (x) { return x.auto; })));
+            t('Warten: Hilfe wegen Wartezeit mitgeschrieben', hi.length === 1, hi.length);
+            return eine(false);
+        }).then(function () { return eine(true); }).then(function () { return eine(false); }).then(function () {
+            t('Ablauf: Runde endet mit Ergebnis-Bild', !!LB.q('.ergebnis', B));
+            t('Ablauf: 3 Lesemomente gezählt', S.zaehler.lesemomente === vorher + 3, S.zaehler.lesemomente - vorher);
+            t('Ablauf: Akku geladen', S.akku === 1, S.akku);
+            t('Ablauf: Jetpack-Teil gebaut', LB.belohnung.hat('ruecken-flieger-s'));
+            t('Ablauf: Spiel freigeschaltet', LB.belohnung.spiele().filter(function (x) { return x.id === 'jetpack'; })[0].frei);
+            klick(LB.q('[data-w]', B));
+            return warte(200);
+        }).then(function () {
+            t('Ablauf: danach „Neues Teil“', LB.app.aktuell() === 'teil');
+            klick(LB.q('[data-an]', B));
+            return warte(200);
+        }).then(function () {
+            t('Ablauf: Teil angebaut', S.robot.teile.ruecken === 'ruecken-flieger-s');
+            t('Ablauf: danach Bauplan-Wahl', LB.app.aktuell() === 'wahl');
+            klick(LB.q('.wahlkarte', B));
+            return warte(900);
+        }).then(function () {
+            t('Ablauf: zurück im Hangar mit neuem Bauplan', LB.app.aktuell() === 'hangar' && !!S.bauplan);
+            /* Bewegung: die Animationen sind da und veraendern die Figur (auf Zeitpunkt 400 ms gespult) */
+            var arm = LB.q('.hg-robot .rb-arm', B), anim = arm ? arm.getAnimations() : [];
+            anim.forEach(function (x) { x.pause(); x.currentTime = 1400; });
+            var m = arm ? getComputedStyle(arm).transform : 'none';
+            t('Bewegung: Arm-Animation läuft im Hangar', anim.length > 0 && m !== 'none' && m !== 'matrix(1, 0, 0, 1, 0, 0)', anim.length + ' / ' + m);
+            t('Ablauf: Karte zählt den Einsatz', S.kampagne.mission === 1, S.kampagne.mission);
+            klick(LB.q('[data-halle]', B));
+            return warte(200);
+        }).then(function () {
+            t('Ablauf: Spielhalle zeigt Jetpack offen', !!LB.q('[data-id="jetpack"]', B));
+            klick(LB.q('[data-id="jetpack"]', B));
+            return warte(300);
+        }).then(function () {
+            t('Ablauf: Jetpack startet und kostet einen Akku', LB.app.aktuell() === 'jetpack' && S.akku === 0);
+            LB.app.zeige('werkstatt');
+            klick(LB.q('[data-platz="beine"]', B));
+            var karten = LB.qa('.karte:not(.zu)', B);
+            klick(karten[karten.length - 1]);
+            t('Ablauf: Umbau in der Werkstatt', karten.length >= 3 && S.robot.teile.beine === karten[karten.length - 1].dataset.teil);
+            return LB.speicher.ereignisse();
+        }).then(function (ev) {
+            var typen = {}; ev.forEach(function (x) { typen[x.typ] = (typen[x.typ] || 0) + 1; });
+            t('Ereignisse: versuch 4, lesemoment 3, runde 1', typen.versuch === 4 && typen.lesemoment === 3 && typen.runde === 1, JSON.stringify(typen));
+            t('Ereignisse: teil, bauplan, umbau, ansicht vorhanden', typen.teil >= 1 && typen.bauplan >= 1 && typen.umbau >= 2 && typen.ansicht >= 1, JSON.stringify(typen));
+            LB.app.zeige('eltern', { test: true, id: 'auswertung' });
+            return warte(400);
+        }).then(function () {
+            t('Elternbereich: Auswertung wird angezeigt', LB.qa('.st-tab', B).length >= 5, LB.qa('.st-tab', B).length);
+        });
+    }
+
+    function start() {
+        if (!LB.stand) { return setTimeout(start, 50); }
+        try { logik(); } catch (x) { t('Logik-Tests abgebrochen', false, x.message + ' ' + (x.stack || '').split('\n')[1]); }
+        ablauf().catch(function (x) { t('Ablauf abgebrochen', false, x.message + ' ' + (x.stack || '').split('\n')[1]); }).then(function () {
+            t('Keine Programmfehler', !LB.fehler.length, LB.fehler.join(' | '));
+            var s = document.getElementById('summe');
+            s.textContent = (f ? 'FEHLER: ' + f + ' von ' + n : 'ALLE ' + n + ' TESTS GRÜN') + '  ·  Teile ' + Object.keys(LB.robot.alle).length;
+            s.className = f ? 'nein' : 'ok';
+        });
+    }
+    window.addEventListener('load', function () { setTimeout(start, 100); });
+})();
+</script>
+</body>
+</html>

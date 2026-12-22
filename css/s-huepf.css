@@ -1,0 +1,8 @@
+/* Huepf-Turm: der Roboter ist ein Element ueber der Leinwand (Groesse setzt huepf.js je nach Turmbreite) */
+.hu-rob { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; transform-origin: 50% 100%;
+    filter: drop-shadow(0 0 12px rgba(41, 230, 255, .7)); }
+.hu-rob svg { width: 100%; height: 100%; display: block; }
+/* der Tipp steht sonst mitten auf dem Roboter, der hier unten startet */
+.sp-huepf .sp-tipp { bottom: 30%; }
+.hu-hoehe { position: absolute; right: 14px; top: 78px; padding: 2px 14px; border-radius: 16px; background: rgba(8, 12, 26, .6);
+    border: 2px solid rgba(255, 255, 255, .65); font: 900 26px var(--spiel); text-shadow: 0 2px 0 #000; pointer-events: none; }

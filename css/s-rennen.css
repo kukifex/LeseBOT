@@ -1,0 +1,16 @@
+/* Robo-Rennen (Spass-Spiel): Roboter und Gegner liegen als Elemente zwischen zwei Canvas-Schichten (Strasse unten, Effekte oben). */
+.sp-rennen .rn-rob, .sp-rennen .rn-geg { position: absolute; left: 0; top: 0; aspect-ratio: 400 / 530; pointer-events: none; will-change: transform; }
+.sp-rennen .rn-rob > svg.rb, .sp-rennen .rn-geg > svg.rb { width: 100%; height: 100%; display: block; }
+.sp-rennen .rn-fx { pointer-events: none; z-index: 4; }
+
+/* Eigene Stapel-Ebene: die Figuren (z-index 1 bis 4) bleiben unter der Punkteleiste und der Ende-Tafel des Rahmens */
+.sp-rennen .sp-feld { isolation: isolate; }
+
+/* Der eigene Roboter dreht sich um seine Mitte (Oel), Gegner wachsen von den Fuessen aus heran */
+.sp-rennen .rn-rob { z-index: 2; transform-origin: 50% 62%; filter: drop-shadow(0 0 10px rgba(41, 230, 255, .55)); }
+.sp-rennen .rn-rob.rn-blink { opacity: .5; }
+.sp-rennen .rn-rob.rn-turbo { filter: drop-shadow(0 0 18px #29e6ff) drop-shadow(0 14px 10px rgba(41, 230, 255, .7)); }
+.sp-rennen .rn-geg { display: none; z-index: 1; transform-origin: 50% 100%; }
+
+/* Der Tipp des Rahmens soll nicht auf dem Roboter liegen */
+.sp-rennen .sp-tipp { bottom: auto; top: 40%; }

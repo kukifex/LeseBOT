@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>LeseBOT</title>
+<meta name="theme-color" content="#0d1426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LeseBOT">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="css/robot.css">
+<link rel="stylesheet" href="css/schrift.css">
+<link rel="stylesheet" href="css/app.css">
+<!-- CSS -->
+<link rel="stylesheet" href="css/s-detektiv.css">
+<link rel="stylesheet" href="css/s-disco.css">
+<link rel="stylesheet" href="css/s-extras.css">
+<link rel="stylesheet" href="css/s-familie.css">
+<link rel="stylesheet" href="css/s-funk.css">
+<link rel="stylesheet" href="css/s-gelaende.css">
+<link rel="stylesheet" href="css/s-hockey.css">
+<link rel="stylesheet" href="css/s-huepf.css">
+<link rel="stylesheet" href="css/s-labyrinth.css">
+<link rel="stylesheet" href="css/s-lack.css">
+<link rel="stylesheet" href="css/s-mine.css">
+<link rel="stylesheet" href="css/s-mixer.css">
+<link rel="stylesheet" href="css/s-programm.css">
+<link rel="stylesheet" href="css/s-regen.css">
+<link rel="stylesheet" href="css/s-rennen.css">
+<link rel="stylesheet" href="css/s-schatz.css">
+<link rel="stylesheet" href="css/s-schmiede.css">
+<link rel="stylesheet" href="css/s-terminal.css">
+<link rel="stylesheet" href="css/s-tor.css">
+<link rel="stylesheet" href="css/s-turm.css">
+<!-- /CSS -->
+</head>
+<body>
+<div id="buehne"></div>
+<script src="js/kern.js"></script>
+<script src="js/robot.js"></script>
+<script src="js/teile/kopf.js"></script>
+<script src="js/teile/visier.js"></script>
+<script src="js/teile/torso.js"></script>
+<script src="js/teile/kern.js"></script>
+<script src="js/teile/arme.js"></script>
+<script src="js/teile/haende.js"></script>
+<script src="js/teile/schultern.js"></script>
+<script src="js/teile/beine.js"></script>
+<script src="js/teile/fuesse.js"></script>
+<script src="js/teile/ruecken.js"></script>
+<script src="js/inhalt.js"></script>
+<script src="js/speicher.js"></script>
+<script src="js/lernen.js"></script>
+<script src="js/belohnung.js"></script>
+<script src="js/ton.js"></script>
+<script src="js/statistik.js"></script>
+<script src="js/app.js"></script>
+<script src="js/spiele.js"></script>
+<script src="js/hangar.js"></script>
+<script src="js/eltern.js"></script>
+<script src="js/kampagne.js"></script>
+<!-- SPIELE -->
+<script src="js/spiele/kran.js"></script>
+<script src="js/spiele/jetpack.js"></script>
+<script src="js/spiele/detektiv.js"></script>
+<script src="js/spiele/disco.js"></script>
+<script src="js/spiele/funk.js"></script>
+<script src="js/spiele/gelaende.js"></script>
+<script src="js/spiele/hockey.js"></script>
+<script src="js/spiele/huepf.js"></script>
+<script src="js/spiele/labyrinth.js"></script>
+<script src="js/spiele/lack.js"></script>
+<script src="js/spiele/mine.js"></script>
+<script src="js/spiele/mixer.js"></script>
+<script src="js/spiele/programm.js"></script>
+<script src="js/spiele/regen.js"></script>
+<script src="js/spiele/rennen.js"></script>
+<script src="js/spiele/schatz.js"></script>
+<script src="js/spiele/schmiede.js"></script>
+<script src="js/spiele/terminal.js"></script>
+<script src="js/spiele/tor.js"></script>
+<script src="js/spiele/turm.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/familie.js"></script>
+<!-- /SPIELE -->
+<script>
+/* Nur fuer die Entwicklung: dev.html?mit=js/spiele/x.js,css/s-x.css,tests/t-x.js&demo=1&schirm=x
+   laedt zusaetzliche Dateien, bevor die App startet. LB.testlog(text, ok) schreibt gut sichtbar auf die Seite. */
+(function () {
+    var p = new URLSearchParams(location.search);
+    (p.get('mit') || '').split(',').filter(Boolean).forEach(function (f) {
+        if (/\.css$/.test(f)) { document.write('<link rel="stylesheet" href="' + f + '">'); }
+        else { document.write('<script src="' + f + '"><\/script>'); }
+    });
+    window.addEventListener('error', function (e) { if (window.parent !== window) { window.parent.postMessage({ lb: 1, seite: location.search, text: 'SKRIPTFEHLER ' + e.message + ' @' + String(e.filename).split('/').pop() + ':' + e.lineno, ok: false }, '*'); } });
+    window.addEventListener('unhandledrejection', function (e) { if (window.parent !== window) { window.parent.postMessage({ lb: 1, seite: location.search, text: 'SKRIPTFEHLER Promise ' + String(e.reason && e.reason.message || e.reason), ok: false }, '*'); } });
+    window.LB.testlog = function (text, ok) {
+        var d = document.getElementById('testlog');
+        if (!d) { d = document.createElement('pre'); d.id = 'testlog'; d.style.cssText = 'position:fixed;right:0;top:0;z-index:98;margin:0;padding:6px 8px;max-width:46%;background:rgba(0,0,0,.82);color:#fff;font:13px/1.3 Consolas,monospace;white-space:pre-wrap;pointer-events:none'; document.body.appendChild(d); }
+        if (window.parent !== window) { window.parent.postMessage({ lb: 1, seite: location.search, text: String(text), ok: ok }, '*'); }
+        /* Ampel oben links: gruen = bisher alles in Ordnung, rot = mindestens ein Fehler. tools\Test-Spiele.ps1 liest die Farbe aus dem Bild. */
+        var a = document.getElementById('ampel');
+        if (!a) { a = document.createElement('div'); a.id = 'ampel'; a.style.cssText = 'position:fixed;left:0;top:0;width:64px;height:64px;z-index:99;font:700 18px/64px Consolas,monospace;text-align:center;color:#000;background:#888;pointer-events:none'; a.dataset.ok = '0'; a.dataset.nein = '0'; document.body.appendChild(a); }
+        if (ok === true) { a.dataset.ok = String(+a.dataset.ok + 1); } else if (ok === false) { a.dataset.nein = String(+a.dataset.nein + 1); }
+        a.style.background = +a.dataset.nein ? '#ff0000' : (+a.dataset.ok ? '#00ff00' : '#888'); a.textContent = +a.dataset.nein ? a.dataset.nein : a.dataset.ok;
+        var z = document.createElement('div'); z.style.color = ok === false ? '#ff6b5a' : (ok === true ? '#7dff8a' : '#fff'); z.textContent = (ok === false ? 'FEHLER ' : (ok === true ? 'ok ' : '')) + text; d.appendChild(z);
+    };
+})();
+</script>
+</body>
+</html>

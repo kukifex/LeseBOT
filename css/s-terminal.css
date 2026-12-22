@@ -1,0 +1,126 @@
+/* Geheimwort-Terminal (Spiel 'terminal'). Alle Klassen beginnen mit .te- */
+.rd-terminal { background: linear-gradient(#0d1426, #1a2748 62%, #101830); }
+
+/* Zaehler und Fundstreifen oben */
+.rd-terminal .rd-mitte { gap: 14px; justify-content: flex-start; padding-left: 8px; overflow: hidden; }
+.te-zaehler { flex: none; padding: 6px 18px; white-space: nowrap; }
+.te-zaehler .lesetext { font-size: 34px; }
+.te-zaehler b { font-size: 46px; color: #0a7285; }
+.te-streifen { flex: 1; min-width: 0; display: flex; gap: 6px; overflow: hidden; white-space: nowrap; font-size: 36px; line-height: 1.25;
+    -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
+
+/* ---------- Hangar-Szene ---------- */
+.te-szene { flex: 1; min-height: 0; position: relative; overflow: hidden; background:
+    radial-gradient(ellipse at 50% 112%, #2a4aa8 0, transparent 58%),
+    repeating-linear-gradient(90deg, transparent 0 118px, rgba(255, 255, 255, .035) 118px 122px); }
+.te-szene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: repeating-linear-gradient(90deg, #39486f 0 40px, #2c3859 40px 80px); border-top: 3px solid #0e1420; }
+.te-rob { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 12px; height: 74%; aspect-ratio: 400 / 530; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .5)); z-index: 2; }
+.te-rob svg { width: 100%; height: 100%; display: block; }
+.te-auf { position: absolute; left: 50%; top: 7%; width: 0; height: 0; pointer-events: none; }
+
+/* Bildkarten rechts: nur Bild */
+.te-karten { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 5; }
+.te-karte { width: 84px; height: 84px; border-radius: 18px; background: #fffdf2; border: 4px solid #5d7fd6; box-shadow: 0 5px 0 #0a1020; font-size: 50px; line-height: 1; }
+.te-karte:active { transform: translateY(3px); box-shadow: 0 2px 0 #0a1020; }
+.te-karte.an { border-color: var(--neon); box-shadow: 0 5px 0 #0a1020, 0 0 0 4px var(--neon), 0 0 24px var(--neon); }
+/* gewaehlte Karte: das Bild gross als Leuchtbild links */
+.te-holo { position: absolute; left: 4%; top: 50%; width: min(60%, 26vw, 250px); max-height: 92%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; z-index: 1;
+    display: flex; align-items: center; justify-content: center; border: 4px dashed var(--neon);
+    background: radial-gradient(circle, rgba(41, 230, 255, .3), rgba(41, 230, 255, .06) 70%); box-shadow: 0 0 34px rgba(41, 230, 255, .5); }
+.te-holo[hidden] { display: none; }
+.te-holo span { font-size: min(17vh, 15vw, 150px); line-height: 1; }
+.te-holo.plopp span { animation: te-plopp .35s cubic-bezier(.2, 1.7, .4, 1); }
+@keyframes te-plopp { from { transform: scale(.3); opacity: 0; } }
+
+/* ---------- Wirkungen ---------- */
+.te-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+.te-e { position: absolute; line-height: 1; font-size: min(19vh, 140px); white-space: nowrap; }
+.te-e i, .te-e b { font-style: normal; font-weight: 400; display: inline-block; }
+.te-e-regen { top: -22%; animation: te-fall 1.5s ease-in both; }
+@keyframes te-fall { from { top: -22%; transform: rotate(-20deg); } to { top: 112%; transform: rotate(140deg); } }
+.te-e-plopp { left: 50%; top: 8%; margin-left: -.5em; animation: te-plopp .5s cubic-bezier(.2, 1.7, .4, 1) both, te-weg .4s 2s forwards; z-index: 1; }
+@keyframes te-weg { to { opacity: 0; transform: scale(1.6); } }
+.te-e-lauf { left: 100%; bottom: 12px; animation: te-quer 2.5s linear both; }
+@keyframes te-quer { from { left: 100%; } to { left: -24%; } }
+.te-e-lauf i { transform-origin: 50% 100%; animation: te-watschel .26s ease-in-out infinite alternate; }
+@keyframes te-watschel { from { transform: rotate(-9deg); } to { transform: rotate(9deg) translateY(-12px); } }
+.te-e-flitz { left: 100%; bottom: 12px; animation: te-quer 1.15s cubic-bezier(.7, 0, .9, .5) .25s both; }
+.te-e-flitz b { font-size: .55em; opacity: .85; vertical-align: 10%; }
+.te-e-huepf { left: -24%; bottom: 12px; animation: te-rueber 2.5s linear both; }
+@keyframes te-rueber { from { left: -24%; } to { left: 104%; } }
+.te-e-huepf i { animation: te-hops .36s cubic-bezier(.2, .6, .5, 1) infinite alternate; }
+@keyframes te-hops { from { transform: translateY(0) scaleY(.9); } to { transform: translateY(-21vh) scaleY(1.05); } }
+/* Kreisbahn, in die Breite gezogen: aussen strecken, innen wieder stauchen – das Ding selbst bleibt unverzerrt */
+.te-e-kreis { left: 50%; top: 46%; width: 0; height: 0; transform: scaleX(2.2); }
+.te-e-kreis u { position: absolute; left: 0; top: 0; width: 0; height: 0; text-decoration: none; animation: te-dreh 2.6s linear both; }
+@keyframes te-dreh { from { transform: rotate(-90deg); } to { transform: rotate(630deg); } }
+.te-e-kreis i { position: absolute; left: 0; top: 0; margin: -.5em 0 0 -.5em; font-size: .7em; animation: te-gegen 2.6s linear both; }
+@keyframes te-gegen { from { transform: translateX(var(--rad, 120px)) rotate(90deg) scaleX(.4545); } to { transform: translateX(var(--rad, 120px)) rotate(-630deg) scaleX(.4545); } }
+.te-e-hoch { left: 50%; margin-left: -.5em; bottom: 8px; animation: te-hoch 2.2s cubic-bezier(.6, 0, .9, .4) both; }
+@keyframes te-hoch { 0% { bottom: 8px; transform: rotate(0); } 12% { transform: rotate(-7deg) translateX(-8px); } 24% { transform: rotate(7deg) translateX(8px); } 36% { bottom: 8px; transform: rotate(0); } 100% { bottom: 125%; } }
+.te-e-riesig { left: 50%; top: 50%; margin: -.5em 0 0 -.5em; animation: te-riesig 2.5s ease-in-out both; }
+@keyframes te-riesig { 0% { transform: scale(.1) rotate(-25deg); } 25% { transform: scale(1.4) rotate(8deg); } 45% { transform: scale(1.2) rotate(-6deg); } 82% { transform: scale(2.2) rotate(5deg); opacity: 1; } 100% { transform: scale(3.4); opacity: 0; } }
+/* am Roboter: in den Haenden ueber dem Kopf, als Hut, im Gesicht (Groesse setzt das Spiel) */
+.te-e-halt { left: 0; top: 0; margin: -1.02em 0 0 -.5em; animation: te-plopp .5s cubic-bezier(.2, 1.8, .4, 1) both; }
+.te-e-hut { left: 0; top: 0; margin: -.72em 0 0 -.5em; animation: te-lande .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+.te-e-gesicht { left: 0; top: 0; margin: .12em 0 0 -.5em; font-size: .8em; animation: te-lande .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes te-lande { from { transform: translateY(-60vh) rotate(-30deg); } }
+/* Eis: der Roboter friert ein */
+.te-w-kalt .te-rob svg { filter: hue-rotate(165deg) saturate(.55) brightness(1.35); }
+.te-w-kalt .te-rob::after { content: ""; position: absolute; left: 4%; right: 4%; top: 2%; bottom: -1%; border-radius: 24px; background: linear-gradient(135deg, rgba(210, 245, 255, .55), rgba(140, 215, 255, .28) 50%, rgba(230, 250, 255, .5));
+    border: 4px solid rgba(255, 255, 255, .85); box-shadow: 0 0 26px rgba(160, 230, 255, .8); }
+/* Blitz, Sonne, Lampe …: die Halle leuchtet auf */
+.te-w-blitz::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(circle at 50% 45%, #fff, rgba(255, 240, 160, .8) 45%, rgba(255, 220, 90, .2));
+    animation: te-flacker 1.6s ease-out both; }
+@keyframes te-flacker { 0% { opacity: 0; } 8% { opacity: 1; } 20% { opacity: .15; } 32% { opacity: .9; } 100% { opacity: 0; } }
+
+/* ---------- Terminal ---------- */
+.te-term { flex: none; position: relative; z-index: 6; margin: 0 10px 10px; padding: 10px 10px 12px; border-radius: 22px; background: linear-gradient(#2e3956, #171f36); border: 4px solid #0e1420;
+    box-shadow: inset 0 0 0 3px #4a5a85, 0 -6px 26px rgba(41, 230, 255, .2); }
+.te-zeile { display: flex; gap: 10px; align-items: stretch; margin-bottom: 10px; }
+.te-schirm { flex: 1; min-width: 0; min-height: 80px; display: flex; align-items: center; padding: 4px 16px; border-radius: 14px; overflow: hidden;
+    background: repeating-linear-gradient(0deg, rgba(10, 80, 50, .06) 0 3px, transparent 3px 6px), #effff3; border: 4px solid #0e1420;
+    box-shadow: inset 0 0 20px rgba(20, 140, 80, .4), 0 0 0 3px #3ddc6a, 0 0 18px rgba(61, 220, 106, .5); transition: box-shadow .2s; }
+.te-schirm.treffer { box-shadow: inset 0 0 20px rgba(255, 190, 40, .5), 0 0 0 4px var(--gelb), 0 0 30px var(--gelb); }
+.te-schirm::before { content: "›"; flex: none; margin-right: 10px; font: 900 46px/1 var(--spiel); color: #12a06a; }
+.te-text { display: flex; font-size: calc(50px * var(--lesefaktor)); line-height: 1.15; letter-spacing: 0; white-space: nowrap; }
+/* jeder Buchstabe ein Element (blass / Schreibmarke / Verpuffen), aber in natuerlicher Breite: das Wort behaelt sein Wortbild */
+.te-text i { flex: none; min-width: .3em; padding: 0 1px; font-style: normal; text-align: center; }
+.te-text i.hier:not(.geist) { min-width: .62em; }
+.te-text i.geist { opacity: .27; }
+.te-text i.hier { box-shadow: inset 0 -7px 0 #12a06a; animation: te-blink 1s steps(2, jump-none) infinite; }
+@keyframes te-blink { to { box-shadow: inset 0 -7px 0 rgba(18, 160, 106, .15); } }
+.te-schirm.zisch .te-text i { opacity: .35; animation: te-zisch 1.1s ease-in both; }
+.te-schirm.zisch .te-text i:nth-child(odd) { --zy: -34px; --zr: -40deg; }
+@keyframes te-zisch { from { opacity: 1; } to { opacity: 0; transform: translateY(var(--zy, 34px)) rotate(var(--zr, 40deg)) scale(.4); } }
+.te-weg { flex: none; width: 80px; border-radius: 16px; background: linear-gradient(#3a5196, #263868); border: 3px solid #5d7fd6; box-shadow: 0 5px 0 #141d38; font-size: 34px; line-height: 1; }
+.te-weg:active { transform: translateY(4px); box-shadow: 0 1px 0 #141d38; }
+.knopf.los.te-los { flex: none; flex-direction: row; gap: 10px; min-width: 168px; min-height: 80px; padding: 4px 20px; box-shadow: 0 5px 0 #141d38; }
+.knopf.los.te-los .ic { font-size: 34px; } .knopf.los.te-los .wort { font-size: 36px; }
+.te-tasten { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+.te-t { flex: none; min-width: 58px; height: 58px; padding: 0 9px; border-radius: 12px; background: linear-gradient(#f7f9fd, #c9d3ea); color: var(--tinte); border: 3px solid #0e1420;
+    box-shadow: 0 4px 0 #0a1020; font: 700 30px/1 var(--lese); }
+.te-t.v { background: linear-gradient(#fff6cf, #ffd75a); }
+.te-t.g { min-width: 68px; background: linear-gradient(#e2faff, #8fe3f5); }
+.te-t:active { transform: translateY(3px); box-shadow: 0 1px 0 #0a1020; }
+.te-tasten.mittel .te-t { min-width: 66px; height: 64px; font-size: 34px; }
+.te-tasten.wenige { gap: 10px; }
+.te-tasten.wenige .te-t { min-width: 82px; height: 76px; font-size: 40px; border-radius: 16px; }
+
+/* Pikos Sprechblase ganz nach oben: Tastatur, Zeile und das, was der Roboter gerade hochhaelt, bleiben frei */
+body:has(.rd-terminal) .fx-blase { bottom: auto; top: 8px; left: 12px; right: 12px; margin: 0 auto; width: fit-content; max-width: 720px; transform: none; animation-name: te-blase; }
+@keyframes te-blase { from { transform: scale(.5); opacity: 0; } }
+
+@media (orientation: portrait) {
+    .te-zaehler .lesetext { font-size: 30px; } .te-zaehler b { font-size: 40px; } .te-zaehler { padding: 4px 12px; }
+    .te-streifen { font-size: 30px; }
+    .te-rob { height: 62%; }
+    .te-holo { top: 4%; transform: none; width: min(34%, 240px); }
+    .te-text { font-size: calc(44px * var(--lesefaktor)); }
+    .knopf.los.te-los { min-width: 140px; padding: 4px 12px; }
+    .te-weg { width: 70px; }
+}
+@media (max-height: 700px) {
+    .te-t { height: 56px; } .te-schirm { min-height: 64px; } .knopf.los.te-los { min-height: 64px; }
+    .te-text { font-size: calc(40px * var(--lesefaktor)); }
+}

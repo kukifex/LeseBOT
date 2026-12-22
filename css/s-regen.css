@@ -1,0 +1,25 @@
+/* Schrauben-Regen (Spass-Spiel): Figuren liegen als Elemente zwischen zwei Canvas-Schichten (Welt unten, Effekte oben). */
+.sp-regen .rg-rob, .sp-regen .rg-krakel { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.sp-regen .rg-fx { pointer-events: none; }
+
+/* Roboter: Fuesse = Drehpunkt, Arme halten den Magneten hoch */
+.sp-regen .rg-rob { aspect-ratio: 400 / 530; transform-origin: 50% 100%; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .45)); }
+.sp-regen .rg-rob > svg.rb { width: 100%; height: 100%; display: block; }
+.sp-regen .rg-rob .rb-arm { animation: none; transform: rotate(158deg); }
+.sp-regen .rg-rob.rg-blink { opacity: .5; }
+.sp-regen .rg-mag { position: absolute; left: 19%; width: 62%; bottom: 85.5%; aspect-ratio: 120 / 85; transform-origin: 50% 100%; transition: transform .2s, filter .2s;
+    filter: drop-shadow(0 0 8px rgba(41, 230, 255, .8)); }
+.sp-regen .rg-mag svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.sp-regen .rg-rob.rg-gross .rg-mag { transform: scale(1.4); filter: drop-shadow(0 0 16px #ffd23c); }
+
+/* Krakel in seiner Muell-Gondel; die Luke blinkt rot, bevor er etwas fallen laesst */
+.sp-regen .rg-kfig { position: absolute; left: 20%; top: 0; width: 60%; }
+.sp-regen .rg-kfig svg { width: 100%; display: block; }
+.sp-regen .rg-kfig span { display: block; text-align: center; font-size: 60px; }
+.sp-regen .rg-ufo { position: absolute; left: 0; bottom: 4%; width: 100%; display: block; overflow: visible; }
+.sp-regen .rg-luke { fill: #2a3342; }
+.sp-regen .rg-wirft .rg-luke { fill: #ff3b3b; filter: drop-shadow(0 0 8px #ff3b3b); }
+.sp-regen .rg-wirft .rg-ufo { filter: drop-shadow(0 6px 10px rgba(255, 59, 59, .8)); }
+
+/* Der Tipp des Rahmens soll nicht auf dem Roboter liegen */
+.sp-regen .sp-tipp { bottom: auto; top: 34%; }

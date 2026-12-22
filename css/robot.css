@@ -1,0 +1,50 @@
+/* Roboter-Baukasten: Farbklassen der Teile und Bewegungen des Geruests.
+   Jedes Teil ist SVG-Text und benutzt nur diese Klassen – nie eigene Farben. */
+.rb { overflow: visible; }
+.rb * { stroke: #0e1420; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.rb .a { fill: var(--c1, #e53935); }                 /* Hauptfarbe (waehlbar) */
+.rb .b { fill: var(--c2, #eceff4); }                 /* Zweitfarbe (waehlbar) */
+.rb .g { fill: var(--c3, #29e6ff); }                 /* Leuchtfarbe (waehlbar) */
+.rb .m { fill: #9aa7b8; }                            /* Metall hell */
+.rb .d { fill: #2a3342; }                            /* Metall dunkel */
+.rb .w { fill: #ffffff; }                            /* Weiss */
+.rb .y { fill: #ffc531; }                            /* Warngelb */
+.rb .r { fill: #ff5a3c; }                            /* Glut */
+.rb .e { fill: #8a5a3c; }                            /* Erde, Horn */
+.rb .t { fill: #bfe9ff; fill-opacity: .55; }         /* Glas */
+.rb .l { fill: none; stroke: var(--c3, #29e6ff); stroke-width: 4; }   /* Leuchtlinie */
+.rb .k { fill: none; }                               /* nur Umriss */
+.rb .s { fill: #000; opacity: .2; stroke: none; }    /* Schatten */
+.rb .h { fill: #fff; opacity: .28; stroke: none; }   /* Glanz */
+.rb .n { stroke: none; }                             /* ohne Umriss */
+
+/* Bewegung */
+.rb .g, .rb .l { animation: rb-glimm 2.4s ease-in-out infinite; }
+@keyframes rb-glimm { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+
+.rb-idle .rb-koerper { animation: rb-wipp 2.8s ease-in-out infinite; }
+.rb-idle .rb-arm { animation: rb-pendel 2.8s ease-in-out infinite; }
+.rb-idle .rb-kopf { animation: rb-nick 5.6s ease-in-out infinite; }
+@keyframes rb-wipp { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes rb-pendel { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(4deg); } }
+@keyframes rb-nick { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-5deg); } 95% { transform: rotate(4deg); } }
+
+.rb-jubel .rb-arm { animation: rb-hoch .5s ease-in-out infinite alternate; }
+.rb-jubel .rb-koerper { animation: rb-hops .5s ease-in-out infinite alternate; }
+@keyframes rb-hoch { from { transform: rotate(120deg); } to { transform: rotate(155deg); } }
+@keyframes rb-hops { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+
+.rb-flug .rb-arm { transform: rotate(28deg); }
+.rb-flug .rb-koerper { animation: rb-wipp 0.6s ease-in-out infinite; }
+
+.rb-wink .rb-armR .rb-arm { animation: rb-winken .35s ease-in-out infinite alternate; }
+@keyframes rb-winken { from { transform: rotate(125deg); } to { transform: rotate(160deg); } }
+
+.rb-einbau { animation: rb-einrasten .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes rb-einrasten { from { transform: scale(1.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .rb *, .rb { animation: none !important; }
+    .rb-jubel .rb-arm { transform: rotate(140deg); }      /* Pose bleibt, nur ohne Bewegung */
+    .rb-wink .rb-armR .rb-arm { transform: rotate(140deg); }
+}

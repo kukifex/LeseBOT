@@ -1,0 +1,5 @@
+/* nur fuer Bildschirmfotos: Elternbereich in voller Laenge zeigen */
+html, body { height: auto !important; overflow: visible !important; }
+#buehne { position: static !important; }
+.schirm, .eltern { height: auto !important; overflow: visible !important; }
+.el-inhalt { overflow: visible !important; }

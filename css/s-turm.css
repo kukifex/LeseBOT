@@ -1,0 +1,13 @@
+/* Spass-Spiel "Turmbau": Der Roboter haengt als Kran ueber der Leinwand; alles andere wird gezeichnet (js/spiele/turm.js). */
+.sp-turm .sp-feld { background: #3e8ce8; cursor: pointer; }
+.tu-rob { position: absolute; left: 0; top: 0; height: 180px; aspect-ratio: 400 / 530; pointer-events: none; will-change: transform;
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
+.tu-rob-i { width: 100%; height: 100%; }
+.tu-rob svg { width: 100%; height: 100%; display: block; }
+/* Freude (gut gelandet) und Schreck (Kiste purzelt): nur der innere Rahmen bewegt sich, die Flugbahn bleibt ruhig */
+.tu-froh { animation: tu-froh .5s ease-out; }
+.tu-ups { animation: tu-ups .55s ease-in-out; }
+@keyframes tu-froh { 0% { transform: scale(1); } 30% { transform: translateY(-14px) scale(1.14) rotate(-7deg); } 60% { transform: translateY(-4px) scale(1.06) rotate(6deg); } 100% { transform: scale(1); } }
+@keyframes tu-ups { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-11deg); } 45% { transform: rotate(9deg); } 70% { transform: rotate(-6deg); } }
+.sp-turm .sp-tipp { bottom: 30%; }
+@media (prefers-reduced-motion: reduce) { .tu-froh, .tu-ups { animation: none; } }

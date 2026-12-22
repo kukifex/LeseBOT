@@ -1,0 +1,395 @@
+/* Test fuer js/extras.js. Aufruf (nur als Datei, mit ?demo=1):
+   dev.html?demo=1&alles=1&mit=js/extras.js,css/s-extras.css,tests/t-extras.js&schirm=<name>
+     t-extras                     ganzer Durchlauf mit kuenstlichen Ereignissen und Klicks, Ergebnis als Liste
+     t-hangar[&hut=<hut-id>]      Hangar mit Hut, Aufkleber, Marke am Album und Hupe
+     t-album[&id=gross|feier|leer|erst] Album mit Funden (gross = ein Bild angetippt, feier = Seite voll, leer = noch nichts gefunden,
+                                  erst = mit Pikos Begruessung)
+     t-extra[&id=<extra-id>]      Bildschirm "Ein Extra!" (Vorgabe: hut-banane)
+     t-werk-extras, t-werk-merken die beiden Werkstatt-Reiter
+     t-zeigen[&id=tast|pose<n>]   Buehne (tast = Tastatur offen, pose3 = dreimal angetippt)
+     t-kontakt[&id=<kopf-id>]     Kontaktbogen: alle Huete und Aufkleber am Roboter; &hut=<hut-id> = ein Hut auf allen 30 Koepfen;
+                                  &sticker=<sticker-id> = ein Aufkleber auf allen 30 Koerpern; &breit=<px> = Zellenbreite
+     t-mass                       Messwerte der Koepfe fuer die Tabelle KOPF in extras.js */
+(function () {
+    'use strict';
+    var LB = window.LB, P = new URLSearchParams(location.search);
+    function X() { return LB.extras.stand(); }
+    function klick(el) { if (el) { el.dispatchEvent(new MouseEvent('click', { bubbles: true })); } return !!el; }
+    function buehne() { return document.getElementById('buehne'); }
+    function reiter(wort) { return LB.qa('.wk-reiter .reiter').filter(function (r) { return r.textContent.indexOf(wort) >= 0; })[0]; }
+    function lies(id) {       /* ein geloester Lesemoment ueber den echten Weg (lernen.js) */
+        var w = LB.inhalt.WOERTER.filter(function (x) { return x.id === id; })[0];
+        var a = LB.lernen.eigene({ spiel: 'test', stufe: 'wort', art: 'test', item: id, zielText: w ? w.text : id });
+        LB.lernen.versuch(a, 0); LB.lernen.geschafft(a);
+    }
+    function stil(css) { var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }
+
+    /* ---------- Vorbereitete Ansichten fuer Bildschirmfotos ---------- */
+    function fuelleAlbum() {
+        var rnd = LB.zufall(7), n = 0;
+        LB.inhalt.WOERTER.forEach(function (w) { if (rnd() < 0.42) { LB.extras.fund(w.id); n++; } });
+        X().neu = {};
+        ['w-lupe', 'w-roboter', 'w-ninja', 'w-schlüssel', 'w-krokodil'].forEach(function (id) { LB.extras.fund(id); });
+        X().album['w-roboter'].n = 6;
+        X().feier = [];
+    }
+    function gibViele() {
+        ['hut-banane', 'hut-krone', 'hut-topf', 'hut-propeller', 'hut-stirnband', 'sticker-blitz', 'sticker-flamme', 'sticker-eins', 'sticker-pfote',
+            'hupe-troete', 'hupe-ruelpser', 'hupe-boing', 'jubel-feuer', 'jubel-weltraum'].forEach(function (id) { LB.extras.gib(id, 'test'); });
+        X().frisch = { 'hut-stirnband': 1 };
+    }
+    LB.app.registriere('t-hangar', function () {
+        gibViele(); LB.extras.gib(P.get('hut') || 'hut-party', 'test');
+        LB.extras.trage('hut', P.get('hut') || 'hut-party'); LB.extras.trage('sticker', 'sticker-flamme');
+        ['w-lupe', 'w-lama', 'w-sofa'].forEach(function (id) { LB.extras.fund(id); });
+        LB.stand.gesehen.hangar = 1;
+        LB.app.zeige('hangar');
+    });
+    LB.app.registriere('t-album', function (B, d) {
+        if (d.id !== 'erst') { LB.stand.gesehen.album = 1; }
+        if (P.get('schrift')) { LB.stand.einstellungen.schrift = parseInt(P.get('schrift'), 10); LB.app.schriftSetzen(); }   /* &schrift=0|2: kleine / grosse Leseschrift */
+        if (P.get('seite')) { LB.extras.stand().seite = P.get('seite'); }
+        if (d.id !== 'leer') { fuelleAlbum(); }
+        LB.stand.robot.name = 'Mimo'; LB.extras.gib('hut-krone', 'test'); LB.extras.trage('hut', 'hut-krone');
+        if (d.id === 'feier') { LB.stand.besitz.pop(); LB.extras.seiteVon('w-hai').w.forEach(function (id) { LB.extras.fund(id); }); }
+        LB.app.zeige('album');
+        if (d.id === 'gross') { klick(LB.qa('.al-bild.da').filter(function (b) { return b.textContent.indexOf('Schlüssel') >= 0 || b.textContent.indexOf('Roboter') >= 0; })[0] || LB.q('.al-bild.da')); }
+    });
+    LB.app.registriere('t-extra', function (B, d) {
+        var id = d.id && LB.extras.VORRAT.some(function (x) { return x.id === d.id; }) ? d.id : 'hut-banane';
+        LB.extras.gib(id, 'test'); X().zeig.push(id);
+        LB.app.weiter();
+    });
+    LB.app.registriere('t-werk-extras', function () {
+        gibViele(); LB.extras.trage('hut', 'hut-banane'); LB.extras.trage('sticker', 'sticker-blitz'); LB.extras.trage('jubel', 'jubel-feuer');
+        LB.app.zeige('werkstatt'); klick(reiter('Extras'));
+    });
+    LB.app.registriere('t-werk-merken', function () {
+        var S = LB.stand;
+        gibViele(); LB.extras.trage('hut', 'hut-krone'); LB.extras.trage('sticker', 'sticker-eins');
+        LB.extras.merke(0);
+        S.robot.teile.kopf = 'kopf-ninja-s'; S.robot.teile.torso = 'torso-dino-s'; S.robot.farben.c1 = '#1e88e5'; S.robot.farben.c3 = '#7dff5a';
+        LB.extras.trage('hut', 'hut-propeller'); LB.extras.trage('sticker', null);
+        LB.extras.merke(1);
+        LB.app.zeige('werkstatt'); klick(reiter('Merken'));
+    });
+    LB.app.registriere('t-zeigen', function (B, d) {
+        var n, i;
+        gibViele(); LB.extras.trage('hut', P.get('hut') || 'hut-krone'); LB.extras.trage('sticker', 'sticker-blitz');
+        LB.stand.robot.name = d.id === 'ohne' ? '' : 'Mimo'; LB.stand.gesehen.zeigen = 1;
+        LB.app.zeige('zeigen');
+        if (d.id === 'tast') { klick(LB.q('.zg-name')); klick(LB.qa('.zg-taste').filter(function (t) { return t.dataset.z === 's'; })[0]); }
+        if (/^pose/.test(d.id || '')) { n = parseInt(d.id.slice(4), 10) || 1; for (i = 0; i < n; i++) { klick(LB.q('.zg-fig')); } }
+        /* &zeit=<ms>: Bewegungen der Figur an diese Stelle setzen (im Bildschirmfoto laufen sie sonst nicht weiter) */
+        if (P.get('zeit')) { setTimeout(function () { LB.q('.zg-fig').getAnimations({ subtree: true }).forEach(function (a) { a.pause(); a.currentTime = parseInt(P.get('zeit'), 10); }); }, 50); }
+    });
+
+    /* ---------- Kontaktbogen ---------- */
+    function robMit(kopf, hut, sticker, ausschnitt) {
+        var S = LB.stand, teile = JSON.parse(JSON.stringify(S.robot.teile)), s;
+        if (kopf) { teile.kopf = kopf; }
+        s = LB.robot.svg({ teile: teile, farben: S.robot.farben, extras: { hut: hut, sticker: sticker } }, { klasse: 'x' });
+        return ausschnitt ? s.replace('viewBox="-200 -260 400 530"', 'viewBox="' + ausschnitt + '"') : s;
+    }
+    LB.app.registriere('t-kontakt', function (B, d) {
+        var kopf = d.id && LB.robot.teil(d.id) ? d.id : LB.stand.robot.teile.kopf, hut = P.get('hut'), s = '';
+        var huete = LB.extras.VORRAT.filter(function (x) { return x.art === 'hut'; }), sticker = LB.extras.VORRAT.filter(function (x) { return x.art === 'sticker'; });
+        stil('.tk { height: 100%; overflow: auto; padding: 6px 8px; background: #1b2434; color: #dfe7f3; font: 12px/1.2 "Segoe UI", sans-serif; }' +
+            '.tk h3 { margin: 2px 0 4px; font-size: 14px; } .tk-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(' + (P.get('breit') || 104) + 'px, 1fr)); gap: 5px; margin-bottom: 6px; }' +
+            '.tk-z { background: #2b3850; border-radius: 8px; padding: 2px; text-align: center; overflow: hidden; } .tk-z svg { width: 100%; height: auto; display: block; }');
+        function zelle(svg, name) { return '<div class="tk-z">' + svg + LB.esc(name) + '</div>'; }
+        if (P.get('sticker')) {
+            s = '<h3>' + LB.esc(P.get('sticker')) + ' auf allen Körpern</h3><div class="tk-g">' + LB.robot.jePlatz.torso.map(function (t) {
+                var alt = LB.stand.robot.teile.torso, bildS;
+                LB.stand.robot.teile.torso = t.id; bildS = robMit(null, null, P.get('sticker'), '-105 -100 210 210'); LB.stand.robot.teile.torso = alt;
+                return zelle(bildS, t.id.slice(6));
+            }).join('') + '</div>';
+        } else if (hut) {
+            s = '<h3>' + LB.esc(hut) + ' auf allen Köpfen</h3><div class="tk-g">' + LB.robot.jePlatz.kopf.map(function (t) {
+                return zelle(robMit(t.id, hut, null, '-120 -335 240 290'), t.id.slice(5) + ' ' + LB.extras.kopfMass(t.id).join('/'));
+            }).join('') + '</div>';
+        } else {
+            s = '<h3>Hüte auf ' + LB.esc(kopf) + ' (Maß ' + LB.extras.kopfMass(kopf).join(' / ') + ')</h3><div class="tk-g">' +
+                huete.map(function (h) { return zelle(robMit(kopf, h.id, null, '-120 -335 240 290'), h.n); }).join('') + '</div>' +
+                '<h3>Aufkleber</h3><div class="tk-g">' + sticker.map(function (x) { return zelle(robMit(kopf, null, x.id, '-105 -100 210 210'), x.n); }).join('') +
+                zelle(robMit(kopf, huete[0].id, sticker[0].id), 'ganz') + '</div>';
+        }
+        B.innerHTML = '<div class="tk">' + s + '</div>';
+    });
+    LB.app.registriere('t-mass', function (B) {
+        var z = LB.robot.jePlatz.kopf.map(function (t) {
+            var m = LB.extras.messen(t.svg);
+            return "'" + t.id + "': [" + (m ? m[0] + ', ' + m[1] : 'null') + ', ' + t.svg.length + '],';
+        });
+        B.innerHTML = '<pre style="margin:0;padding:10px;height:100%;background:#fff;color:#000;font:700 21px/1.25 Consolas,monospace;columns:2">' + LB.esc(z.join('\n')) + '</pre>';
+    });
+
+    /* ---------- Ganzer Durchlauf ---------- */
+    LB.app.registriere('t-extras', function () {
+        var S = LB.stand, zeilen = [], schritte = [], VERBOTEN = /(^|[^a-zäöüß])(aufgabe|übung|richtig|falsch|level|lesen|lernen)([^a-zäöüß]|$)/i;
+        function log(text, ok) { zeilen.push([text, ok]); LB.testlog(text, ok); }
+        function pruef(text, ok, mehr) { log(text + (ok ? '' : ' → ' + (mehr === undefined ? '' : mehr)), !!ok); }
+        function ziele(wurzel, wo) {
+            var alle = LB.qa('button', wurzel).filter(function (b) { var r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+            var klein = alle.filter(function (b) { var r = b.getBoundingClientRect(); return r.width < 56 || r.height < 56; });
+            pruef(wo + ': ' + alle.length + ' Tippflächen ≥ 56 px', !klein.length, klein.map(function (b) { var r = b.getBoundingClientRect(); return (b.className || b.textContent) + ' ' + Math.round(r.width) + '×' + Math.round(r.height); }).join(', '));
+        }
+        function worte(wo) { var t = buehne().textContent, m = VERBOTEN.exec(t); pruef(wo + ': keine verbotenen Wörter', !m, m && m[2]); }
+        function schritt(name, fn) { schritte.push([name, fn]); }
+
+        schritt('Vorrat', function () {
+            var V = LB.extras.VORRAT, z = {}, schlecht = [];
+            V.forEach(function (x) {
+                z[x.art] = (z[x.art] || 0) + 1;
+                if (x.svg) {
+                    if (/fill=|stroke=|style=|<text|<image|url\(/.test(x.svg)) { schlecht.push(x.id + ' Attribut'); }
+                    (x.svg.match(/class="([^"]*)"/g) || []).join(' ').replace(/class=|"/g, '').split(/\s+/).forEach(function (k) { if (k && 'abgmdwyretlkshn'.indexOf(k) < 0) { schlecht.push(x.id + ' Klasse ' + k); } });
+                }
+            });
+            pruef('Vorrat: ' + V.length + ' Extras (Hüte ' + z.hut + ', Aufkleber ' + z.sticker + ', Hupen ' + z.hupe + ', Jubel ' + z.jubel + ')', V.length >= 40 && z.hut >= 16 && z.sticker >= 12 && z.hupe >= 6 && z.jubel >= 6);
+            pruef('Hüte und Aufkleber nur mit Farbklassen', !schlecht.length, schlecht.join(', '));
+            /* Die Tabelle KOPF (Sitz des Huts je Kopf) muss zu den Koepfen passen, wie sie heute gezeichnet sind */
+            var falsch = LB.robot.jePlatz.kopf.filter(function (t) {
+                var k = LB.extras.KOPF[t.id], m = LB.extras.messen(t.svg);
+                return !k || !m || k[0] !== m[0] || k[1] !== m[1] || k[2] !== t.svg.length;
+            }).map(function (t) { return t.id; });
+            pruef('Hut-Sitz: Tabelle KOPF stimmt für alle ' + LB.robot.jePlatz.kopf.length + ' Köpfe mit der Messung überein', !falsch.length, falsch.join(', ') + ' (neu messen: schirm=t-mass)');
+        });
+        schritt('Seiten', function () {
+            var W = LB.inhalt.WOERTER, ohne = W.filter(function (w) { return !LB.extras.seiteVon(w.id); }), summe = 0, merk = {}, doppelt = [];
+            LB.extras.SEITEN.forEach(function (s) { summe += s.w.length; s.w.forEach(function (id) { if (merk[id]) { doppelt.push(id); } merk[id] = 1; }); });
+            pruef('Album: jedes der ' + W.length + ' Wörter hat eine Seite (' + LB.extras.SEITEN.map(function (s) { return s.kurz + ' ' + s.w.length; }).join(', ') + ')',
+                W.length === 158 && !ohne.length && summe === W.length && !doppelt.length, 'ohne: ' + ohne.length + ', Summe ' + summe + ', doppelt ' + doppelt.join(' '));
+        });
+        schritt('Fund', function () {
+            var a;
+            lies('w-lupe');
+            pruef('gelöstes Wort landet im Album', X().album['w-lupe'] && X().album['w-lupe'].n === 1 && X().album['w-lupe'].erst > 0, JSON.stringify(X().album));
+            lies('w-lupe');
+            pruef('zweites Mal zählt hoch, bleibt ein Fund', X().album['w-lupe'].n === 2 && LB.extras.anzahl() === 1, LB.extras.anzahl());
+            a = LB.lernen.eigene({ spiel: 'test', stufe: 'silbe', art: 'test', item: 's-ma', zielText: 'ma' }); LB.lernen.versuch(a, 0); LB.lernen.geschafft(a);
+            pruef('Silbe ist kein Fund', LB.extras.anzahl() === 1, LB.extras.anzahl());
+            a = LB.lernen.eigene({ spiel: 'test', stufe: 'satz', art: 'test', item: 'satz-1', zielText: 'Oma malt ein Lama' }); a.funde = ['w-oma', 'w-lama'];
+            LB.lernen.versuch(a, 0); LB.lernen.geschafft(a);
+            pruef('gemeldete Wörter eines Satzes zählen mit (aufgabe.funde)', LB.extras.anzahl() === 3, LB.extras.anzahl());
+            pruef('Marke im Hangar zählt neue Funde', LB.extras.marke() === '3', LB.extras.marke());
+            LB.app.zeige('hangar');
+            var k = LB.qa('.hg-klein .knopf'), alb = k.filter(function (b) { return b.textContent.indexOf('Album') >= 0; })[0];
+            pruef('Hangar: Knopf Album mit Marke 3', alb && LB.q('.neu', alb) && LB.q('.neu', alb).textContent === '3', alb ? alb.textContent : 'kein Knopf');
+            pruef('Hangar: Zeigen da, Hupe noch nicht', k.some(function (b) { return b.textContent.indexOf('Zeigen') >= 0; }) && !k.some(function (b) { return b.textContent.indexOf('Hupe') >= 0; }), k.map(function (b) { return b.textContent; }).join('|'));
+        });
+        schritt('Runde', function () {
+            var vorher = LB.robot.svg(S.robot), id;
+            LB.melde('runde', { spiel: 'kran', n: 5, selbst: 5 });
+            pruef('fertige Runde gibt genau ein Extra', X().besitz.length === 1 && X().zeig.length === 1, X().besitz.join(','));
+            id = X().besitz[0];
+            pruef('das erste Extra ist ein Hut', /^hut-/.test(id), id);
+            LB.app.weiter();
+            pruef('weiter() führt zum Bildschirm extra', LB.app.aktuell() === 'extra' && /Ein Extra!/.test(buehne().textContent), LB.app.aktuell());
+            ziele(buehne(), 'extra'); worte('extra');
+            klick(LB.q('.ex-an'));
+            pruef('Aufsetzen: Hut getragen, zurück im Hangar', X().hut === id && LB.app.aktuell() === 'hangar' && !X().zeig.length, X().hut + ' ' + LB.app.aktuell());
+            pruef('Hut ändert LB.robot.svg(LB.stand.robot)', LB.robot.svg(S.robot) !== vorher && LB.robot.svg(S.robot).indexOf('ex-' + id) > 0);
+            pruef('fremder Bauplan bleibt ohne Hut', LB.robot.svg(LB.robot.standard()).indexOf('ex-hut') < 0);
+            LB.melde('runde', { spiel: 'kran', n: 5, selbst: 3 });
+            pruef('zweite Runde: wieder genau eins, diesmal eine Hupe', X().besitz.length === 2 && /^hupe-/.test(X().besitz[1]) && X().hupe === X().besitz[1], X().besitz.join(','));
+            LB.app.weiter();
+            pruef('Hupe wird vorgestellt', LB.app.aktuell() === 'extra' && !!LB.q('.ex-gross'), LB.app.aktuell());
+            klick(LB.q('.ex-gross')); klick(LB.q('.ex-weiter'));
+            var k = LB.qa('.hg-klein .knopf'), hup = k.filter(function (b) { return b.textContent.indexOf('Hupe') >= 0; })[0];
+            pruef('Hangar: Knopf Hupe ist jetzt da', LB.app.aktuell() === 'hangar' && !!hup);
+            klick(hup);
+            ziele(LB.q('.hg-klein'), 'hangar'); worte('hangar');
+        });
+        schritt('Werkstatt Extras', function () {
+            var hut = X().hut, karte;
+            LB.extras.gib('sticker-blitz', 'test');
+            LB.app.zeige('werkstatt');
+            pruef('Werkstatt: Reiter Extras und Merken', !!reiter('Extras') && !!reiter('Merken'));
+            klick(reiter('Extras'));
+            pruef('Reiter Extras zeigt 3 eigene Karten', LB.qa('.wk-liste button.ex-karte').length === 3, LB.qa('.wk-liste button.ex-karte').length);
+            pruef('Robot in der Werkstatt trägt den Hut', !!LB.q('.wk-fig .ex-hut'));
+            klick(LB.q('.wk-liste .ex-k-hut'));
+            pruef('Tipp auf den getragenen Hut legt ihn ab', X().hut === null && !LB.q('.wk-fig .ex-hut'), X().hut);
+            klick(LB.q('.wk-liste .ex-k-hut'));
+            pruef('zweiter Tipp setzt ihn wieder auf', X().hut === hut && !!LB.q('.wk-fig .ex-hut') && LB.q('.wk-liste .ex-k-hut').classList.contains('an'), X().hut);
+            klick(LB.q('.wk-liste .ex-k-sticker'));
+            pruef('Aufkleber klebt am Roboter', X().sticker === 'sticker-blitz' && !!LB.q('.wk-fig .ex-sticker'), X().sticker);
+            karte = LB.q('.wk-liste .ex-k-hupe'); klick(karte);
+            pruef('Hupe antippen: bleibt meine Hupe', X().hupe === X().besitz[1], X().hupe);
+            ziele(LB.q('.wk-liste'), 'Reiter Extras'); worte('Reiter Extras');
+        });
+        schritt('Werkstatt Merken', function () {
+            var hut = X().hut, kopf = S.robot.teile.kopf, c1 = S.robot.farben.c1, andererKopf = kopf === 'kopf-ninja-s' ? 'kopf-dino-s' : 'kopf-ninja-s';
+            klick(reiter('Merken'));
+            pruef('drei leere Plätze', LB.qa('.wk-liste .ex-slot').length === 3 && !LB.qa('.wk-liste .ex-slot.voll').length);
+            klick(LB.qa('.wk-liste .ex-slot-bild')[0]);
+            pruef('Platz 1 merkt Teile, Farben, Hut, Aufkleber', X().designs[0] && X().designs[0].teile.kopf === kopf && X().designs[0].hut === hut && X().designs[0].sticker === 'sticker-blitz' && X().designs[0].farben.c1 === c1);
+            pruef('Platz 1 zeigt ein Bild mit Hut', !!LB.q('.wk-liste .ex-slot.voll svg .ex-hut'));
+            S.robot.teile.kopf = andererKopf; S.robot.farben.c1 = '#1e88e5'; LB.extras.trage('hut', null); LB.extras.trage('sticker', null);
+            klick(LB.qa('.wk-liste .ex-slot-bild')[1]);
+            klick(LB.qa('.wk-liste .ex-slot-bild')[2]);
+            pruef('Plätze 2 und 3 merken den umgebauten Roboter', X().designs[1] && X().designs[1].teile.kopf === andererKopf && X().designs[1].hut === null && !!X().designs[2]);
+            klick(LB.qa('.wk-liste .ex-slot-bild')[0]);
+            pruef('Platz 1 holt alles zurück', S.robot.teile.kopf === kopf && S.robot.farben.c1 === c1 && X().hut === hut && X().sticker === 'sticker-blitz', S.robot.teile.kopf + ' ' + X().hut);
+            pruef('gemerktes Design bleibt eigenständig', X().designs[0].teile !== S.robot.teile && X().designs[1].teile.kopf === andererKopf);
+            S.besitz = S.besitz.filter(function (id) { return id !== andererKopf; });
+            klick(LB.qa('.wk-liste .ex-slot-bild')[1]);
+            pruef('Teil, das er nicht besitzt, wird nicht angebaut', S.robot.teile.kopf === kopf && S.robot.farben.c1 === '#1e88e5', S.robot.teile.kopf);
+            S.besitz.push(andererKopf);
+            klick(LB.qa('.wk-liste .ex-slot-weg')[2]);
+            pruef('× einmal: Platz 3 bleibt', !!X().designs[2] && LB.qa('.wk-liste .ex-slot-weg')[2].classList.contains('scharf'));
+            ziele(LB.q('.wk-liste'), 'Reiter Merken'); worte('Reiter Merken');
+            klick(LB.qa('.wk-liste .ex-slot-weg')[2]);
+            pruef('× zweimal: Platz 3 ist leer', X().designs[2] === null && LB.qa('.wk-liste .ex-slot.voll').length === 2);
+            klick(LB.qa('.wk-liste .ex-slot-bild')[0]);
+        });
+        schritt('Album', function () {
+            var b;
+            LB.app.zeige('album');
+            pruef('Album: Zähler 3 von 158', /3\s*von 158/.test(LB.q('.al-zahl').textContent), LB.q('.al-zahl').textContent);
+            pruef('Album: zehn Seiten', LB.qa('.al-tab').length === 10);
+            b = LB.qa('.al-bild.da');
+            pruef('gefundenes Bild mit Wort (lesetext)', b.length >= 1 && !!LB.q('.lesetext', b[0]) && LB.q('.neu', b[0]), b.length);
+            pruef('fehlende Bilder ohne Wort', LB.qa('.al-bild.fehlt').length > 0 && !LB.qa('.al-bild.fehlt .lesetext').length && LB.qa('.al-bild.fehlt').every(function (f) { return f.textContent.replace(/\s/g, '').length <= 4; }));
+            ziele(buehne(), 'album'); worte('album');
+            klick(b[0]);
+            pruef('Antippen zeigt das Wort groß', !!LB.q('.al-gross .al-gwort') && LB.q('.al-gross .al-gwort').textContent.length > 1, '');
+            klick(LB.q('.al-gross'));
+            pruef('zweiter Tipp schließt es', !LB.q('.al-gross'));
+            klick(LB.qa('.al-tab')[3]);
+            pruef('Seitenwechsel: Essen ohne Funde', LB.qa('.al-bild').length === 22 && !LB.qa('.al-bild.da').length, LB.qa('.al-bild').length);
+            klick(LB.q('.al-raus'));
+            pruef('Album zu: Marke ist weg', LB.app.aktuell() === 'hangar' && LB.extras.marke() === '', LB.extras.marke());
+        });
+        schritt('Seite voll', function () {
+            var s = LB.extras.seiteVon('w-hai'), weg = S.besitz.pop(), n = S.besitz.length;
+            s.w.forEach(lies);
+            pruef('Seite ' + s.kurz + ' voll: wartet auf die Feier, Marke 🎁', X().feier.length === 1 && X().feier[0] === s.id && LB.extras.marke() === '🎁', X().feier.join(','));
+            LB.app.zeige('album');
+            pruef('Album feiert die volle Seite', !!LB.q('.al-feier') && /Seite voll!/.test(LB.q('.al-feier').textContent));
+            pruef('eine Kapsel: ein Teil mehr (' + weg + ')', S.besitz.length === n + 1 && S.besitz.indexOf(weg) >= 0 && (S.zeigen || []).indexOf(weg) >= 0, S.besitz.length - n);
+            ziele(LB.q('.al-feier'), 'Seite voll'); worte('Seite voll');
+            klick(LB.q('.al-feier button'));
+            pruef('nach der Feier: Seite mit Stern, kein zweites Mal', !LB.q('.al-feier') && !X().feier.length && !!LB.q('.al-tab.an .al-stern'));
+            klick(LB.q('.al-raus'));
+            pruef('danach wird das neue Teil gezeigt', LB.app.aktuell() === 'teil', LB.app.aktuell());
+            klick(LB.qa('#buehne button')[1]);
+            s.w.forEach(lies);
+            pruef('volle Seite wird nur einmal belohnt', !X().feier.length && LB.app.aktuell() === 'hangar', LB.app.aktuell());
+        });
+        schritt('Bühne', function () {
+            var fig, t, i, klassen = {};
+            S.robot.name = '';
+            LB.app.zeige('zeigen');
+            fig = LB.q('.zg-fig');
+            pruef('Bühne: Roboter mit Hut, Knöpfe Konfetti, Hupe, Name', !!LB.q('.zg-fig .ex-hut') && LB.qa('.zg-knoepfe .knopf').length === 3);
+            for (i = 0; i < LB.extras.POSEN.length; i++) { klick(fig); klassen[LB.q('svg', fig).getAttribute('class') + '|' + fig.className] = 1; }
+            pruef('Antippen wechselt durch ' + LB.extras.POSEN.length + ' Posen', Object.keys(klassen).length === LB.extras.POSEN.length, Object.keys(klassen).join(' , '));
+            klick(LB.q('.zg-konfetti')); klick(LB.q('.zg-hupe'));
+            pruef('Konfetti fliegt', LB.qa('.fx-konfetti').length > 20, LB.qa('.fx-konfetti').length);
+            ziele(buehne(), 'zeigen'); worte('zeigen');
+            klick(LB.q('.zg-name'));
+            t = LB.qa('.zg-taste');
+            pruef('Tastatur: nur freigegebene Zeichen (' + t.length + ')', t.length === LB.extras.tasten().length && t.length > 0 && !t.some(function (x) { return x.dataset.z === 'dd' || x.dataset.z === 'dh'; }), t.length);
+            function taste(z) { klick(LB.qa('.zg-taste').filter(function (x) { return x.dataset.z === z; })[0]); }
+            taste('ß');
+            pruef('ein ß am Anfang wird nicht angenommen', LB.q('.zg-tfeld').textContent === '', LB.q('.zg-tfeld').textContent);
+            taste('m'); taste('i'); taste('m'); taste('o'); taste('sch');
+            pruef('Tippen zeigt den Namen', /^Mimosch/.test(LB.q('.zg-tfeld').textContent), LB.q('.zg-tfeld').textContent);
+            klick(LB.q('.zg-tweg')); klick(LB.q('.zg-tweg')); klick(LB.q('.zg-tweg'));
+            ziele(buehne(), 'Tastatur');
+            klick(LB.q('.zg-tok'));
+            pruef('Name gespeichert in LB.stand.robot.name', S.robot.name === 'Mimo' && !LB.q('.zg-tast'), S.robot.name);
+            pruef('Schild auf der Bühne zeigt den Namen', LB.q('.zg-schild .lesetext') && LB.q('.zg-schild .lesetext').textContent === 'Mimo');
+            LB.app.zeige('album');
+            pruef('Album: Schild unter dem Roboter', LB.q('.al-ich .ex-schild') && LB.q('.al-ich .ex-schild').textContent === 'Mimo');
+            LB.app.zeige('hangar');
+        });
+        schritt('wenige Buchstaben', function () {
+            var alt = S.grapheme.bekannt;
+            S.grapheme.bekannt = ['m', 'a', 'l', 'o', 'i'];
+            LB.app.zeige('zeigen'); klick(LB.q('.zg-name'));
+            pruef('fünf Buchstaben freigegeben: fünf Tasten', LB.qa('.zg-taste').length === 5, LB.qa('.zg-taste').length);
+            S.grapheme.bekannt = [];
+            LB.app.zeige('zeigen');
+            pruef('nichts freigegeben: kein Namensknopf, das Schild mit Namen bleibt', LB.q('.zg-name').getBoundingClientRect().width === 0 && LB.q('.zg-schild').getBoundingClientRect().width > 0,
+                LB.q('.zg-name').getBoundingClientRect().width + ' / ' + LB.q('.zg-schild').getBoundingClientRect().width);
+            klick(LB.q('.zg-schild'));
+            pruef('ohne Zeichen öffnet das Schild keine Tastatur', !LB.q('.zg-tast'));
+            S.robot.name = '';
+            LB.app.zeige('zeigen');
+            pruef('nichts freigegeben und kein Name: auch kein leeres Schild', LB.q('.zg-schild').getBoundingClientRect().width === 0, LB.q('.zg-schild').getBoundingClientRect().width);
+            S.robot.name = 'Mimo';
+            S.grapheme.bekannt = alt;
+            LB.app.zeige('hangar');
+        });
+        schritt('ganzer Vorrat', function () {
+            var n = 0, V = LB.extras.VORRAT.length, merk = {}, doppelt = 0;
+            while (LB.extras.naechstes() && n < 200) { LB.melde('runde', { spiel: 'kran', n: 5, selbst: 5 }); n++; }
+            X().besitz.forEach(function (id) { if (merk[id]) { doppelt++; } merk[id] = 1; });
+            pruef('nach ' + V + ' Runden ist alles da, nichts doppelt', X().besitz.length === V && !doppelt, X().besitz.length + ' / ' + doppelt);
+            LB.melde('runde', { spiel: 'kran', n: 5, selbst: 5 });
+            pruef('danach kommt nichts mehr (kein Fehler)', X().besitz.length === V);
+            X().zeig = [];
+            LB.app.zeige('werkstatt'); klick(reiter('Extras'));
+            pruef('Reiter Extras zeigt alle ' + V + ' Karten', LB.qa('.wk-liste button.ex-karte').length === V && !LB.q('.wk-liste .ex-offen'), LB.qa('.wk-liste button.ex-karte').length);
+            klick(LB.qa('.wk-liste .ex-k-jubel')[0]);
+            pruef('Jubel gewählt: Konfetti in seinen Farben', !!X().jubel);
+            LB.app.zeige('hangar');
+        });
+        schritt('Hupen', function () {
+            /* Jede Hupe einmal ohne Lautsprecher ausrechnen lassen: kein Fehler, hoerbarer Pegel, keine kaputten Werte */
+            var hupen = LB.extras.VORRAT.filter(function (x) { return x.art === 'hupe'; }), OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            if (!OC) { log('Hupen: kein OfflineAudioContext, nicht geprüft'); return; }
+            return Promise.all(hupen.map(function (h) {
+                return new Promise(function (ok) {
+                    var c, fertig = false;
+                    setTimeout(function () { if (!fertig) { ok(h.n + ': keine Antwort'); } }, 4000);
+                    try {
+                        c = new OC(1, 44100 * 2, 44100);
+                        h.ton.forEach(function (o) { LB.extras.osz(c, 0, o); });
+                        c.startRendering().then(function (buf) {
+                            var d = buf.getChannelData(0), max = 0, kaputt = 0, i, ende = 0;
+                            for (i = 0; i < d.length; i++) { if (d[i] !== d[i]) { kaputt++; } else if (Math.abs(d[i]) > max) { max = Math.abs(d[i]); } if (Math.abs(d[i]) > 0.005) { ende = i; } }
+                            fertig = true;
+                            ok(kaputt || max < 0.03 || max > 1 ? h.n + ': Pegel ' + max.toFixed(3) + ', kaputt ' + kaputt : { n: h.n, max: max, s: ende / 44100 });
+                        }, function (e) { fertig = true; ok(h.n + ': ' + e); });
+                    } catch (e) { fertig = true; ok(h.n + ': ' + e); }
+                });
+            })).then(function (r) {
+                var schlecht = r.filter(function (x) { return typeof x === 'string'; });
+                pruef('alle ' + hupen.length + ' Hupen lassen sich berechnen und sind hörbar (' + r.filter(function (x) { return typeof x !== 'string'; }).map(function (x) { return x.n + ' ' + x.s.toFixed(2) + ' s/' + x.max.toFixed(2); }).join(', ') + ')',
+                    !schlecht.length, schlecht.join('; '));
+            });
+        });
+        schritt('Ereignisse', function () {
+            return new Promise(function (ok) { setTimeout(ok, 3200); }).then(function () { return LB.speicher.ereignisse(); }).then(function (ev) {
+                var z = {};
+                ev.forEach(function (e) { var k = e.typ + (e.was ? ':' + e.was : ''); z[k] = (z[k] || 0) + 1; });
+                ['extra:bekommen', 'extra:angezogen', 'extra:abgelegt', 'extra:hupe', 'design:gemerkt', 'design:geholt', 'design:geloescht', 'zeigen:auf', 'zeigen:zu', 'name',
+                    'album:fund', 'album:auf', 'album:tipp', 'album:seite'].forEach(function (k) { pruef('Ereignis ' + k + ' (' + (z[k] || 0) + ')', z[k] > 0); });
+                pruef('Name steht nicht in den Ereignissen', !ev.some(function (e) { return JSON.stringify(e).indexOf('Mimo') >= 0; }));
+            });
+        });
+
+        function ende() {
+            var gut = zeilen.filter(function (z) { return z[1] === true; }).length, schlecht = zeilen.filter(function (z) { return z[1] === false; }).length, alt = document.getElementById('testlog'), o;
+            if (alt) { alt.style.display = 'none'; }
+            LB.qa('.fx-blase, #fx').forEach(function (e) { e.remove(); });
+            o = LB.el('div', { style: 'position:fixed;inset:0;z-index:97;overflow:auto;padding:10px 14px;background:#0b1020;color:#fff;font:13px/1.32 Consolas,monospace;columns:2;column-gap:20px' });
+            o.appendChild(LB.el('div', { style: 'font-weight:700;font-size:17px;margin-bottom:6px;color:' + (schlecht || LB.fehler.length ? '#ff6b5a' : '#7dff8a'), text: 't-extras: ' + gut + ' ok, ' + schlecht + ' FEHLER, Skriptfehler ' + LB.fehler.length }));
+            zeilen.forEach(function (z) { o.appendChild(LB.el('div', { style: 'break-inside:avoid;color:' + (z[1] === false ? '#ff6b5a' : (z[1] === true ? '#b9f7c0' : '#ffd23c')), text: (z[1] === false ? 'FEHLER ' : (z[1] === true ? 'ok ' : '')) + z[0] })); });
+            LB.fehler.forEach(function (f) { o.appendChild(LB.el('div', { style: 'color:#ff6b5a', text: 'SKRIPT ' + f })); });
+            document.body.appendChild(o);
+        }
+        function lauf(i) {
+            if (i >= schritte.length) { return ende(); }
+            var r;
+            log('— ' + schritte[i][0] + ' —');
+            try { r = schritte[i][1](); } catch (e) { log(schritte[i][0] + ': ' + (e && e.stack ? String(e.stack).split('\n').slice(0, 2).join(' ') : e), false); }
+            Promise.resolve(r).catch(function (e) { log(schritte[i][0] + ': ' + e, false); }).then(function () { setTimeout(function () { lauf(i + 1); }, 60); });
+        }
+        setTimeout(function () { lauf(0); }, 100);
+    });
+})();

@@ -1,0 +1,160 @@
+/* Ton und Effekte: Geraeusche aus dem Tongenerator des Browsers (keine Dateien), Sprache ueber die Stimme des Geraets,
+   Funken und Konfetti als kleine Elemente. Alles abschaltbar im Elternbereich. */
+(function () {
+    'use strict';
+    var LB = window.LB;
+    var ctx = null;
+
+    function ein(was) { return !LB.stand || LB.stand.einstellungen[was] !== false; }
+    function audio() {
+        if (!ctx) {
+            var A = window.AudioContext || window.webkitAudioContext;
+            if (!A) { return null; }
+            try { ctx = new A(); } catch (e) { return null; }
+        }
+        if (ctx.state === 'suspended') { ctx.resume(); }
+        return ctx;
+    }
+    /* Ein Ton: Frequenz von-nach, Dauer, Wellenform, Lautstaerke, Beginn */
+    function ton(f1, f2, dauer, form, laut, ab) {
+        var c = audio(); if (!c) { return; }
+        var t0 = c.currentTime + (ab || 0), o = c.createOscillator(), g = c.createGain();
+        o.type = form || 'sine';
+        o.frequency.setValueAtTime(f1, t0);
+        if (f2 && f2 !== f1) { o.frequency.exponentialRampToValueAtTime(f2, t0 + dauer); }
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(laut || 0.2, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer);
+        o.connect(g); g.connect(c.destination);
+        o.start(t0); o.stop(t0 + dauer + 0.03);
+    }
+    function rauschen(dauer, laut, ab) {
+        var c = audio(); if (!c) { return; }
+        var n = Math.floor(c.sampleRate * dauer), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0), i;
+        for (i = 0; i < n; i++) { d[i] = (Math.random() * 2 - 1) * (1 - i / n); }
+        var s = c.createBufferSource(), g = c.createGain();
+        s.buffer = buf; g.gain.value = laut || 0.15; s.connect(g); g.connect(c.destination); s.start(c.currentTime + (ab || 0));
+    }
+    var KLANG = {
+        klick: function () { ton(520, 700, 0.07, 'square', 0.08); },
+        ziel: function () { ton(300, 420, 0.1, 'triangle', 0.12); },
+        greifer: function () { ton(180, 90, 0.35, 'sawtooth', 0.1); },
+        gut: function () { ton(523, 523, 0.12, 'triangle', 0.2); ton(659, 659, 0.12, 'triangle', 0.2, 0.1); ton(784, 784, 0.22, 'triangle', 0.22, 0.2); },
+        panne: function () { ton(300, 120, 0.35, 'sawtooth', 0.12); ton(160, 80, 0.3, 'square', 0.08, 0.25); },
+        troete: function () { ton(220, 180, 0.5, 'sawtooth', 0.16); ton(233, 190, 0.5, 'square', 0.06); },
+        puff: function () { rauschen(0.4, 0.2); },
+        einrasten: function () { ton(900, 300, 0.08, 'square', 0.16); rauschen(0.08, 0.2); ton(140, 100, 0.18, 'triangle', 0.25, 0.05); },
+        zelle: function () { ton(700, 1400, 0.18, 'sine', 0.16); },
+        schraube: function () { ton(1200, 1800, 0.07, 'triangle', 0.12); },
+        stern: function () { ton(880, 1760, 0.3, 'sine', 0.18); ton(1320, 2640, 0.3, 'sine', 0.1, 0.06); },
+        bumm: function () { rauschen(0.25, 0.3); ton(120, 50, 0.3, 'sine', 0.3); },
+        turbo: function () { ton(200, 1200, 0.5, 'sawtooth', 0.12); },
+        akku: function () { ton(400, 400, 0.1, 'square', 0.12); ton(600, 600, 0.1, 'square', 0.12, 0.1); ton(900, 900, 0.2, 'square', 0.14, 0.2); },
+        kapsel: function () { [392, 523, 659, 784, 1047].forEach(function (f, i) { ton(f, f, 0.2, 'triangle', 0.2, i * 0.09); }); rauschen(0.5, 0.08, 0.45); },
+        jubel: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { ton(f, f, 0.16, 'triangle', 0.2, i * 0.11); }); }
+    };
+    function spiel(name) {
+        if (!ein('ton') || !KLANG[name]) { return; }
+        try { KLANG[name](); } catch (e) { /* Ton ist nie ein Grund fuer einen Absturz */ }
+    }
+
+    /* Sprache: deutsche Stimme des Geraets. Fehlt sie, bleibt es still (Text steht immer auch da). */
+    var stimme = null;
+    function sucheStimme() {
+        if (!window.speechSynthesis) { return; }
+        var v = window.speechSynthesis.getVoices() || [];
+        var de = v.filter(function (x) { return /^de/i.test(x.lang); });
+        stimme = de.filter(function (x) { return x.localService; })[0] || de[0] || null;
+    }
+    if (window.speechSynthesis) {
+        sucheStimme();
+        if (window.speechSynthesis.addEventListener) { window.speechSynthesis.addEventListener('voiceschanged', sucheStimme); }
+    }
+    function sprich(text) {
+        if (!ein('sprache') || !window.speechSynthesis || !text) { return; }
+        try {
+            if (!stimme) { sucheStimme(); }
+            if (!stimme) { return; }
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(text);
+            u.voice = stimme; u.lang = stimme.lang; u.rate = 0.95; u.pitch = 1.25;
+            window.speechSynthesis.speak(u);
+        } catch (e) { /* still */ }
+    }
+    function still() { try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); } } catch (e) { /* egal */ } }
+
+    /* Lob: nie zweimal dasselbe hintereinander. Benennt nur, was wirklich passiert ist. */
+    var LOB = {
+        selbst: ['Super!', 'Perfekt!', 'Mega!', 'Genial!', 'Stark!', 'Klasse gemacht!', 'Volltreffer!', 'Das hat geklappt!', 'Toll gelöst!', 'Jawohl!', 'Spitze!', 'Wow!'],
+        hilfe: ['Gut drangeblieben!', 'Zusammen geschafft!', 'Guter Einsatz!', 'Jetzt passt es!', 'Piko freut sich!', 'Ein Schritt weiter!'],
+        nochmal: ['Fast!', 'Ups!', 'Hoppla!', 'Noch mal!', 'Nicht die!', 'Huch!'],
+        ende: ['Mission geschafft!', 'Was für ein Einsatz!', 'Das Team jubelt!', 'Dein Roboter ist stolz!']
+    };
+    var letztes = {};
+    function lob(art) {
+        var l = LOB[art] || LOB.selbst, t;
+        do { t = LB.wahl(l); } while (l.length > 1 && t === letztes[art]);
+        letztes[art] = t;
+        return t;
+    }
+
+    /* Effekte */
+    function schicht() {
+        var s = document.getElementById('fx');
+        if (!s) { s = LB.el('div', { id: 'fx' }); document.body.appendChild(s); }
+        return s;
+    }
+    function funken(x, y, zeichen, anzahl) {
+        if (!ein('effekte')) { return; }
+        var s = schicht(), i, e, w, r;
+        zeichen = zeichen || ['✨', '⭐', '💥'];
+        for (i = 0; i < (anzahl || 10); i++) {
+            w = Math.random() * Math.PI * 2; r = 60 + Math.random() * 110;
+            e = LB.el('span', { class: 'fx-funke', text: LB.wahl(zeichen) });
+            e.style.left = x + 'px'; e.style.top = y + 'px';
+            e.style.setProperty('--dx', Math.cos(w) * r + 'px'); e.style.setProperty('--dy', Math.sin(w) * r + 'px');
+            e.style.fontSize = (16 + Math.random() * 22) + 'px';
+            s.appendChild(e);
+            (function (el) { setTimeout(function () { el.remove(); }, 900); })(e);
+        }
+    }
+    function funkenAn(element, zeichen, anzahl) {
+        if (!element) { return; }
+        var r = element.getBoundingClientRect();
+        funken(r.left + r.width / 2, r.top + r.height / 2, zeichen, anzahl);
+    }
+    function konfetti() {
+        if (!ein('effekte')) { return; }
+        var s = schicht(), i, e, farben = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#ec407a', '#29e6ff', '#fb8c00'];
+        for (i = 0; i < 70; i++) {
+            e = LB.el('span', { class: 'fx-konfetti' });
+            e.style.left = (Math.random() * 100) + 'vw';
+            e.style.background = LB.wahl(farben);
+            e.style.animationDelay = (Math.random() * 0.6) + 's';
+            e.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+            e.style.setProperty('--dreh', (Math.random() * 720 - 360) + 'deg');
+            s.appendChild(e);
+            (function (el) { setTimeout(function () { el.remove(); }, 3600); })(e);
+        }
+    }
+    function ruettel(element) {
+        if (!element || !ein('effekte')) { return; }
+        element.classList.remove('fx-ruettel'); void element.offsetWidth; element.classList.add('fx-ruettel');
+    }
+    /* Sprechblase von Piko: Text sichtbar, auf Wunsch gesprochen */
+    function sag(text, opt) {
+        opt = opt || {};
+        var alt = document.querySelector('.fx-blase'); if (alt) { alt.remove(); }
+        var b = LB.el('div', { class: 'fx-blase' + (opt.gross ? ' gross' : '') }, '<span class="piko">🤖</span><span class="txt"></span>');
+        b.querySelector('.txt').textContent = text;
+        if (LB.figur) { b.querySelector('.piko').innerHTML = LB.figur.piko(); }
+        if (document.querySelector('.rd')) { b.classList.add('oben'); }   /* in Lese-Runden direkt unter der Kopfzeile, nie ueber dem Spielfeld-Text unten */
+        document.body.appendChild(b);
+        if (opt.sprich !== false) { sprich(text); }
+        setTimeout(function () { b.classList.add('weg'); setTimeout(function () { b.remove(); }, 400); }, opt.dauer || 2600);
+        return b;
+    }
+
+    LB.ton = { spiel: spiel, sprich: sprich, still: still, lob: lob, audio: audio, hatStimme: function () { sucheStimme(); return !!stimme; } };
+    LB.fx = { funken: funken, funkenAn: funkenAn, konfetti: konfetti, ruettel: ruettel, sag: sag };
+})();

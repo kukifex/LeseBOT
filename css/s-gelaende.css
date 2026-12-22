@@ -1,0 +1,12 @@
+/* Testgelaende: Himmel als Flaeche, alles andere malt das Spiel auf zwei Canvas (hinter und vor dem Roboter). */
+.sp-gelaende { background: #0e1535; }
+.gl-himmel { position: absolute; inset: 0; pointer-events: none; background:
+    radial-gradient(circle at 78% 20%, #fff6d8 0 3.2vmin, rgba(255, 246, 216, .22) 3.4vmin 7vmin, transparent 7.2vmin),
+    radial-gradient(1.5px 1.5px at 12% 14%, #fff, transparent), radial-gradient(1.5px 1.5px at 31% 8%, #fff, transparent),
+    radial-gradient(2px 2px at 44% 22%, #fff, transparent), radial-gradient(1.5px 1.5px at 58% 11%, #fff, transparent),
+    radial-gradient(2px 2px at 67% 30%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 9%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 22% 34%, #fff, transparent), radial-gradient(2px 2px at 5% 40%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 96% 38%, #fff, transparent), radial-gradient(1.5px 1.5px at 50% 42%, #fff, transparent),
+    linear-gradient(#0e1535 0, #2a2a6e 46%, #a94f8c 76%, #ff9a5a 100%); }
+.gl-rob { position: absolute; left: 0; top: 0; width: 160px; height: 212px; pointer-events: none; will-change: transform; filter: drop-shadow(0 0 10px rgba(41, 230, 255, .35)); }
+.gl-rob svg { width: 100%; height: 100%; display: block; }

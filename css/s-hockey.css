@@ -1,0 +1,36 @@
+/* Robo-Hockey: der Tisch ist ein Canvas; hier nur Kopf-Schlaeger, Spielerwahl und Siegerbild. */
+.sp-hockey { background: #080d1c; }
+.sp-hockey .sp-punkte, .sp-hockey .sp-fertig, .sp-hockey .sp-luecke { display: none; }
+.sp-hockey.hk-aus .sp-raus { display: none; }
+
+/* Schlaeger des Kindes: der Kopf seines Roboters in einer runden Scheibe */
+.hk-kopf { position: absolute; left: 0; top: 0; width: 120px; height: 120px; border-radius: 50%; overflow: hidden; pointer-events: none; will-change: transform;
+    background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .28), rgba(0, 0, 0, .25)); }
+.hk-kopf svg { position: absolute; display: block; width: 213.3%; height: 282.7%; left: -56.7%; top: -7.6%; }
+
+/* Wahl am Anfang: zu zweit oder allein */
+.hk-wahl { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 90px 16px 20px;
+    background: rgba(8, 12, 26, .72); }
+.hk-wrob { height: min(40vh, 60vw); aspect-ratio: 400 / 530; filter: drop-shadow(0 0 22px rgba(41, 230, 255, .55)); }
+.hk-wrob svg, .hk-srob svg { width: 100%; height: 100%; display: block; }
+.hk-wreihe { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+.hk-modus { min-width: 250px; min-height: 170px; }
+.hk-modus .ic { font-size: 84px; letter-spacing: 6px; }
+.hk-modus .wort { font-size: 30px; }
+
+/* Sieger */
+.hk-sieg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; padding: 20px;
+    background: rgba(8, 12, 26, .8); }
+.hk-sreihe { display: flex; align-items: flex-end; justify-content: center; gap: min(5vw, 50px); }
+.hk-wer { position: relative; display: flex; flex-direction: column; align-items: center; opacity: .8; transform: scale(.72); transform-origin: 50% 100%; }
+.hk-wer.vorn { opacity: 1; transform: none; }
+.hk-pokal { font-size: 78px; line-height: 1; visibility: hidden; }
+.hk-wer.vorn .hk-pokal { visibility: visible; animation: hk-hops .5s ease-in-out infinite alternate; }
+@keyframes hk-hops { to { transform: translateY(-12px) rotate(6deg); } }
+.hk-srob { height: min(38vh, 34vw); aspect-ratio: 400 / 530; }
+.hk-gegner { font-size: min(24vh, 21vw); line-height: 1.15; }
+.hk-stand { align-self: center; font: 900 min(15vh, 12vw)/1 var(--spiel); text-shadow: 0 5px 0 #000; white-space: nowrap; }
+.hk-stand i { font-style: normal; opacity: .7; margin: 0 .12em; }
+.hk-unten { display: flex; align-items: center; gap: 34px; }
+.hk-kapsel { font-size: 96px; line-height: 1; animation: hk-hops .45s ease-in-out infinite alternate; filter: drop-shadow(0 0 18px #ffc531); }
+@media (prefers-reduced-motion: reduce) { .hk-pokal, .hk-kapsel { animation: none !important; } }

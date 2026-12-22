@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kontaktbogen</title>
+<link rel="stylesheet" href="css/robot.css">
+<style>
+    body { margin: 0; padding: 10px; background: #1b2434; color: #dfe7f3; font: 13px/1.2 "Segoe UI", sans-serif; }
+    h1 { font-size: 16px; margin: 0 0 8px; }
+    .gitter { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+    .zelle { background: #2b3850; border-radius: 8px; padding: 4px; text-align: center; position: relative; }
+    .zelle .rob svg { width: 100%; height: auto; display: block; }
+    .zelle .klein { position: absolute; left: 4px; top: 4px; width: 38%; background: #f2f5fa; border-radius: 6px; }
+    .zelle .klein svg { width: 100%; height: auto; display: block; }
+    .zelle b { display: block; font-size: 11px; font-weight: 600; min-height: 26px; }
+    .zelle i { font-style: normal; font-size: 10px; opacity: .6; }
+    .fehlt { outline: 2px dashed #ff5a3c; min-height: 60px; }
+    #log { white-space: pre-wrap; font: 12px Consolas, monospace; color: #ffd23c; }
+</style>
+</head>
+<body>
+<h1 id="titel"></h1>
+<div id="gitter" class="gitter"></div>
+<div id="log"></div>
+<script src="js/kern.js"></script>
+<script src="js/robot.js"></script>
+<script src="js/teile/kopf.js"></script>
+<script src="js/teile/visier.js"></script>
+<script src="js/teile/torso.js"></script>
+<script src="js/teile/kern.js"></script>
+<script src="js/teile/arme.js"></script>
+<script src="js/teile/haende.js"></script>
+<script src="js/teile/schultern.js"></script>
+<script src="js/teile/beine.js"></script>
+<script src="js/teile/fuesse.js"></script>
+<script src="js/teile/ruecken.js"></script>
+<script>
+/* Kontaktbogen fuer die Pruefung der Teile.
+   ?slot=kopf            alle Teile eines Platzes: gross am Musterroboter, klein als Einzelbild (Reihen S, A, B; Spalten = Stile)
+   ?mix=20&seed=7        zufaellig gemischte Roboter
+   ?zahl=1               nur Zaehlung und Pruefung als Text */
+(function () {
+    var R = LB.robot, p = new URLSearchParams(location.search), G = document.getElementById('gitter'), log = [];
+    var stile = Object.keys(R.STILE), serien = ['S', 'A', 'B'];
+    function zelle(html, name, id) {
+        var d = document.createElement('div'); d.className = 'zelle';
+        d.innerHTML = html + '<b>' + LB.esc(name) + '</b><i>' + LB.esc(id) + '</i>'; G.appendChild(d);
+    }
+    function pruefe() {
+        var summe = 0;
+        R.REIHE.forEach(function (pl) {
+            var l = R.jePlatz[pl] || []; summe += l.length;
+            var z = {}; l.forEach(function (t) {
+                z[t.se] = (z[t.se] || 0) + 1;
+                if (t.id !== pl + '-' + t.st + '-' + String(t.se).toLowerCase()) { log.push('ID passt nicht zu Platz/Stil/Serie: ' + t.id); }
+                if (!R.STILE[t.st]) { log.push('Unbekannter Stil: ' + t.id); }
+                if (pl === 'kopf' && !t.f) { log.push('Kopf ohne Gesichtsanker f: ' + t.id); }
+                if (/fill=|stroke=|style=|<script|<image|url\(/.test(t.svg)) { log.push('Verbotenes Attribut im SVG: ' + t.id); }
+                var kl = (t.svg.match(/class="([^"]*)"/g) || []).join(' ').replace(/class=|"/g, '').split(/\s+/);
+                kl.forEach(function (k) { if (k && 'abgmdwyretlkshn'.indexOf(k) < 0) { log.push('Unbekannte Klasse "' + k + '": ' + t.id); } });
+            });
+            log.push(pl + ': ' + l.length + ' Teile (S ' + (z.S || 0) + ', A ' + (z.A || 0) + ', B ' + (z.B || 0) + ')');
+        });
+        log.push('Summe: ' + summe);
+        if (LB.fehler.length) { log.push('FEHLER: ' + LB.fehler.join(' | ')); }
+        document.getElementById('log').textContent = log.join('\n');
+    }
+    var slot = p.get('slot'), mix = parseInt(p.get('mix') || '0', 10);
+    if (slot && R.PLATZ[slot]) {
+        document.getElementById('titel').textContent = 'Platz: ' + slot + ' – Spalten = Stile, Reihen = Serie S, A, B';
+        serien.forEach(function (se) {
+            stile.forEach(function (st) {
+                var id = slot + '-' + st + '-' + se.toLowerCase(), t = R.teil(id);
+                if (!t) { var d = document.createElement('div'); d.className = 'zelle fehlt'; d.textContent = id; G.appendChild(d); return; }
+                var c = R.standard(); c.teile[slot] = R.PLATZ[slot].seiten ? [id, id] : id;
+                zelle('<div class="rob">' + R.svg(c, { klasse: p.get('pose') || 'x' }) + '</div><div class="klein">' + R.bild(id) + '</div>', t.n, id);
+            });
+        });
+    } else if (mix) {
+        var rnd = LB.zufall(parseInt(p.get('seed') || '1', 10));
+        document.getElementById('titel').textContent = mix + ' gemischte Roboter';
+        for (var i = 0; i < mix; i++) {
+            var c = R.standard();
+            R.REIHE.forEach(function (pl) {
+                var l = R.jePlatz[pl];
+                c.teile[pl] = R.PLATZ[pl].seiten ? [LB.wahl(l, rnd).id, LB.wahl(l, rnd).id] : LB.wahl(l, rnd).id;
+            });
+            c.farben = { c1: LB.wahl(R.FARBEN, rnd)[0], c2: LB.wahl(R.FARBEN, rnd)[0], c3: LB.wahl(R.LICHT, rnd)[0] };
+            zelle('<div class="rob">' + R.svg(c, { klasse: p.get('pose') || 'x' }) + '</div>', 'Mix ' + (i + 1), '');
+        }
+    } else {
+        document.getElementById('titel').textContent = 'Zählung';
+    }
+    pruefe();
+})();
+</script>
+</body>
+</html>

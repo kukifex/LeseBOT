@@ -1,0 +1,85 @@
+/* Schatzkarte: abgerissener Zettel mit einem Satz, Werkstatt-Hoehle mit Dingen und gleich aussehenden Verstecken (Leuchtringe). */
+.rd-schatz { background: linear-gradient(#10182f, #1c2a52 60%, #0f1730); }
+/* Pikos Sprechblase erscheint direkt unter der Kopfzeile: dort ist der Streifen mit dem Deckenrohr (kein Text). Sie darf breiter
+   werden, sonst vier Zeilen im Hochformat */
+body:has(.rd-schatz) .fx-blase { width: max-content; max-width: min(92vw, 900px); }
+
+/* Kopfzeile: im Querformat der Zettel, im Hochformat die Karte */
+.sz-kopf { width: 100%; display: flex; align-items: center; justify-content: center; min-height: 96px; }
+.sz-karte { font-size: 60px; line-height: 1; } .sz-kopf.mit .sz-karte { display: none; }
+
+/* Zettel */
+.sz-zettel { position: relative; z-index: 2; flex: none; width: 100%; padding: 6px 18px; text-align: center; transform: rotate(-.6deg);
+    border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: none; }
+.sz-zettel::before { content: ""; position: absolute; left: 50%; top: -12px; width: 86px; height: 22px; margin-left: -43px; transform: rotate(2deg);
+    background: rgba(255, 197, 49, .85); border: 2px solid rgba(160, 110, 0, .5); border-radius: 3px; }
+.sz-zettel::after { content: ""; position: absolute; left: -4px; right: -4px; top: 100%; height: 12px;
+    background: linear-gradient(135deg, #fffdf2 50%, transparent 50%) 0 0 / 22px 12px, linear-gradient(225deg, #fffdf2 50%, transparent 50%) 0 0 / 22px 12px; }
+.sz-text { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; }
+.sz-text .lesetext { white-space: nowrap; font-size: var(--szs, 40px); line-height: 1.2; }
+.sz-zplatz { position: relative; z-index: 2; flex: none; padding: 0 14px 18px; } .sz-zplatz:empty { display: none; }
+
+/* Szene */
+.sz-szene { position: relative; flex: 1; min-height: 0; margin: 8px 10px 10px; border-radius: 20px; overflow: hidden; border: 4px solid #0a1020; display: flex; flex-direction: column;
+    background: radial-gradient(ellipse 70% 62% at 50% -6%, rgba(255, 214, 130, .3), transparent 70%),
+        repeating-linear-gradient(0deg, transparent 0 58px, rgba(0, 0, 0, .16) 58px 62px), repeating-linear-gradient(90deg, transparent 0 118px, rgba(0, 0, 0, .12) 118px 122px),
+        linear-gradient(#3a4878, #1d2748); box-shadow: inset 0 0 60px rgba(0, 0, 0, .55); }
+/* Streifen ohne Text: Deckenrohr, Brett mit den gefundenen Paketen, Krakel haengt kopfueber und schaut zu */
+.sz-band { position: relative; flex: none; height: 92px; }
+.sz-rohr { position: absolute; left: 0; right: 0; top: 0; height: 22px; border-bottom: 3px solid #0a1020; box-shadow: 0 6px 12px rgba(0, 0, 0, .45);
+    background: repeating-linear-gradient(90deg, transparent 0 168px, #141b30 168px 172px, #7c88ab 172px 186px, #141b30 186px 190px), linear-gradient(#6a769c, #2b3350); }
+.sz-spaeher { position: absolute; right: 12px; top: 14px; width: 62px; height: 68px; transform: rotate(180deg); pointer-events: none; }
+.sz-spaeher svg { width: 100%; height: 100%; display: block; }
+.sz-beute { position: absolute; left: 14px; bottom: 8px; display: flex; align-items: flex-end; gap: 6px; padding: 0 8px 2px; border-bottom: 8px solid #7a5a36; box-shadow: 0 4px 0 #0a1020; }
+.sz-beute i { width: 36px; height: 36px; border: 3px dashed rgba(255, 255, 255, .28); border-radius: 6px; font-style: normal; font-size: 32px; line-height: 34px; text-align: center; }
+.sz-beute i.da { border-color: transparent; }
+.sz-gitter { position: relative; flex: 1; min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; }
+.sz-ort { position: relative; display: flex; align-items: flex-end; justify-content: center; }
+/* Sims, auf dem die Dinge einer Reihe stehen */
+.sz-ort::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--b, 300px) * .1); border-top: 3px solid #0a1020;
+    background: linear-gradient(#6577ad 0 6px, #2a3558 6px); }
+.sz-kasten { position: relative; flex: none; }
+.sz-o { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.sz-o * { stroke: #0e1420; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.sz-o .f { fill: var(--f); } .sz-o .f2 { fill: var(--f2); } .sz-o .sm { fill: #9aa7b8; } .sz-o .sd { fill: #141b30; } .sz-o .st { fill: #bfe9ff; } .sz-o .sy { fill: #ffe27a; }
+.sz-o .sh { fill: rgba(255, 255, 255, .3); stroke: none; } .sz-o .sb { fill: rgba(0, 0, 0, .42); stroke: none; } .sz-o .sl { fill: none; }
+.sz-o .lk { fill: rgba(255, 232, 150, .2); stroke: none; }
+/* Namensschild: Lesetext, nie unter 28 px. Es haengt links oben in der Zelle (nicht im Kasten), damit es nie ein Versteck verdeckt */
+.sz-kasten .sz-name { position: absolute; left: calc((var(--b, 300px) - var(--zb, 300px)) / 2 + 8px); top: 1%; z-index: 3; padding: 0 .3em; border-radius: 10px; background: #fffdf2; border: 3px solid #3d2409; pointer-events: none;
+    white-space: nowrap; font-size: max(28px, calc(3.1em * var(--lesefaktor))); line-height: 1.22; box-shadow: 0 3px 0 rgba(0, 0, 0, .4); }
+
+/* Verstecke: alle gleich. hinter / unter liegen unter der Zeichnung und schauen nur halb hervor */
+.sz-fleck { --d: max(58px, 6.4em); position: absolute; z-index: 2; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(8, 12, 26, .86) 0 50%, rgba(8, 12, 26, .4) 72%); border: .36em dashed var(--neon);
+    box-shadow: 0 0 1.3em rgba(41, 230, 255, .6), inset 0 0 1em rgba(41, 230, 255, .35); transition: transform .12s, box-shadow .2s, opacity .3s; animation: sz-puls 2.2s ease-in-out infinite alternate; }
+.sz-fleck.sz-hinten { z-index: 0; }
+.sz-fleck:active { transform: scale(.93); }
+.sz-fleck i { font-style: normal; font-size: 3.5em; line-height: 1; pointer-events: none; }
+.sz-fleck i::before { content: "?"; font: 900 .8em var(--spiel); color: var(--neon); opacity: .85; }
+.sz-fleck.offen { z-index: 4; border-style: solid; animation: none; }
+.sz-fleck.offen i::before, .sz-fleck.leer i::before { content: none; }
+@keyframes sz-puls { from { box-shadow: 0 0 .8em rgba(41, 230, 255, .4), inset 0 0 1em rgba(41, 230, 255, .3); } to { box-shadow: 0 0 1.9em rgba(41, 230, 255, .85), inset 0 0 1em rgba(41, 230, 255, .45); } }
+/* gefunden: das Paket springt heraus */
+.sz-fleck.schatz { border-color: var(--gelb); background: radial-gradient(circle, #fff6c8 0, #ffc531 45%, #b05a00 100%); box-shadow: 0 0 0 .4em var(--gruen), 0 0 3em var(--gelb); }
+.sz-fleck.schatz i { font-size: 4.6em; transform: translateY(-.28em) rotate(-8deg); animation: sz-sprung .55s cubic-bezier(.2, 1.7, .4, 1); filter: drop-shadow(0 .12em .1em rgba(0, 0, 0, .5)); }
+@keyframes sz-sprung { from { transform: translateY(.3em) scale(.2); } 60% { transform: translateY(-.6em) rotate(6deg) scale(1.1); } }
+/* Panne */
+.sz-fleck.panne { border-color: #b8c2da; background: radial-gradient(circle, #3a3f5c 0, #151a30 80%); box-shadow: 0 0 1em rgba(0, 0, 0, .6); }
+.sz-fleck.panne i { animation: sz-wackel .5s ease-in-out 2; }
+@keyframes sz-wackel { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+/* schon nachgesehen */
+.sz-fleck.leer { opacity: .5; background: none; border-color: #8a94ad; border-width: .22em; box-shadow: none; animation: none; }
+/* Hilfe: leuchtet auch ohne Bewegung */
+.sz-fleck.tipp { z-index: 4; border-color: var(--gelb); border-style: solid; box-shadow: 0 0 0 .45em var(--gelb), 0 0 3em .6em var(--gelb); animation: sz-tipp .7s ease-in-out infinite alternate; }
+.sz-fleck.tipp i::before { color: var(--gelb); }
+@keyframes sz-tipp { to { box-shadow: 0 0 0 .8em var(--gelb), 0 0 4.4em 1.2em var(--gelb); transform: scale(1.08); } }
+
+/* Staub im Lampenlicht */
+.sz-staub { position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; opacity: .5;
+    background: radial-gradient(circle 3px at 12% 22%, #ffe9b0, transparent), radial-gradient(circle 2px at 31% 58%, #ffe9b0, transparent), radial-gradient(circle 3px at 54% 16%, #ffe9b0, transparent),
+        radial-gradient(circle 2px at 72% 44%, #ffe9b0, transparent), radial-gradient(circle 3px at 88% 26%, #ffe9b0, transparent), radial-gradient(circle 2px at 44% 78%, #ffe9b0, transparent);
+    animation: sz-staub 9s ease-in-out infinite alternate; }
+@keyframes sz-staub { to { transform: translate(18px, -14px); } }
+
+@media (orientation: portrait) { .sz-band { height: 152px; } .sz-kopf { min-height: 84px; } }
+@media (prefers-reduced-motion: reduce) { .sz-fleck, .sz-fleck.tipp, .sz-fleck.schatz i, .sz-fleck.panne i, .sz-staub { animation: none; } }

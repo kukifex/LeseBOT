@@ -1,0 +1,213 @@
+/* LeseBOT – Familie: Funk, Gutscheine, Schatzsuche, Agentenbuch, Stimmen, Drucken (js/familie.js) */
+
+/* ---------- Kinder-Bildschirme: gemeinsamer Aufbau ---------- */
+.fam-k { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 16px 14px; position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, #2b4aa0, #0d1426 75%); text-align: center; }
+.fam-k [hidden] { display: none !important; }
+.fam-oben { width: 100%; display: flex; align-items: center; gap: 14px; padding-top: 12px; flex: none; position: relative; }
+.fam-oben h2 { flex: 1; font: 900 38px var(--lese); color: #fff; text-shadow: 0 0 18px var(--neon); }
+.fam-luecke { width: 58px; flex: none; }
+.fam-mitte { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.fam-unten { flex: none; min-height: 124px; display: flex; align-items: center; justify-content: center; position: relative; }
+.fam-blass { opacity: .4; }
+/* Pikos Blase liegt hier oben ueber der Ueberschrift: nie ueber Eingabefeld, Tasten oder den runden Knoepfen */
+.fx-blase.fam-blase { bottom: auto; top: 6px; max-width: calc(100vw - 170px); padding: 8px 18px; font-size: 24px; }
+@keyframes fam-rein { from { transform: scale(.6); opacity: 0; } }
+
+/* ---------- Funk ---------- */
+.fam-radio { display: flex; align-items: center; gap: 10px; line-height: 1; }
+.fam-geraet { font-size: 92px; display: inline-block; animation: fam-wackel .16s linear 6; }
+@keyframes fam-wackel { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+.fam-welle { position: relative; width: 40px; height: 64px; }
+.fam-welle::before, .fam-welle::after { content: ""; position: absolute; top: 50%; right: 0; border-radius: 50%; border: 6px solid transparent; border-left-color: var(--neon); }
+.fam-welle::before { width: 30px; height: 30px; margin-top: -21px; } .fam-welle::after { width: 58px; height: 58px; margin-top: -35px; right: -8px; opacity: .55; }
+.fam-welle.r { transform: scaleX(-1); }
+.fam-brief { max-width: min(940px, 96%); padding: 22px 32px; font-size: calc(46px * var(--lesefaktor)); line-height: 1.35; word-spacing: .12em;
+    animation: fam-rein .35s cubic-bezier(.2, 1.5, .4, 1); overflow-wrap: break-word; }
+.fam-brief.lang { font-size: calc(36px * var(--lesefaktor)); }
+
+/* ---------- Gutschein ---------- */
+.fam-gs { justify-content: center; gap: 20px; }
+.fam-gs h2 { position: relative; font: 900 44px var(--lese); color: #fff; text-shadow: 0 0 20px var(--neon); }
+.fam-ticket { position: relative; width: min(780px, 94%); background: #fff7d6; color: var(--tinte); border-radius: 22px; border: 5px solid var(--gelb);
+    box-shadow: 0 8px 0 #0a1020, 0 0 44px rgba(255, 197, 49, .55); padding-bottom: 12px; text-align: center; }
+.fam-ticket.gross { transform: rotate(-1.5deg); animation: fam-rein .4s cubic-bezier(.2, 1.5, .4, 1); }
+.fam-ticket::before, .fam-ticket::after { content: ""; position: absolute; top: 58%; width: 34px; height: 34px; margin-top: -17px; border-radius: 50%; background: #1d3273; border: 5px solid var(--gelb); }
+.fam-ticket::before { left: -22px; clip-path: inset(0 0 0 50%); } .fam-ticket::after { right: -22px; clip-path: inset(0 50% 0 0); }
+.fam-t-kopf { display: flex; align-items: center; justify-content: space-between; padding: 8px 22px; background: var(--gelb); border-radius: 15px 15px 0 0;
+    font: 900 28px var(--lese); letter-spacing: 3px; color: #3a2200; }
+.fam-t-kopf span { font-size: 32px; line-height: 1; }
+.fam-t-text { padding: 24px 34px 14px; font-size: calc(50px * var(--lesefaktor)); line-height: 1.3; overflow-wrap: break-word; }
+.fam-t-text.lang { font-size: calc(38px * var(--lesefaktor)); }
+.fam-t-fuss { margin: 4px 30px 0; padding-top: 8px; border-top: 4px dashed #d9b64a; font: 700 26px var(--lese); color: #6a5520; }
+.fam-ticket.weg { filter: grayscale(.55); }
+/* Stempel "eingeloest": sitzt als Marke auf der Ecke, nie ueber dem Text */
+.fam-stempel { position: absolute; right: -20px; top: -24px; z-index: 1; width: 86px; height: 86px; border-radius: 50%; border: 6px solid #1f9a45; color: #1f9a45;
+    background: #fff; font: 900 56px/74px var(--spiel); transform: rotate(12deg); box-shadow: 0 4px 0 #0a1020; }
+.fam-tickets { flex: 1; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 30px 34px; padding: 26px 30px 30px; align-content: start; }
+.fam-tknopf { display: flex; color: inherit; }
+.fam-tknopf:active { transform: translateY(4px); }
+.fam-tknopf .fam-ticket { width: 100%; display: flex; flex-direction: column; box-shadow: 0 6px 0 #0a1020; }
+.fam-tknopf .fam-t-kopf { font-size: 20px; padding: 5px 16px; } .fam-tknopf .fam-t-kopf span { font-size: 22px; }
+.fam-tknopf .fam-t-text, .fam-tknopf .fam-t-text.lang { flex: 1; display: flex; align-items: center; justify-content: center; font-size: calc(30px * var(--lesefaktor)); padding: 14px 22px 8px; }
+.fam-tknopf .fam-t-fuss { font-size: 20px; margin: 2px 20px 0; }
+.fam-tknopf .fam-stempel { width: 60px; height: 60px; border-width: 5px; font: 900 40px/50px var(--spiel); right: -14px; top: -18px; }
+
+/* ---------- Code-Terminal (Schatzsuche, Agentenbuch) ---------- */
+.fam-funde { flex: none; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.fam-fund { min-width: 92px; height: 74px; padding: 0 14px; border-radius: 16px; background: rgba(13, 20, 38, .7); border: 3px dashed #4a66b3;
+    display: flex; align-items: center; justify-content: center; gap: 8px; }
+.fam-fund b { font: 900 40px/1 var(--spiel); color: #6d86c9; }
+.fam-fund.voll { background: #fffdf2; border: 3px solid var(--gruen); box-shadow: 0 0 16px rgba(61, 220, 106, .6); }
+.fam-fund.voll i { font-style: normal; font-size: 34px; line-height: 1; }
+.fam-fund.voll .lesetext { font-size: calc(32px * var(--lesefaktor)); }
+.fam-fund.ziel { border-color: var(--gelb); }
+.fam-term { flex: 1; min-height: 100px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 16px; }
+.fam-termbild { font-size: 62px; line-height: 1; }
+.fam-eingabe { min-width: min(520px, 62vw); min-height: 100px; padding: 8px 26px; border-radius: 18px; background: #06101f; border: 4px solid var(--neon);
+    box-shadow: inset 0 0 24px rgba(41, 230, 255, .35), 0 0 22px rgba(41, 230, 255, .4); display: flex; align-items: center; justify-content: center; }
+.fam-eingabe.lesetext { color: #dffcff; font-size: calc(58px * var(--lesefaktor)); letter-spacing: 4px; }
+.fam-strich { width: 5px; height: 1em; margin-left: 6px; background: var(--neon); border-radius: 2px; animation: fam-blink 1s steps(1) infinite; }
+@keyframes fam-blink { 50% { opacity: 0; } }
+.fam-tasten { --t: clamp(56px, 7.4vw, 78px); flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: calc(10 * (var(--t) + 8px)); padding-bottom: 4px; }
+.fam-taste { width: var(--t); height: var(--t); border-radius: 14px; background: linear-gradient(#f4f7fc, #cfd8ea); color: var(--tinte); border: 3px solid #fff;
+    box-shadow: 0 5px 0 #0a1020; font: 700 calc(var(--t) * .54) / 1 var(--lese); }
+.fam-taste:active { transform: translateY(4px); box-shadow: 0 1px 0 #0a1020; }
+.fam-tasten.gross .fam-taste:not(.sz):not(.breit) { text-transform: uppercase; }
+.fam-umbruch { flex-basis: 100%; height: 0; }
+.fam-taste.breit { width: calc(var(--t) * 2.5 + 8px); font-family: var(--spiel); }
+.fam-taste.weg { background: linear-gradient(#ffe2dc, #f0a493); }
+.fam-taste.ok { background: linear-gradient(#63e77f, #1f9a45); color: #03300f; border-color: #c5ffd2; }
+.fam-jubel { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(8, 12, 26, .84); }
+.fam-jubel h2 { font: 900 54px var(--lese); color: #fff; text-shadow: 0 0 22px var(--gelb); }
+
+/* ---------- Agentenbuch ---------- */
+.fam-buch { position: relative; font-size: 100px; line-height: 1; }
+.fam-stift { position: absolute; right: -38px; bottom: -4px; font-size: 58px; }
+.fam-code { display: flex; align-items: center; gap: 20px; padding: 14px 38px; animation: fam-rein .35s cubic-bezier(.2, 1.5, .4, 1); }
+.fam-code i { font-style: normal; font-size: 74px; line-height: 1; }
+.fam-code .lesetext { font-size: calc(86px * var(--lesefaktor)); letter-spacing: 3px; }
+.fam-mitte .fam-term { flex: none; }
+.fam-spickzeile { flex: none; min-height: 88px; display: flex; align-items: center; justify-content: center; }
+.fam-spick { font-size: calc(54px * var(--lesefaktor)); padding: 4px 34px; letter-spacing: 3px; animation: fam-rein .3s cubic-bezier(.2, 1.5, .4, 1); }
+
+/* ---------- Ausmalbild: gleiche Zeichnung, alle Flaechen weiss, schwarze Umrisse ---------- */
+.fam-malen .rb * { fill: #fff !important; fill-opacity: 1 !important; stroke: #000 !important; stroke-width: 3 !important; opacity: 1 !important; animation: none !important; }
+.fam-malen .rb .s, .fam-malen .rb .h { display: none !important; }
+.fam-malen .rb .l, .fam-malen .rb .k, .fam-malen .rb .t { fill: none !important; }
+.fam-malen .rb .n { stroke-width: 1.5 !important; }
+.fam-blatt { flex: 1; min-height: 0; aspect-ratio: 400 / 530; max-width: 94%; background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .55); }
+.fam-blatt svg, .fam-mini svg, .fam-u-rob svg, .fam-m-rob svg, .fam-u-piko svg, .fam-a5-piko svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- Elternbereich ---------- */
+.fam-el textarea, .fam-el input[type=text], .fam-el select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #b9c3da; background: #fff; color: inherit;
+    -webkit-user-select: text; user-select: text; }
+.fam-el [hidden] { display: none !important; }
+.fam-vonzeile { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.fam-text { display: block; width: 100%; margin: 8px 0; font-size: 18px; resize: vertical; }
+.fam-vorschau { min-height: 54px; background: #fff; border: 1px solid #d5dbe8; border-radius: 10px; padding: 10px 14px; font: 700 24px/1.4 var(--lese); overflow-wrap: break-word; }
+.fam-w.ok { color: #1c7a37; } .fam-w.nein { color: #9aa3b5; }
+.fam-leer { font: 400 15px "Segoe UI", system-ui, sans-serif; color: #8a94ab; }
+.fam-meldung { min-height: 20px; color: #1c7a37; font-weight: 600; } .fam-meldung.schlecht { color: #b3341f; }
+.fam-eintrag { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
+.fam-eintrag .fam-etext { flex: 1 1 100%; font: 700 20px/1.3 var(--lese); overflow-wrap: break-word; }
+.fam-eintrag .el-klein { flex: 1 1 320px; }
+.fam-haken { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; } .fam-haken input { width: 24px; height: 24px; }
+.fam-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.fam-chip { padding: 7px 13px; border-radius: 16px; background: #e8ecf5; border: 1px solid #b9c3da; color: #1b2438; font-weight: 600; }
+.fam-werzeile { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.fam-satz { display: block; width: 100%; margin: 6px 0; }
+.fam-uhr { font-weight: 700; color: #b3341f; }
+.fam-wortzeile .fam-etext { flex: 1 1 260px; } .fam-hin { flex: 1 1 260px; }
+.fam-wortzeile .fam-etext .fam-w, .fam-wortzeile .fam-etext .el-klein { font: 400 14px "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+.fam-nr { display: inline-block; width: 28px; height: 28px; border-radius: 50%; background: #1b2748; color: #fff; text-align: center; font: 700 16px/28px "Segoe UI", sans-serif; vertical-align: middle; }
+.fam-codewort { font-size: 26px; margin-right: 8px; }
+.fam-druckzeile { display: flex; gap: 16px; align-items: flex-start; }
+.fam-mini { flex: none; width: 118px; aspect-ratio: 400 / 530; background: #fff; border: 1px solid #d5dbe8; border-radius: 8px; padding: 6px; }
+.fam-mini .rb *, .fam-blatt .rb *, .fam-papier .rb * { animation: none !important; }
+.fam-mini .rb-jubel .rb-arm, #fam-druck .rb-jubel .rb-arm { transform: rotate(140deg); }
+.fam-papier { width: 190mm; box-sizing: content-box; padding: 5mm; background: #fff; border: 1px solid #b9c3da; border-radius: 6px; zoom: .5; overflow: hidden; }
+.fam-papier .fam-seite { height: auto; }
+
+/* ---------- Blaetter zum Drucken (A4 hoch, Rand 10 mm; Masse in mm) ---------- */
+#fam-druck { display: none; }
+#fam-druck, .fam-papier { color: #111; font-family: var(--lese); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#fam-druck .rb * { animation: none !important; }
+.fam-seite { position: relative; width: 190mm; height: 275mm; margin: 0 auto; overflow: hidden; box-sizing: border-box; break-after: page; page-break-after: always; }
+.fam-seite:last-child { break-after: auto; page-break-after: auto; }
+@page { size: A4 portrait; margin: 10mm; }
+@media print {
+    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    body > *:not(#fam-druck) { display: none !important; }
+    #fam-druck { display: block !important; }
+}
+
+/* Urkunde */
+.fam-u-rahmen { height: 100%; box-sizing: border-box; border: 3mm solid #c9a227; outline: .8mm solid #1b2748; outline-offset: -6mm; border-radius: 6mm; padding: 13mm 14mm 11mm;
+    display: flex; flex-direction: column; align-items: center; text-align: center; background: #fffdf4; }
+.fam-u-kopf { font: 700 5.5mm var(--spiel); letter-spacing: 1.4mm; color: #1b2748; text-transform: uppercase; }
+.fam-urkunde h1 { margin: 3mm 0 2mm; font: 900 22mm/1 var(--spiel); letter-spacing: 3mm; text-transform: uppercase; color: #c9a227; -webkit-text-stroke: .35mm #1b2748; }
+.fam-u-rob { height: 84mm; aspect-ratio: 400 / 530; }
+.fam-u-fuer { margin-top: 2mm; font: 700 6mm var(--lese); }
+.fam-u-name { min-height: 19mm; font: 700 16mm/1.15 var(--lese); color: #1b2748; }
+.fam-u-name.leer { width: 120mm; border-bottom: .6mm solid #1b2748; }
+.fam-u-text { margin: 3mm 0 0; font: 700 6.5mm/1.3 var(--lese); }
+.fam-u-gebiet { margin: 2mm 0 0; font: 900 12mm/1.25 var(--lese); color: #1b2748; }
+.fam-u-fuss { margin-top: auto; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; }
+.fam-u-fuss > div:not(.fam-u-piko) { width: 58mm; display: flex; flex-direction: column; }
+.fam-u-fuss b { border-bottom: .5mm solid #111; padding-bottom: 1mm; font: 700 6mm/1.2 var(--lese); }
+.fam-u-fuss span { padding-top: 1mm; font: 400 3.6mm "Segoe UI", system-ui, sans-serif; color: #555; }
+.fam-u-fuss .fam-u-sign { font: 700 10mm/1 "Segoe Script", "Bradley Hand", "Snell Roundhand", cursive; color: #1b2748; }
+.fam-u-piko { width: 26mm; height: 29mm; }
+
+/* Ausmalbild */
+.fam-malseite { display: flex; flex-direction: column; align-items: center; }
+.fam-m-kopf { width: 100%; flex: none; display: flex; align-items: baseline; justify-content: space-between; font: 700 9mm var(--lese); }
+.fam-m-kopf span { font-size: 6mm; } .fam-m-kopf i { display: inline-block; width: 70mm; border-bottom: .5mm solid #111; }
+.fam-m-rob { flex: 1; min-height: 0; width: 100%; padding: 3mm 0; }
+.fam-m-fuss { flex: none; font: 700 4mm var(--spiel); letter-spacing: 1mm; color: #888; }
+
+/* Schatzkarten: zwei Spalten, bis zu sechs Karten auf einem Blatt */
+.fam-karten { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 88mm; align-content: start; padding: 4mm 1mm 0; }
+.fam-karte { position: relative; margin: -.25mm; padding: 7mm 6mm 5mm; border: .5mm dashed #666; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.fam-schere { position: absolute; left: 3mm; top: -3.2mm; padding: 0 1mm; background: #fff; font-size: 5mm; line-height: 1; color: #444; }
+.fam-knr { padding: 1mm 4mm; border: .5mm solid #1b2748; border-radius: 3mm; font: 700 4.4mm var(--spiel); letter-spacing: .8mm; text-transform: uppercase; color: #1b2748; }
+.fam-kwort { font: 700 24mm/1.1 var(--lese); letter-spacing: .5mm; color: #111; white-space: nowrap; }
+.fam-kwort.fam-g2 { font-size: 19mm; } .fam-kwort.fam-g3 { font-size: 14.5mm; } .fam-kwort.fam-g4 { font-size: 11mm; }
+.fam-khin { width: 100%; min-height: 7mm; display: flex; align-items: flex-end; gap: 2mm; text-align: left; font: 400 3.6mm "Segoe UI", system-ui, sans-serif; color: #555; }
+.fam-khin span { flex: none; } .fam-khin i { flex: 1; height: 5mm; border-bottom: .4mm solid #888; } .fam-khin b { font: 700 4.6mm/1.2 var(--lese); color: #111; }
+
+/* Agentenbuch: zwei Seiten A5 quer auf einem Blatt A4 */
+.fam-abseite { display: flex; flex-direction: column; }
+.fam-a5 { flex: 1; min-height: 0; box-sizing: border-box; border: .6mm solid #1b2748; border-radius: 4mm; padding: 5mm 7mm; display: flex; flex-direction: column; }
+.fam-schnitt { flex: none; height: 9mm; position: relative; }
+.fam-schnitt::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: .4mm dashed #666; }
+.fam-schnitt span { position: absolute; left: 6mm; top: 50%; margin-top: -2.6mm; padding: 0 1mm; background: #fff; font-size: 5mm; line-height: 1; color: #444; }
+.fam-a5-kopf { flex: none; display: flex; align-items: center; gap: 4mm; padding-bottom: 2mm; border-bottom: .6mm solid #1b2748; }
+.fam-a5-piko { width: 13mm; height: 14mm; flex: none; }
+.fam-a5-kopf b { flex: 1; font: 900 9mm var(--spiel); letter-spacing: 1mm; text-transform: uppercase; color: #1b2748; }
+.fam-a5-kopf em { padding: .5mm 3mm; border: .5mm solid #b3341f; border-radius: 2mm; font: 700 4.5mm var(--lese); font-style: normal; color: #b3341f; transform: rotate(-4deg); }
+.fam-a5-inhalt { flex: 1; min-height: 0; display: flex; gap: 7mm; padding-top: 3mm; }
+.fam-a5-links { flex: 1.3; min-width: 0; display: flex; flex-direction: column; }
+.fam-a5-rechts { flex: 1; position: relative; border: .5mm solid #555; border-radius: 3mm; }
+.fam-a5-rechts span { position: absolute; left: 3mm; top: 2mm; font: 700 4.5mm var(--lese); color: #555; }
+.fam-a5-zeile { display: flex; align-items: flex-end; gap: 3mm; font: 700 5mm var(--lese); }
+.fam-a5-zeile i { flex: 1; height: 7mm; border-bottom: .4mm solid #555; }
+.fam-a5-titel { margin-top: 3.5mm; font: 700 5mm var(--lese); }
+.fam-lin { display: block; flex: none; height: 12mm; margin-top: 4.5mm; border-top: .3mm solid #888; border-bottom: .45mm solid #333;
+    background: repeating-linear-gradient(90deg, #999 0 2mm, transparent 2mm 4mm) 0 50% / 100% .3mm no-repeat; }
+.fam-lin.gross { height: 16mm; margin-top: 3mm; }
+
+/* ---------- Hochformat, kleine Hoehe, ohne Bewegung ---------- */
+@media (orientation: portrait) {
+    .fam-oben h2 { font-size: 32px; }
+    .fam-code { flex-direction: column; gap: 4px; padding: 14px 30px; }
+    .fam-code .lesetext { font-size: calc(74px * var(--lesefaktor)); }
+    .fam-t-text { font-size: calc(44px * var(--lesefaktor)); }
+}
+@media (max-height: 640px) {
+    .fam-tasten { --t: 56px; } .fam-term, .fam-eingabe { min-height: 76px; } .fam-eingabe.lesetext { font-size: calc(44px * var(--lesefaktor)); }
+    .fam-fund { height: 58px; } .fam-unten { min-height: 92px; } .fam-geraet { font-size: 64px; } .fam-buch { font-size: 64px; } .fam-spickzeile { min-height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .fam-geraet, .fam-strich, .fam-brief, .fam-code, .fam-spick, .fam-ticket.gross { animation: none; } }

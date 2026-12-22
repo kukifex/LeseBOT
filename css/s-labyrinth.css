@@ -1,0 +1,130 @@
+/* Schilder-Labyrinth: Kreuzung im Nebel, Tore mit Schildern, der eigene Roboter laeuft hin. */
+.rd-labyrinth { background: linear-gradient(#0b1020, #141c3a 30%, #0a0f20); }
+.rd-labyrinth .rd-rob { display: none; }                 /* der Roboter steht hier selbst im Gang */
+/* Pikos Sprechblase erscheint direkt unter der Kopfzeile: dort ist die Hoehlendecke (kein Schild). Sie darf breiter werden, sonst vier Zeilen im Hochformat */
+body:has(.rd-labyrinth) .fx-blase { width: max-content; max-width: min(92vw, 900px); }
+
+/* Pikos Zettel */
+.lb-zettel { width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 112px; padding: 6px 18px; background: #fffdf2; color: var(--tinte);
+    border-radius: 18px; border: 4px solid var(--gelb); box-shadow: 0 6px 0 #0a1020; transform: rotate(-1deg); }
+.lb-piko { width: 56px; height: 62px; flex: none; } .lb-piko svg { width: 100%; height: 100%; display: block; }
+.lb-zinhalt.text { font-size: calc(60px * var(--lesefaktor)); line-height: 1.1; letter-spacing: 2px; }
+.lb-zinhalt.bild { font-size: 84px; line-height: 1; }
+
+/* Gang: vier Stimmungen, je Lesemoment eine */
+.lb-szene { --w1: #2a3a78; --w2: #0c1330; --licht: #29e6ff; --stein: #6170a4; --stein2: #2b3560;
+    flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; overflow: hidden;
+    background: radial-gradient(ellipse 80% 60% at 50% 66%, rgba(255, 255, 255, .16), transparent 72%),
+        repeating-linear-gradient(0deg, transparent 0 44px, rgba(0, 0, 0, .22) 44px 48px),
+        repeating-linear-gradient(90deg, transparent 0 92px, rgba(0, 0, 0, .16) 92px 96px),
+        linear-gradient(var(--w2), var(--w1) 60%, var(--w2)); }
+.lb-t1 { --w1: #1e5a50; --w2: #081d20; --licht: #7dff5a; --stein: #5a8f7a; --stein2: #214740; }
+.lb-t2 { --w1: #57307a; --w2: #160b28; --licht: #ff6bf0; --stein: #8a68ad; --stein2: #3c2858; }
+.lb-t3 { --w1: #6a3c22; --w2: #1c0e08; --licht: #ffb03a; --stein: #a07a5c; --stein2: #4c3222; }
+/* Hoehlendecke: Zacken, Spinnweben, leuchtende Augen – hier ist Platz fuer Pikos Sprechblase */
+.lb-decke { position: absolute; left: 0; right: 0; top: 0; height: 118px; z-index: 1; pointer-events: none; background: linear-gradient(#04060d, transparent); }
+.lb-decke::before, .lb-decke::after { content: "🕸️"; position: absolute; top: 26px; font-size: 62px; line-height: 1; opacity: .4; }
+.lb-decke::before { left: 2px; } .lb-decke::after { right: 2px; transform: scaleX(-1); }
+.lb-zacken { position: absolute; left: 0; right: 0; top: 0; height: 40px;
+    background: linear-gradient(135deg, #070a16 50%, transparent 50%) 0 0 / 58px 40px, linear-gradient(225deg, #070a16 50%, transparent 50%) 0 0 / 58px 40px; }
+.lb-decke i { position: absolute; width: 34px; height: 12px; filter: drop-shadow(0 0 6px var(--licht)); animation: lb-blinzel 4.4s steps(1) infinite;
+    background: radial-gradient(circle at 6px 6px, var(--licht) 4.5px, transparent 5.5px), radial-gradient(circle at 28px 6px, var(--licht) 4.5px, transparent 5.5px); }
+.lb-decke i:nth-of-type(1) { left: 29%; top: 58px; } .lb-decke i:nth-of-type(2) { left: 68%; top: 72px; animation-delay: -1.9s; transform: scale(.8); }
+@keyframes lb-blinzel { 0%, 92% { opacity: 1; } 94%, 100% { opacity: 0; } }
+
+/* Tore */
+.lb-tore { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; gap: 14px; justify-content: center; align-items: stretch; padding: 118px 14px 0; }
+.lb-tor { position: relative; flex: 1 1 0; min-width: 0; max-width: 300px; display: flex; flex-direction: column; align-items: center; transition: filter .3s; }
+.lb-schild { position: relative; z-index: 2; width: 100%; min-height: 74px; display: flex; align-items: center; justify-content: center; padding: 4px 8px; margin-bottom: -12px; }
+/* Ketten bis zur Decke */
+.lb-schild::before, .lb-schild::after { content: ""; position: absolute; top: -112px; width: 6px; height: 110px; border-radius: 2px;
+    background: repeating-linear-gradient(#070a16 0 9px, #46507a 9px 13px); }
+.lb-schild::before { left: 18%; } .lb-schild::after { right: 18%; }
+.lb-schild .lb-wort { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; font-size: var(--lbs, 40px); line-height: 1.25; }
+.lb-bildz { font-size: min(8.5vh, 62px); line-height: 1.12; }
+.lb-bogen { position: relative; flex: 1; min-height: 0; width: 90%; overflow: hidden; background: #04060d;
+    border: 12px solid var(--stein); border-color: var(--stein) var(--stein2); border-bottom: 0; border-radius: 48% 48% 0 0 / 30% 30% 0 0;
+    box-shadow: 0 0 0 4px #070a16, 0 0 26px rgba(0, 0, 0, .6); transition: box-shadow .25s, transform .1s; }
+.lb-tor:active .lb-bogen { transform: scale(.98); }
+/* Laterne zwischen zwei Toren, Lichtschein hinter jedem Tor */
+.lb-tor + .lb-tor::before { content: ""; position: absolute; left: -7px; top: 46%; width: 16px; height: 26px; margin-left: -8px; border-radius: 5px 5px 8px 8px; z-index: 3;
+    background: var(--licht); border: 3px solid #070a16; box-shadow: 0 0 22px 8px var(--licht); opacity: .9; }
+.lb-tor::after { content: ""; position: absolute; left: -6%; right: -6%; top: 20%; bottom: -4%; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 60%, var(--licht), transparent 68%); opacity: .2; }
+.lb-innen { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 22%;
+    background: radial-gradient(ellipse at 50% 100%, var(--stein2), #04060d 72%); }
+.lb-fund { position: relative; display: block; font-size: min(10vh, 76px); line-height: 1; transform: scale(.2); opacity: 0;
+    transition: transform .4s cubic-bezier(.2, 1.7, .4, 1) .25s, opacity .2s .25s; }
+.lb-tor.offen .lb-fund { transform: scale(1); opacity: 1; }
+.lb-fluegel { position: absolute; left: 0; right: 0; top: 0; bottom: 0; transition: transform .5s cubic-bezier(.55, 0, .3, 1);
+    background: linear-gradient(transparent 0 36%, #262f40 36% 42%, transparent 42% 80%, #262f40 80% 86%, transparent 86%),
+        repeating-linear-gradient(90deg, #8a5527 0 30px, #6b3f1b 30px 34px);
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, .65); }
+.lb-fluegel i { position: absolute; left: 50%; top: 61%; width: 46px; height: 46px; margin: -23px 0 0 -23px; transform: rotate(45deg); border-radius: 8px;
+    background: #0a0f20; border: 5px solid var(--licht); box-shadow: 0 0 16px var(--licht), inset 0 0 8px var(--licht); }
+.lb-tor.offen .lb-fluegel { transform: translateY(-101%); }
+
+/* richtig: warmes Licht aus dem Gang */
+.lb-tor.richtig .lb-innen { background: radial-gradient(circle at 50% 40%, #fff6c8 0, #ffc531 26%, #b05a00 62%, #2a1200 100%); }
+.lb-tor.richtig .lb-bogen { box-shadow: 0 0 0 5px var(--gruen), 0 0 46px var(--gruen); }
+/* Sackgasse */
+.lb-sg-a { display: inline-block; } .lb-sg-a svg { width: 1.5em; height: 1.6em; display: block; }
+.lb-sg-b { position: absolute; left: 70%; top: -38%; font-size: .6em; }
+.sg-schlaf .lb-sg-a { transform: rotate(82deg) translateX(.25em); }
+.sg-dusche .lb-sg-b { left: 2%; top: 92%; font-size: .8em; }
+.sg-fleder .lb-sg-b { left: -42%; top: 78%; font-size: .7em; }
+.sg-netz .lb-sg-a { font-size: 1.3em; } .sg-netz .lb-sg-b { left: 44%; top: 62%; font-size: .5em; }
+.sg-krakel .lb-sg-b { left: -14%; top: 96%; width: 2em; font-size: 1em; }
+.lb-kritzel { width: 100%; display: block; } .lb-kritzel path { fill: none; stroke: #ff6bf0; stroke-width: 5; stroke-linecap: round; }
+.lb-kritzel path + path { stroke: #7dff5a; }
+/* bleibt zu */
+.lb-tor.zu { filter: grayscale(.85) brightness(.5); }
+/* Hilfe: das Tor leuchtet (auch ohne Bewegung sichtbar) */
+.lb-tor.tipp .lb-bogen { box-shadow: 0 0 0 6px var(--gelb), 0 0 46px 6px var(--gelb); animation: lb-tipp .7s ease-in-out infinite alternate; }
+.lb-tor.tipp .lb-fluegel i { border-color: var(--gelb); box-shadow: 0 0 24px var(--gelb), inset 0 0 8px var(--gelb); }
+.lb-tor.tipp .lb-schild { box-shadow: 0 6px 0 #0a1020, 0 0 26px var(--gelb); }
+@keyframes lb-tipp { to { box-shadow: 0 0 0 10px var(--gelb), 0 0 72px 14px var(--gelb); } }
+
+/* Kreuzung: Boden mit Flucht, Lichtkreis, Nebel, Leuchtpunkte */
+.lb-platz { position: relative; flex: none; height: 184px; border-top: 4px solid #070a16;
+    background: repeating-conic-gradient(from 0deg at 50% -46%, rgba(255, 255, 255, .06) 0 3deg, transparent 3deg 9deg), linear-gradient(var(--stein2), #070a16); }
+.lb-kreis { position: absolute; left: 50%; bottom: 4px; width: 240px; height: 46px; margin-left: -120px; border-radius: 50%; opacity: .55;
+    background: radial-gradient(ellipse, var(--licht) 0, transparent 70%); }
+.lb-nebel { position: absolute; left: -20%; right: -20%; bottom: 0; height: 360px; z-index: 3; pointer-events: none;
+    background: linear-gradient(transparent 8%, rgba(220, 235, 255, .2) 30%, rgba(220, 235, 255, .05) 52%, transparent 70%),
+        radial-gradient(ellipse 22% 30% at 12% 62%, rgba(220, 235, 255, .24), transparent 70%), radial-gradient(ellipse 28% 36% at 38% 34%, rgba(220, 235, 255, .2), transparent 70%),
+        radial-gradient(ellipse 24% 30% at 66% 60%, rgba(220, 235, 255, .22), transparent 70%), radial-gradient(ellipse 22% 34% at 90% 38%, rgba(220, 235, 255, .2), transparent 70%);
+    animation: lb-nebel 16s ease-in-out infinite alternate; }
+@keyframes lb-nebel { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+.lb-glut i { position: absolute; z-index: 3; width: 7px; height: 7px; border-radius: 50%; background: var(--licht); box-shadow: 0 0 12px 3px var(--licht); pointer-events: none;
+    animation: lb-glut 3.6s ease-in-out infinite alternate; }
+.lb-glut i:nth-child(1) { left: 7%; bottom: 170px; } .lb-glut i:nth-child(2) { left: 22%; bottom: 60px; animation-delay: -1.2s; }
+.lb-glut i:nth-child(3) { left: 36%; bottom: 200px; animation-delay: -2.1s; } .lb-glut i:nth-child(4) { left: 66%; bottom: 190px; animation-delay: -.6s; }
+.lb-glut i:nth-child(5) { left: 81%; bottom: 80px; animation-delay: -2.8s; } .lb-glut i:nth-child(6) { left: 94%; bottom: 150px; animation-delay: -1.7s; }
+@keyframes lb-glut { from { transform: translate(0, 0); opacity: .35; } to { transform: translate(14px, -22px); opacity: 1; } }
+
+/* der eigene Roboter */
+.lb-rob { position: absolute; left: 50%; bottom: 14px; height: 150px; width: 113px; margin-left: -57px; z-index: 4; pointer-events: none; transform-origin: 50% 100%;
+    transition: transform .6s cubic-bezier(.4, 0, .3, 1), opacity .45s; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .6)); }
+.lb-rob svg { width: 100%; height: 100%; display: block; }
+.lb-rob.weg { opacity: 0; } .lb-rob.sofort { transition: none; }
+/* Wechsel zum naechsten Gang: Nebel zieht kurz durch */
+.lb-blende { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 6; pointer-events: none; opacity: 0; background: radial-gradient(circle, #e6eeff, #8fa3d6); }
+.lb-szene.wechsel .lb-blende { animation: lb-blende .6s ease-out; }
+@keyframes lb-blende { from { opacity: .85; } to { opacity: 0; } }
+
+@media (orientation: portrait) {
+    .lb-tore { flex-wrap: wrap; align-content: stretch; gap: 12px 16px; padding: 146px 16px 0; }
+    .lb-decke { height: 146px; } .lb-schild::before, .lb-schild::after { top: -140px; height: 138px; }
+    .lb-platz { height: 236px; }
+    .lb-tor:nth-child(n+3) .lb-schild::before, .lb-tor:nth-child(n+3) .lb-schild::after { top: -22px; height: 20px; }
+    .lb-tor { flex: 0 0 calc(50% - 8px); max-width: none; height: calc(50% - 6px); }
+    .lb-tor:nth-child(odd)::before { display: none; } .lb-tor + .lb-tor::before { left: -8px; }
+    .lb-zinhalt.text { font-size: calc(46px * var(--lesefaktor)); } .lb-zinhalt.bild { font-size: 72px; }
+    .lb-piko { width: 44px; height: 50px; }
+    .lb-bildz { font-size: min(6vh, 70px); }
+}
+@media (max-height: 560px) {
+    .lb-platz { height: 124px; } .lb-rob { height: 100px; width: 76px; margin-left: -38px; } .lb-schild { min-height: 58px; }
+}
+@media (prefers-reduced-motion: reduce) { .lb-nebel, .lb-glut i, .lb-decke i, .lb-tor.tipp .lb-bogen, .lb-szene.wechsel .lb-blende { animation: none; } }

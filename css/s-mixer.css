@@ -1,0 +1,112 @@
+/* Satz-Mixer: Bildschirm mit dem Ziel-Bild (oben), Maschine mit Buehne, drei Walzen und Hebel. */
+.rd-mixer .rd-feld { padding: 14px 12px 14px; }
+
+/* Ziel-Bild im Kopf: Monitor mit drei Zeichen */
+.mx-ziel { position: relative; padding: 8px; border-radius: 22px; background: linear-gradient(#7d8aa3, #4a5672); border: 4px solid #0e1420;
+    box-shadow: 0 6px 0 #0a1020, inset 0 0 0 3px rgba(255, 255, 255, .18); }
+.mx-monitor { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 104px; padding: 4px 22px; border-radius: 14px;
+    background: radial-gradient(ellipse at 50% 30%, #1d4f8f, #0a1630 75%); border: 3px solid #0e1420; overflow: hidden;
+    box-shadow: inset 0 0 26px rgba(41, 230, 255, .55), 0 0 22px rgba(41, 230, 255, .45); }
+.mx-monitor::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgba(255, 255, 255, .07) 0 2px, transparent 2px 6px); }
+.mx-b { display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; font-size: 72px; line-height: 1; }
+.mx-b.akt { width: 78px; height: 78px; font-size: 50px; border-radius: 50%; background: rgba(255, 255, 255, .12); border: 3px dashed rgba(255, 255, 255, .5); }
+.mx-fig { display: block; width: 1.05em; height: 1.15em; } .mx-fig svg { width: 100%; height: 100%; display: block; }
+
+/* Maschine */
+.mx-maschine { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px 16px; border-radius: 28px;
+    background:
+        radial-gradient(circle at 16px 16px, #cfd8e6 0 5px, #0e1420 5px 7px, transparent 8px),
+        radial-gradient(circle at calc(100% - 16px) 16px, #cfd8e6 0 5px, #0e1420 5px 7px, transparent 8px),
+        radial-gradient(circle at 16px calc(100% - 16px), #cfd8e6 0 5px, #0e1420 5px 7px, transparent 8px),
+        radial-gradient(circle at calc(100% - 16px) calc(100% - 16px), #cfd8e6 0 5px, #0e1420 5px 7px, transparent 8px),
+        linear-gradient(#66769a, #3f4c70 45%, #2a3454);
+    border: 4px solid #0e1420; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .13), 0 8px 0 #0a1020, 0 0 34px rgba(41, 230, 255, .25); }
+.mx-maschine.mixt { animation: mx-mixt .12s linear infinite; }
+@keyframes mx-mixt { 25% { transform: translate(-4px, 2px) rotate(-.4deg); } 75% { transform: translate(4px, -2px) rotate(.4deg); } }
+.mx-schlot { position: absolute; right: 13%; top: -20px; width: 46px; height: 24px; border-radius: 8px 8px 0 0; background: linear-gradient(90deg, #2a3342, #9aa7b8 45%, #2a3342);
+    border: 4px solid #0e1420; border-bottom: 0; }
+.mx-schlot::before { content: ""; position: absolute; left: -9px; right: -9px; top: -8px; height: 10px; border-radius: 5px; background: #ffc531; border: 3px solid #0e1420; }
+.mx-dach { display: flex; align-items: center; justify-content: center; gap: 12px; height: 20px; flex: none; }
+.mx-dach i { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #0e1420; background: var(--neon); box-shadow: 0 0 10px var(--neon); }
+.mx-dach i:nth-child(2n) { background: var(--gelb); box-shadow: 0 0 10px var(--gelb); }
+.mx-dach i:nth-child(3n) { background: var(--rot); box-shadow: 0 0 10px var(--rot); }
+.mx-dach b { flex: 0 1 46%; height: 12px; border-radius: 6px; border: 3px solid #0e1420; background: repeating-linear-gradient(-45deg, #ffc531 0 14px, #2a3342 14px 28px); }
+.mx-maschine.mixt .mx-dach i { animation: mx-blink .16s infinite alternate; }
+@keyframes mx-blink { to { opacity: .25; } }
+
+/* Buehne: hier spielt die Szene */
+.mx-buehne { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px;
+    border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse at 50% 118%, #2a4aa8, #0b1226 72%); border: 4px solid #0e1420;
+    box-shadow: inset 0 0 44px rgba(41, 230, 255, .22), inset 0 -16px 0 rgba(0, 0, 0, .28); transition: box-shadow .3s; }
+.mx-buehne.gut { background: radial-gradient(ellipse at 50% 110%, #ffb52e, #7a3a12 45%, #1a1230 85%); box-shadow: inset 0 0 60px rgba(255, 213, 90, .7), 0 0 30px rgba(255, 197, 49, .7); }
+.mx-buehne.schief { background: radial-gradient(ellipse at 50% 118%, #6b4fa8, #170f2e 72%); }
+.mx-buehne.rauch { filter: grayscale(.7) brightness(.8); }
+.mx-szene { display: flex; align-items: flex-end; justify-content: center; gap: 4%; width: 100%; min-height: 1.2em; font-size: min(15vh, 13vw, 120px); line-height: 1.1; }
+.mx-szene:empty::before { content: "⚙️ ⚙️ ⚙️"; font-size: .55em; opacity: .22; letter-spacing: .2em; }
+.mx-f { display: inline-flex; align-items: flex-end; justify-content: center; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .45)); }
+.mx-f.akt { font-size: .62em; align-self: center; }
+.mx-szene.spielt .wer { animation: mx-hops .95s cubic-bezier(.3, .6, .5, 1) both; }
+.mx-szene.spielt .akt { animation: mx-plopp .5s .45s cubic-bezier(.2, 1.9, .4, 1) both; }
+.mx-szene.spielt .was { animation: mx-wackel .5s .85s ease-in-out both; }
+.mx-szene.quatsch .wer { animation-name: mx-torkel; } .mx-szene.quatsch { filter: saturate(.75); }
+.mx-szene.recht .wer { animation: mx-hops .95s cubic-bezier(.3, .6, .5, 1) both, mx-freu .45s 1s ease-in-out infinite alternate; }
+@keyframes mx-hops { 0% { transform: translate(-160%, 0); } 25% { transform: translate(-120%, -38%); } 45% { transform: translate(-80%, 0); } 65% { transform: translate(-40%, -30%); } 85% { transform: translate(0, 0) scale(1.12, .88); } 100% { transform: none; } }
+@keyframes mx-torkel { 0% { transform: translate(-160%, 0) rotate(-30deg); } 35% { transform: translate(-90%, -20%) rotate(24deg); } 70% { transform: translate(-30%, 0) rotate(-16deg); } 100% { transform: rotate(8deg); } }
+@keyframes mx-plopp { 0% { transform: scale(0) rotate(-90deg); } 100% { transform: none; } }
+@keyframes mx-wackel { 30% { transform: rotate(-14deg) scale(1.12); } 65% { transform: rotate(12deg) scale(1.12); } 100% { transform: none; } }
+@keyframes mx-freu { to { transform: translateY(-14%); } }
+.mx-satz { flex: none; max-width: 100%; text-align: center; font-size: calc(clamp(28px, 4vw, 44px) * var(--lesefaktor)); padding: 6px 22px; }
+.mx-satz[hidden] { display: none; }
+.mx-buehne.gut .mx-satz { border-color: #fff; box-shadow: 0 6px 0 #0a1020, 0 0 26px var(--gelb); }
+.mx-buehne.schief .mx-satz { border-color: #b9a6ea; transform: rotate(-1.5deg); }
+
+/* Walzen und Hebel */
+.mx-unten { flex: none; display: flex; gap: 14px; align-items: stretch; }
+.mx-walzen { --mx-h: 100px; --mx-schrift: 40px; flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mx-walze { display: flex; flex-direction: column; gap: 7px; padding: 8px; border-radius: 20px; background: linear-gradient(#1b2748, #0f1730); border: 4px solid #0e1420;
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .09); }
+.mx-pfeil { height: 60px; border-radius: 14px; background: linear-gradient(#4a66b3, #2a3d75); border: 3px solid #7f9df0; color: #fff; font-size: 26px; line-height: 1;
+    box-shadow: 0 5px 0 #0a1020; transition: transform .08s, box-shadow .08s; }
+.mx-pfeil:active { transform: translateY(4px); box-shadow: 0 1px 0 #0a1020; }
+.mx-fenster { position: relative; display: block; width: 100%; height: var(--mx-h); overflow: hidden; border-radius: 12px; border: 4px solid #0e1420;
+    background: linear-gradient(#aeb7c7 0, #fffdf2 26%, #fffdf2 74%, #aeb7c7 100%); box-shadow: 0 0 0 3px #ffc531; }
+.mx-fenster::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 12px 12px -8px rgba(0, 0, 0, .55), inset 0 -12px 12px -8px rgba(0, 0, 0, .55); }
+.mx-band { display: block; transition: transform .24s cubic-bezier(.3, 1.5, .5, 1); }
+.mx-stueck { display: flex; align-items: center; justify-content: center; height: var(--mx-h); white-space: nowrap; }
+.mx-stueck.lesetext { font-size: var(--mx-schrift); line-height: 1.1; }
+.mx-stueck > span { display: inline-block; padding: 2px 6px; border-radius: 10px; }
+.mx-walzen.eng .mx-stueck { white-space: normal; text-align: center; line-height: 1.05; }
+.mx-stueck.tipp > span { background: #ffe680; box-shadow: 0 0 0 4px var(--gelb), 0 0 22px var(--gelb); animation: mx-tipp .7s infinite alternate; }
+@keyframes mx-tipp { to { box-shadow: 0 0 0 6px var(--orange), 0 0 30px var(--gelb); } }
+.mx-maschine.hilfe .mx-walze.passt { border-color: var(--gelb); box-shadow: 0 0 22px var(--gelb); }
+.mx-maschine.hilfe .mx-walze:not(.passt) .mx-pfeil.runter { background: linear-gradient(#ffd75a, #ff9a1e); border-color: #fff0b0; color: #3a2200; animation: mx-zupf .5s infinite alternate; }
+@keyframes mx-zupf { to { transform: translateY(4px); } }
+
+.mx-hebel { position: relative; flex: none; width: 168px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 10px 10px; border-radius: 24px;
+    background: linear-gradient(#ffd75a, #ff9a1e); border: 4px solid #fff0b0; color: #3a2200; box-shadow: 0 7px 0 #141d38, 0 12px 22px rgba(0, 0, 0, .45), 0 0 24px rgba(255, 197, 49, .5);
+    transition: transform .08s, box-shadow .08s; }
+.mx-hebel:active { transform: translateY(5px); box-shadow: 0 2px 0 #141d38; }
+.mx-hebel .wort { font: 700 32px var(--lese); letter-spacing: .5px; }
+.mx-schlitz { position: relative; flex: 1; width: 26px; min-height: 96px; border-radius: 13px; background: #3a2200; box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .4); }
+.mx-griff { position: absolute; left: 50%; top: -6px; width: 62px; height: 62px; margin-left: -31px; border-radius: 50%; border: 4px solid #0e1420;
+    background: radial-gradient(circle at 34% 28%, #ffb3a6, #ef4034 52%, #8e1a14); box-shadow: 0 5px 0 rgba(0, 0, 0, .35); transition: top .28s cubic-bezier(.4, 1.7, .6, 1); }
+.mx-hebel.unten .mx-griff { top: calc(100% - 56px); }
+
+@media (orientation: portrait) {
+    .mx-monitor { min-height: 92px; gap: 8px; padding: 4px 12px; } .mx-b { width: 80px; height: 80px; font-size: 60px; } .mx-b.akt { width: 64px; height: 64px; font-size: 42px; }
+    .mx-unten { flex-direction: column; }
+    .mx-maschine { padding: 10px 10px 12px; }
+    .mx-walzen { --mx-h: 116px; gap: 6px; } .mx-walze { padding: 4px; border-width: 3px; } .mx-pfeil { height: 66px; }
+    .mx-hebel { width: auto; flex-direction: row; justify-content: center; gap: 22px; min-height: 104px; padding: 10px 24px; }
+    .mx-schlitz { flex: 0 0 210px; width: 210px; height: 26px; min-height: 0; }
+    .mx-griff { top: 50%; left: -6px; margin: -31px 0 0; transition: left .28s cubic-bezier(.4, 1.7, .6, 1); }
+    .mx-hebel.unten .mx-griff { top: 50%; left: calc(100% - 56px); }
+    .mx-hebel .wort { font-size: 40px; }
+    .mx-szene { font-size: min(13vh, 20vw, 150px); }
+}
+@media (max-height: 620px) {
+    .mx-walzen { --mx-h: 72px; } .mx-pfeil { height: 56px; } .mx-b { width: 64px; height: 64px; font-size: 46px; } .mx-monitor { min-height: 70px; }
+    .mx-schlitz { min-height: 60px; }
+}
+/* Pikos Sprechblase nie ueber den Walzen (dort steht der Lesetext): oben an die Buehne */
+body:has(.rd-mixer) .fx-blase { bottom: auto; top: 150px; width: max-content; max-width: 92vw; }

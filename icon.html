@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>App-Symbol</title>
+<link rel="stylesheet" href="css/robot.css">
+<style>
+    /* Vorlage fuer das App-Symbol. tools\Shot.ps1 fotografiert diese Seite in 512, 192 und 180 Pixeln nach img\. */
+    html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(circle at 50% 38%, #3a63d8, #0d1426 78%); }
+    #r { position: absolute; left: 50%; top: 50%; width: 150vmin; transform: translate(-50%, -27%); }
+    #r svg { width: 100%; height: auto; display: block; }
+    .rb * { animation: none !important; }
+</style>
+</head>
+<body>
+<div id="r"></div>
+<script src="js/kern.js"></script>
+<script src="js/robot.js"></script>
+<script src="js/teile/kopf.js"></script>
+<script src="js/teile/visier.js"></script>
+<script src="js/teile/torso.js"></script>
+<script src="js/teile/kern.js"></script>
+<script src="js/teile/arme.js"></script>
+<script src="js/teile/haende.js"></script>
+<script src="js/teile/schultern.js"></script>
+<script src="js/teile/beine.js"></script>
+<script src="js/teile/fuesse.js"></script>
+<script src="js/teile/ruecken.js"></script>
+<script>
+    document.getElementById('r').innerHTML = LB.robot.svg(LB.robot.standard(), { klasse: 'x' });
+</script>
+</body>
+</html>
