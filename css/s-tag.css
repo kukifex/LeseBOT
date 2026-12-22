@@ -1,0 +1,23 @@
+/* Tagesauftrag (js/mod/tag.js): die Marke im Hangar und der Orden auf dem Abschluss-Bildschirm */
+.ta-marke { position: absolute; left: 18px; top: 50%; transform: translateY(-50%) rotate(-3deg); width: 124px; min-height: 124px; padding: 10px 8px 8px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 4px; border-radius: 26px; background: radial-gradient(circle at 50% 35%, #fff6c9, #ffc531 70%); color: #3a2200; border: 4px solid #fff;
+    box-shadow: 0 6px 0 #0a1020, 0 0 0 0 rgba(255, 197, 49, .7); animation: ta-glueh 1.8s ease-in-out infinite; }
+.ta-marke:active { transform: translateY(-50%) rotate(-3deg) scale(.94); }
+@keyframes ta-glueh { 0%, 100% { box-shadow: 0 6px 0 #0a1020, 0 0 14px 2px rgba(255, 197, 49, .55); } 50% { box-shadow: 0 6px 0 #0a1020, 0 0 34px 12px rgba(255, 197, 49, .85); } }
+.ta-bild { font-size: 62px; line-height: 1; }
+.ta-stern { position: absolute; right: -12px; top: -14px; width: 42px; height: 42px; border-radius: 50%; background: #0d1426; border: 3px solid var(--gelb); font-size: 22px; line-height: 36px; text-align: center; }
+.ta-punkte { display: flex; gap: 4px; }
+.ta-punkte i { width: 14px; height: 14px; border-radius: 50%; background: rgba(58, 34, 0, .22); border: 2px solid #7a5200; }
+.ta-punkte i.voll { background: var(--gruen); border-color: #fff; }
+.ta-marke.fertig { background: radial-gradient(circle at 50% 35%, #eafff0, #63e77f 70%); animation: none; box-shadow: 0 6px 0 #0a1020, 0 0 18px rgba(61, 220, 106, .7); }
+.ta-marke.fertig .ta-stern { border-color: var(--gruen); color: var(--gruen); font-weight: 900; }
+.hangar.schlaeft .ta-marke { filter: brightness(.6) saturate(.6); animation: none; }
+
+/* Orden auf der Karte des Abschluss-Bildschirms: wie ein Aufkleber */
+.ta-orden { width: 86px; height: 86px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 48px; line-height: 1; transform: rotate(-10deg);
+    background: radial-gradient(circle at 40% 35%, #fff6c9, #ffc531 72%); border: 5px dashed #fff; box-shadow: 0 0 0 4px #ff8a1e, 0 4px 8px rgba(0, 0, 0, .35); }
+.ta-plus { display: inline-flex; align-items: center; gap: 5px; font: 900 20px var(--spiel); color: #0a6c82; }
+.ta-plus i { width: 18px; height: 18px; border-radius: 5px; background: var(--neon); border: 2px solid #0a6c82; box-shadow: 0 0 8px var(--neon); }
+@media (orientation: portrait) { .ta-marke { left: 8px; top: 8px; transform: rotate(-3deg); width: 108px; min-height: 108px; } .ta-marke:active { transform: rotate(-3deg) scale(.94); } .ta-bild { font-size: 52px; } }
+@media (max-height: 560px) { .ta-marke { width: 96px; min-height: 96px; } .ta-bild { font-size: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ta-marke { animation: none; } }

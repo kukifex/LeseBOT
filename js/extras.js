@@ -159,27 +159,39 @@
     VORRAT.forEach(function (x) { EXTRA[x.id] = x; });
     function artVon(art) { return ARTEN.filter(function (a) { return a.art === art; })[0]; }
 
-    /* Album-Seiten: jedes der 158 Woerter aus LB.inhalt.WOERTER steht auf genau einer Seite */
+    /* Album-Seiten: jedes der 300 Woerter aus LB.inhalt.WOERTER steht auf genau einer Seite (13 Seiten mit 20 bis 29 Woertern).
+       Die Kennungen der ersten zehn Seiten sind die alten (Spielstaende merken sich volle Seiten unter der Kennung). */
     var SEITEN = [
-        { id: 'hof', n: 'Hof und Wald', kurz: 'Hof', bild: '🐮', w: 'Hase Maus Ente Igel Kuh Reh Hund Katze Vogel Pferd Schaf Schwein Frosch Eule Wolf Hahn Küken Bär' },
-        { id: 'wild', n: 'Wilde Tiere', kurz: 'Wild', bild: '🦁', w: 'Lama Löwe Tiger Dino Affe Elefant Giraffe Zebra Kamel Krokodil Papagei Pinguin Schlange Adler Drache' },
-        { id: 'wasser', n: 'Wasser und Wiese', kurz: 'Wasser', bild: '🐙', w: 'Fisch Hai Wal Delfin Krake Biene Käfer Raupe Schnecke Spinne Ameise' },
-        { id: 'essen', n: 'Essen', kurz: 'Essen', bild: '🍎', w: 'Limo Ei Eis Apfel Birne Banane Melone Tomate Zitrone Kirsche Brot Käse Pizza Kuchen Milch Salat Nuss Mais Möhre Keks Lolli Honig' },
-        { id: 'fahren', n: 'Fahrzeuge', kurz: 'Fahren', bild: '🚀', w: 'Auto Bus Rad Boot Rakete Ufo Zug Schiff Laster Traktor Kran Ampel Anker Roboter' },
-        { id: 'werkzeug', n: 'Werkzeug', kurz: 'Werkzeug', bild: '🔨', w: 'Lupe Hammer Schere Pinsel Stift Schlüssel Magnet Batterie Schraube Besen Lampe Uhr Kamera Radio Glocke Kerze Buch' },
-        { id: 'natur', n: 'Natur', kurz: 'Natur', bild: '🌳', w: 'Rose Mond Sonne Baum Tulpe Stern Wolke Regen Feuer Blitz Berg Insel Kaktus Palme Tanne Welt Pilz' },
-        { id: 'kleidung', n: 'Kleidung', kurz: 'Kleidung', bild: '🧥', w: 'Hose Hut Krone Ring Brille Schuh Socke Jacke Tasche Koffer Maske' },
-        { id: 'leute', n: 'Leute', kurz: 'Leute', bild: '🥷', w: 'Oma Opa Mama Papa Nase Hand Fuß Auge Ohr Zahn Herz Ninja Geist König' },
-        { id: 'rest', n: 'Zuhause', kurz: 'Zuhause', bild: '🏠', w: 'Sofa Dose Tor Tür Haus Ball Bett Geschenk Ballon Trommel Gitarre Würfel Pokal Fahne Zelt Tasse Löffel Brief Paket' }
+        { id: 'hof', n: 'Hof und Wald', kurz: 'Hof', bild: '🐮', w: 'Hase Maus Igel Kuh Reh Hund Katze Pferd Schaf Schwein Wolf Bär Ziege Hamster Ratte Huhn Hahn Küken Pute Pfau' },
+        { id: 'wild', n: 'Wilde Tiere', kurz: 'Wild', bild: '🦁', w: 'Lama Löwe Tiger Dino Affe Elefant Giraffe Zebra Kamel Krokodil Schlange Drache Koala Panda Nashorn Gorilla Känguru Nilpferd Skorpion Pinguin' },
+        { id: 'wasser', n: 'Am Wasser', kurz: 'Wasser', bild: '🐙', w: 'Fisch Hai Wal Delfin Krake Robbe Krabbe Hummer Muschel Frosch Ente Schwan Biber Otter Welle Tropfen Boot Schiff Kanu Anker Angel' },
+        { id: 'luft', n: 'Luft und Wiese', kurz: 'Luft', bild: '🦋', w: 'Vogel Eule Adler Papagei Taube Fledermaus Biene Käfer Raupe Schnecke Spinne Ameise Mücke Fliege Wurm Grille Falter Feder Ballon Wind' },
+        { id: 'obst', n: 'Obst und Gemüse', kurz: 'Obst', bild: '🍎', w: 'Apfel Birne Banane Melone Zitrone Kirsche Kiwi Mango Traube Ananas Erdbeere Tomate Möhre Mais Kürbis Gurke Zwiebel Kartoffel Paprika Salat Nuss Pilz' },
+        { id: 'essen', n: 'Essen und Trinken', kurz: 'Essen', bild: '🍕', w: 'Ei Brot Käse Pizza Butter Reis Suppe Nudel Wurst Salz Brezel Limo Milch Saft Tee Eis Kuchen Keks Lolli Honig Torte Schokolade' },
+        { id: 'fahren', n: 'Fahren und Fliegen', kurz: 'Fahren', bild: '🚀', w: 'Auto Bus Rad Rakete Ufo Zug Laster Traktor Kran Ampel Mofa Roller Taxi Bahn Reifen Flugzeug Polizei Feuerwehr Schlitten Satellit Roboter' },
+        { id: 'werkzeug', n: 'Werkzeug', kurz: 'Werkzeug', bild: '🔨', w: 'Hammer Schere Pinsel Säge Axt Nadel Faden Schraube Magnet Lupe Lineal Stift Mikroskop Fernrohr Kompass Karte Batterie Stecker Antenne Pflaster Pille Besen Eimer Schloss Schlüssel Kette' },
+        { id: 'natur', n: 'Natur und Wetter', kurz: 'Natur', bild: '🌳', w: 'Rose Tulpe Blume Blatt Baum Kaktus Palme Tanne Mond Sonne Stern Welt Planet Komet Wolke Regen Feuer Blitz Berg Insel Vulkan Wüste Schnee Nebel Regenbogen' },
+        { id: 'kleidung', n: 'Kleidung', kurz: 'Kleidung', bild: '🧥', w: 'Hose Hut Krone Ring Brille Schuh Socke Jacke Tasche Koffer Maske Hemd Kleid Mütze Schal Stiefel Rucksack Schirm Handschuh Krawatte' },
+        { id: 'leute', n: 'Leute und Körper', kurz: 'Leute', bild: '🥷', w: 'Oma Opa Mama Papa Junge Koch Ninja König Geist Fee Engel Monster Vampir Teufel Zauberer Nase Hand Fuß Auge Ohr Zahn Herz Mund Zunge Bein Arm Knochen Gehirn' },
+        { id: 'rest', n: 'Zuhause', kurz: 'Zuhause', bild: '🏠', w: 'Haus Tür Fenster Tor Burg Turm Brücke Hütte Zelt Sofa Stuhl Bett Lampe Kerze Uhr Spiegel Vase Dusche Wanne Klo Seife Schwamm Tasse Teller Löffel Messer Kanne Dose Tüte' },
+        { id: 'spiel', n: 'Musik und Spiel', kurz: 'Spiel', bild: '🎸', w: 'Ball Würfel Puppe Geschenk Pokal Fahne Münze Diamant Schild Bogen Trommel Gitarre Geige Trompete Klavier Glocke Radio Film Kino Kamera Buch Heft Zeitung Brief Paket Telefon' }
     ];
     var WORT = {}, SEITE_VON = {};
+    /* Was an der Zuordnung nicht stimmt (der Test verlangt drei leere Listen): Wort, das es nicht gibt · doppelt genannt · ohne Seite */
+    var SEITEN_FEHLER = { unbekannt: [], doppelt: [], ohne: [] };
     LB.inhalt.WOERTER.forEach(function (w) { WORT[w.id] = w; });
     SEITEN.forEach(function (s) {
-        s.w = s.w.split(' ').map(function (t) { return 'w-' + t.toLowerCase(); }).filter(function (id) { return WORT[id] && !SEITE_VON[id]; });
-        s.w.forEach(function (id) { SEITE_VON[id] = s; });
+        s.w = s.w.split(' ').map(function (t) { return 'w-' + t.toLowerCase(); }).filter(function (id) {
+            if (!WORT[id]) { SEITEN_FEHLER.unbekannt.push(id); return false; }
+            if (SEITE_VON[id]) { SEITEN_FEHLER.doppelt.push(id); return false; }
+            SEITE_VON[id] = s;
+            return true;
+        });
     });
     /* Woerter, die spaeter dazukommen und noch keiner Seite zugeordnet sind, landen auf der letzten Seite */
-    LB.inhalt.WOERTER.forEach(function (w) { if (!SEITE_VON[w.id]) { SEITEN[SEITEN.length - 1].w.push(w.id); SEITE_VON[w.id] = SEITEN[SEITEN.length - 1]; } });
+    LB.inhalt.WOERTER.forEach(function (w) {
+        if (!SEITE_VON[w.id]) { SEITEN_FEHLER.ohne.push(w.id); SEITEN[SEITEN.length - 1].w.push(w.id); SEITE_VON[w.id] = SEITEN[SEITEN.length - 1]; }
+    });
     function seite(id) { return SEITEN.filter(function (s) { return s.id === id; })[0] || null; }
 
     /* ====================================================================================================
@@ -369,13 +381,30 @@
         var id = naechstes();
         if (id && gib(id, d && d.spiel ? d.spiel : 'runde')) { E().zeig.push(id); LB.speicher.sichern(); }
     });
-    LB.app.vorHangar(function () {
-        var X = E();
-        X.zeig = X.zeig.filter(function (id) { return !!EXTRA[id]; });
-        return X.zeig.length ? { schirm: 'extra', daten: { id: X.zeig[0] } } : null;
+    /* Das neue Extra steht als Karte auf dem Abschluss-Bildschirm der Runde (spiele.js): Tippen setzt es gleich auf,
+       klebt es an oder waehlt es; noch ein Tipp legt Hut, Aufkleber oder Jubel wieder ab. Kein eigener Bildschirm mehr dazwischen. */
+    LB.app.abschlussKarte(function () {
+        var X = E(), id, x;
+        X.zeig = X.zeig.filter(function (y) { return !!EXTRA[y]; });
+        if (!X.zeig.length) { return null; }
+        id = X.zeig[X.zeig.length - 1]; x = EXTRA[id];
+        X.zeig = []; LB.speicher.sichern();        /* hiermit vorgestellt; aeltere stehen mit "Neu" im Werkstatt-Reiter Extras */
+        return {
+            rang: 50,
+            html: '<span class="eg-bild ex-eg-' + x.art + '">' + bild(x) + '</span><span class="wort">' + LB.esc(x.n) + '</span><span class="neu">Extra</span>',
+            klick: function (el) {
+                var an = el.classList.contains('an');
+                if (x.art === 'hupe') { trage('hupe', id, 'neu'); klang(x.ton); el.classList.add('an'); altFunkenAn(el, ['🎵', '🎶', '💨'], 10); return; }
+                if (x.art === 'jubel') {
+                    trage('jubel', an ? null : id, 'neu');
+                    if (!an) { konfettiIn(x.farben); altFunkenAn(el, x.zeichen, 14); LB.ton.spiel('stern'); } else { LB.ton.spiel('klick'); }
+                } else { trage(x.art, an ? null : id, 'neu'); LB.ton.spiel(an ? 'klick' : 'einrasten'); }
+                el.classList.toggle('an', !an);
+            }
+        };
     });
 
-    /* ---------- Bildschirm: Ein Extra! ---------- */
+    /* ---------- Bildschirm: Ein Extra! (nur noch auf Zuruf: LB.app.zeige('extra', { id })) ---------- */
     LB.app.registriere('extra', function (B, daten) {
         var X = E(), id = (daten && EXTRA[daten.id]) ? daten.id : X.zeig[0], x = EXTRA[id], A, vor, timer = [];
         function ab() { X.zeig = X.zeig.filter(function (y) { return y !== id; }); LB.speicher.sichern(); }
@@ -543,6 +572,73 @@
     function trickVon(id) { var h = 0, i; for (i = 0; i < id.length; i++) { h = (h * 31 + id.charCodeAt(i)) % 9973; } return TRICKS[h % TRICKS.length]; }
     function trickTon(name) { var h = EXTRA['hupe-' + name]; if (h) { klang(h.ton); } else { LB.ton.spiel(name); } }
 
+    /* ---------- Das Album liest zurueck (Plan 3.6): ein kleiner Satz aus ZWEI gefundenen Woertern ----------
+       "Das Lama hat eine Limo." · "Der Hund mag den Ball." · "Die Oma will einen Keks." · "Hier ist ein Affe mit einer Banane." ·
+       "Hier ist ein Hut und da ist die Sonne." – nur, wenn jedes Wort des Satzes mit den freigegebenen Zeichen lesbar ist.
+       Die Woerter tragen ihren Begleiter (art: der / die / das); gebeugt wird hier:
+         wer (1. Fall)  der  die  das   ·  ein   eine  ein
+         wen (4. Fall)  den  die  das   ·  einen eine  ein
+         mit wem (3.)                   ·  einem einer einem
+       Namenwoerter, die im 3. und 4. Fall selbst eine Endung bekommen (den Affen, den Planeten), stehen nie an zweiter Stelle. */
+    function menge(texte) { var m = {}; texte.split(' ').forEach(function (t) { m['w-' + t.toLowerCase()] = 1; }); return m; }
+    function seitenMenge(ids) { var m = {}; ids.forEach(function (id) { var s = seite(id); if (s) { s.w.forEach(function (w) { m[w] = 1; }); } }); return m; }
+    /* wer etwas haben, moegen, wollen kann: Tiere und Leute */
+    var WER = seitenMenge(['hof', 'wild']);
+    Object.keys(menge('Fisch Hai Wal Delfin Krake Robbe Krabbe Hummer Frosch Ente Schwan Biber Otter Vogel Eule Adler Papagei Taube Fledermaus Biene Käfer Raupe Schnecke ' +
+        'Spinne Ameise Mücke Fliege Wurm Grille Falter Oma Opa Mama Papa Junge Koch Ninja König Geist Fee Engel Monster Vampir Teufel Zauberer Roboter')).forEach(function (id) { WER[id] = 1; });
+    /* was man haben kann: Sachen zum Essen, Anziehen, Spielen, Benutzen, Fahren, dazu Blumen und was am Wasser liegt */
+    var HABBAR = seitenMenge(['obst', 'essen', 'kleidung', 'spiel', 'werkzeug', 'fahren', 'rest']);
+    Object.keys(menge('Boot Schiff Kanu Anker Angel Feder Ballon Rose Tulpe Blume Blatt Kaktus Muschel Stern')).forEach(function (id) { HABBAR[id] = 1; });
+    Object.keys(WER).forEach(function (id) { delete HABBAR[id]; });
+    var KOERPER = menge('Nase Hand Fuß Auge Ohr Zahn Herz Mund Zunge Bein Arm Knochen Gehirn');       /* hat jeder – aber niemand "will" oder "mag" sie */
+    /* nie mit ein / eine: was es nur einmal gibt oder was man nicht zaehlt – und die eigene Familie ("Hier ist die Oma …") */
+    var OHNE_EIN = menge('Milch Regen Schnee Salz Butter Reis Honig Nebel Wind Feuer Polizei Feuerwehr Welt Mond Sonne Käse Mais Oma Opa Mama Papa');
+    var SCHWACH = menge('Affe Löwe Hase Junge Bär Elefant Drache Planet Komet Satellit Diamant Magnet Papagei Pfau');   /* den Affen, den Planeten */
+    function wen(art) { return art === 'der' ? 'den' : art; }                                    /* 4. Fall: der → den */
+    function einWer(art) { return art === 'die' ? 'eine' : 'ein'; }
+    function einWen(art) { return art === 'der' ? 'einen' : einWer(art); }                       /* 4. Fall: ein → einen */
+    function einWem(art) { return art === 'die' ? 'einer' : 'einem'; }                           /* 3. Fall nach "mit" */
+    function grossAnfang(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+    function einOderDer(w) { return (OHNE_EIN[w.id] ? w.art : einWer(w.art)) + ' ' + w.text; }
+    /* Alle Saetze, die mit diesen beiden Woertern gehen: [form, text] */
+    function satzFormen(a, b) {
+        var aus = [];
+        function wer(x, y) {              /* x tut etwas mit y */
+            var kannHaben = (HABBAR[y.id] || KOERPER[y.id]) && !OHNE_EIN[y.id];
+            if (!WER[x.id] || SCHWACH[y.id]) { return; }
+            if (kannHaben) { aus.push(['hat', grossAnfang(x.art) + ' ' + x.text + ' hat ' + einWen(y.art) + ' ' + y.text + '.']); }
+            if (!KOERPER[y.id]) { aus.push(['mag', grossAnfang(x.art) + ' ' + x.text + ' mag ' + wen(y.art) + ' ' + y.text + '.']); }
+            if (kannHaben && HABBAR[y.id]) {
+                aus.push(['will', grossAnfang(x.art) + ' ' + x.text + ' will ' + einWen(y.art) + ' ' + y.text + '.']);
+                aus.push(['mit', 'Hier ist ' + einOderDer(x) + ' mit ' + einWem(y.art) + ' ' + y.text + '.']);
+            }
+        }
+        wer(a, b); wer(b, a);
+        if (!aus.length) { aus.push(['da', 'Hier ist ' + einOderDer(a) + ' und da ist ' + einOderDer(b) + '.']); }
+        return aus;
+    }
+    function satzLesbar(text) { return text.replace(/[.!?,]/g, '').split(' ').every(function (t) { return LB.lernen.lesbar(t); }); }
+    /* Ein Satz zum Wort id aus ihm und einem zweiten gefundenen Wort. opt = { gefunden: [ids] (sonst das Album), rnd }.
+       Liefert { text, mit: zweites Wort, form } oder null (zu wenig gefunden oder nichts davon lesbar). */
+    function satz(id, opt) {
+        opt = opt || {};
+        var a = WORT[id], rnd = opt.rnd || LB.rnd, liste, i, j, f, b, notfalls = null;
+        if (!a) { return null; }
+        liste = LB.misch((opt.gefunden || Object.keys(E().album)).filter(function (x) { return x !== id && !!WORT[x]; }), rnd);
+        if (!opt.gefunden && !E().album[id]) { return null; }
+        /* lieber ein Satz, in dem jemand etwas tut; "Hier ist … und da ist …" nur, wenn sich sonst nichts Lesbares findet */
+        for (i = 0; i < liste.length && i < 60; i++) {
+            b = WORT[liste[i]];
+            f = LB.misch(satzFormen(a, b), rnd);
+            for (j = 0; j < f.length; j++) {
+                if (!satzLesbar(f[j][1])) { continue; }
+                if (f[j][0] !== 'da') { return { text: f[j][1], mit: b.id, form: f[j][0] }; }
+                if (!notfalls) { notfalls = { text: f[j][1], mit: b.id, form: 'da' }; }
+            }
+        }
+        return notfalls;
+    }
+
     LB.app.registriere('album', function (B) {
         var X = E(), S = LB.stand, neuIds = Object.keys(X.neu), aktiv, timer = [], kapsel = false, getippt = 0;
         aktiv = X.feier.length ? seite(X.feier[0]) : (neuIds.length && SEITE_VON[neuIds[0]] ? SEITE_VON[neuIds[0]] : (seite(X.seite) || SEITEN[0]));
@@ -554,6 +650,7 @@
 
         function hatNeu(s) { return s.w.some(function (id) { return X.neu[id]; }); }
         function da(s) { return s.w.filter(function (id) { return !!X.album[id]; }).length; }
+        reiter.style.setProperty('--al-n', SEITEN.length); reiter.style.setProperty('--al-n2', Math.ceil(SEITEN.length / 2));
         function malReiter() {
             reiter.innerHTML = '';
             SEITEN.forEach(function (s) {
@@ -584,13 +681,15 @@
         }
         /* Antippen: das Bild macht Quatsch, das Wort steht gross da (Silben in zwei Farben), danach spricht Piko es */
         function zeigGross(w, z) {
-            var alt = LB.q('.al-gross', B), t = trickVon(w.id), o;
+            var alt = LB.q('.al-gross', B), t = trickVon(w.id), o, s = null;
             if (alt) { alt.remove(); }
             LB.qa('.fx-blase').forEach(function (b) { b.remove(); });      /* Pikos Sprechblase soll das Wort nicht verdecken */
             getippt += 1;
             z.classList.remove('ex-t-huepf'); void z.offsetWidth; z.classList.add('ex-t-huepf');
-            o = LB.el('button', { class: 'al-gross', 'aria-label': 'Zu' }, '<span class="al-gbild ex-t-' + t[0] + '">' + w.bild + '</span>' +
-                '<span class="lesetext al-gwort">' + silbenHtml(w) + '</span>');
+            try { s = satz(w.id); } catch (e) { s = null; }                 /* das Album liest zurueck: ein kleiner Satz zum Selberlesen */
+            o = LB.el('button', { class: 'al-gross' + (s ? ' mit-satz' : ''), 'aria-label': 'Zu' }, '<span class="al-gbild ex-t-' + t[0] + '">' + w.bild + '</span>' +
+                '<span class="lesetext al-gwort">' + silbenHtml(w) + '</span>' + (s ? '<span class="lesetext al-gsatz">' + LB.esc(s.text) + '</span>' : ''));
+            if (s) { LB.speicher.ereignis('album', { was: 'satz', item: w.id, mit: s.mit, form: s.form }); }
             o.addEventListener('click', function () { o.remove(); LB.ton.spiel('klick'); });
             wurzel.appendChild(o);
             trickTon(t[1]); altFunkenAn(LB.q('.al-gbild', o), ['✨', '⭐'], 8);
@@ -745,6 +844,7 @@
         VORRAT: VORRAT, ARTEN: ARTEN, SEITEN: SEITEN, POSEN: POSEN, KOPF: KOPF,
         stand: E, hat: hat, gib: gib, naechstes: naechstes, trage: trage, hupen: hupen, bild: bild,
         fund: fund, seiteVon: function (id) { return SEITE_VON[id] || null; }, anzahl: anzahl, marke: albumMarke,
+        SEITEN_FEHLER: SEITEN_FEHLER, satz: satz, satzFormen: function (a, b) { return WORT[a] && WORT[b] ? satzFormen(WORT[a], WORT[b]) : []; },
         merke: merke, hole: hole, vergiss: vergiss, setzeName: setzeName, tasten: tasten,
         hutSvg: hutSvg, stickerSvg: stickerSvg, kopfMass: kopfMass, messen: messen, osz: osz
     };

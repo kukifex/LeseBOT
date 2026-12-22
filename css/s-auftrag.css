@@ -1,0 +1,98 @@
+/* Lackier-Auftrag (js/spiele/auftrag.js). Alle Klassen beginnen mit la-.
+   Farbe auf dem Roboter: das Skript setzt je Gruppe --la-a … --la-g; hier landen sie auf den Farbklassen der Teile. */
+
+/* Pikos Sprechblase sitzt in jeder Lese-Runde direkt unter der Kopfzeile (app.css). Dort bleibt hier Platz frei:
+   in der Kabine der Raum ueber dem Kopf (--kopfraum), im Querformat rechts ein Streifen ueber dem Zettel (--blase). */
+
+/* ---------- Funkbild oben: Krakel mit dem Schwamm ---------- */
+.la-funk { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 250px; height: 104px; padding: 4px 26px; border-radius: 18px;
+    background: repeating-linear-gradient(0deg, rgba(41, 230, 255, .07) 0 3px, transparent 3px 7px), linear-gradient(#0b1730, #132450);
+    border: 3px solid var(--neon); box-shadow: 0 0 18px rgba(41, 230, 255, .45), inset 0 0 22px rgba(41, 230, 255, .18); }
+.la-fk { width: 74px; height: 80px; flex: none; transform: rotate(-8deg); } .la-fk svg { width: 100%; height: 100%; display: block; }
+.la-fs { font-size: 44px; line-height: 1; transform: rotate(12deg); } .la-fb { font-size: 34px; line-height: 1; opacity: .85; }
+
+/* ---------- Die Kabine ---------- */
+.la { flex: 1; min-height: 0; display: flex; }
+.la-buehne { position: relative; flex: 0 0 45%; min-width: 0; min-height: 0; overflow: hidden; --kopfraum: 72px;
+    background:
+        linear-gradient(transparent 0 87%, #0b1122 87% 88%, transparent 88%),
+        repeating-linear-gradient(115deg, transparent 0 26px, rgba(255, 197, 49, .45) 26px 52px) 0 100% / 100% 12% no-repeat,
+        repeating-linear-gradient(90deg, transparent 0 128px, rgba(255, 255, 255, .05) 128px 132px),
+        linear-gradient(#2a3d70, #18223f 87%, #0d1426 87%); }
+.la-lampen { position: absolute; left: 0; right: 0; top: 0; height: 16px; display: flex; justify-content: space-around; background: #0e1420; border-bottom: 3px solid #35508f; }
+.la-lampen i { width: 88px; height: 22px; margin-top: 6px; border-radius: 4px 4px 14px 14px; background: linear-gradient(#fff, #ffe9a8); border: 3px solid #0e1420; box-shadow: 0 0 26px 6px rgba(255, 236, 170, .7); }
+.la-licht { position: absolute; inset: 0; pointer-events: none; transition: opacity .3s; opacity: .8;
+    background: radial-gradient(ellipse 48% 46% at 50% 56%, rgba(255, 255, 255, .3), transparent 100%), conic-gradient(from 157deg at 50% -6%, transparent 0, rgba(255, 244, 200, .16) 14deg, rgba(255, 244, 200, .16) 32deg, transparent 46deg); }
+.la-podest { position: absolute; left: 50%; bottom: 10px; width: min(74%, 400px); height: 48px; transform: translateX(-50%); border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 30%, #7c93d6, #33467f 62%, #1a2443 64%); border: 4px solid #0e1420; box-shadow: 0 0 30px rgba(41, 230, 255, .45), inset 0 -8px 0 rgba(0, 0, 0, .3); }
+.la-rob { position: absolute; left: 0; right: 0; top: var(--kopfraum); bottom: 24px; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .45)); }
+.la-rob > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* Lack auf der Kopie des Roboters (grundiert oder in der Farbe des Topfs) */
+.la-rob .rb [data-la] .a { fill: var(--la-a); } .la-rob .rb [data-la] .b { fill: var(--la-b); } .la-rob .rb [data-la] .m { fill: var(--la-m); }
+.la-rob .rb [data-la] .w { fill: var(--la-w); } .la-rob .rb [data-la] .y { fill: var(--la-y); } .la-rob .rb [data-la] .r { fill: var(--la-r); }
+.la-rob .rb [data-la] .e { fill: var(--la-e); } .la-rob .rb [data-la] .g { fill: var(--la-g); } .la-rob .rb [data-la] .l { stroke: var(--la-g); }
+.la-rob .rb [data-la] .d { fill: var(--la-d); }
+.la-rob .rb .la-ab { animation: la-blass 1.2s ease-in forwards; }
+@keyframes la-blass { to { filter: saturate(.1) brightness(1.3); } }
+
+/* Flaechen zum Antippen: unsichtbar, bis ein Topf gewaehlt ist; beim Beruehren leuchtet das Teil auf */
+.la-zonen { pointer-events: none; }
+.la-zone { fill: rgba(41, 230, 255, 0); stroke: rgba(255, 255, 255, 0); stroke-width: 3; stroke-linecap: round; pointer-events: all; cursor: pointer; transition: fill .15s, stroke .15s; }
+.la-zonen.la-wahl .la-zone { stroke: rgba(255, 255, 255, .45); stroke-dasharray: 2 11; }
+.la-zonen .la-zone.an { fill: rgba(41, 230, 255, .22); stroke: #29e6ff; stroke-width: 6; stroke-dasharray: none; }
+.la-zonen .la-zone.tipp { fill: rgba(255, 197, 49, .25); stroke: #ffc531; stroke-width: 7; stroke-dasharray: none; animation: la-ztipp .6s ease-in-out infinite alternate; }
+@keyframes la-ztipp { to { fill: rgba(255, 197, 49, .5); stroke-width: 11; } }
+
+/* Spritzer beim Malen, Tropfen, wenn die Farbe wieder ablaeuft */
+.la-spritzer { position: absolute; z-index: 4; border-radius: 50%; pointer-events: none; border: 2px solid rgba(14, 20, 32, .5); transform: translate(-50%, -50%); animation: la-spritz .6s ease-out forwards; }
+@keyframes la-spritz { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.25); opacity: 0; } }
+.la-tropfen { position: absolute; z-index: 4; width: 15px; height: 24px; pointer-events: none; border: 2px solid rgba(14, 20, 32, .5); border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%; animation: la-fall 1.1s ease-in both; }
+@keyframes la-fall { 0% { opacity: 1; transform: translateY(0) scaleY(.5); } 100% { opacity: 0; transform: translateY(180px) scaleY(1.4); } }
+/* stolz: mehr Licht */
+.la-buehne.stolz .la-licht { opacity: 1; background: radial-gradient(ellipse 56% 54% at 50% 54%, rgba(255, 250, 220, .55), transparent 100%), repeating-conic-gradient(from 0deg at 50% 54%, rgba(255, 255, 255, .13) 0 9deg, transparent 9deg 24deg); }
+.la-buehne.stolz .la-podest { box-shadow: 0 0 44px 8px rgba(255, 197, 49, .8), inset 0 -8px 0 rgba(0, 0, 0, .3); }
+
+/* ---------- Pult: Zettel, Farbtoepfe, Fertig ---------- */
+.la-pult { --blase: 96px; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: calc(var(--blase) + 8px) 18px 14px;
+    background: linear-gradient(#101a36, #0c1429); border-left: 4px solid #0e1420; box-shadow: inset 4px 0 0 rgba(41, 230, 255, .3); }
+.la-zettel { position: relative; align-self: stretch; min-height: 140px; display: flex; align-items: center; justify-content: center; padding: 22px 18px 12px; transform: rotate(-1deg); }
+.la-zettel.la-neu { animation: la-rein .32s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes la-rein { from { transform: rotate(-5deg) translateY(-26px) scale(.9); opacity: .2; } }
+.la-klemme { position: absolute; left: 50%; top: -13px; width: 92px; height: 28px; margin-left: -46px; border-radius: 9px; background: linear-gradient(#eef2f8, #8e9bb1); border: 3px solid #0e1420; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .18); }
+.la-text { width: 100%; min-width: 0; --las: 44px; }
+.la-text p { display: block; width: max-content; margin: 0 auto; white-space: nowrap; font-size: var(--las); line-height: 1.28; }
+.la-text.eng p { width: auto; white-space: normal; text-align: center; }
+
+.la-toepfe { --tg: 92px; display: grid; grid-template-columns: repeat(5, var(--tg)); gap: 12px; justify-content: center; }
+.la-topf { position: relative; width: var(--tg); height: var(--tg); border-radius: 20px; background: linear-gradient(#2f4380, #1c2a52); border: 3px solid #4a66b3; box-shadow: 0 5px 0 #0a1020; transition: transform .1s, box-shadow .1s; }
+.la-topf:active { transform: translateY(4px); box-shadow: 0 1px 0 #0a1020; }
+/* der Topf: Blechdose mit Farbe obenauf und einem Farbband */
+.la-topf i { position: absolute; left: 18%; right: 18%; bottom: 13%; height: 48%; border-radius: 5px 5px 12px 12px; border: 3px solid #0e1420;
+    background: linear-gradient(90deg, #7d8aa3, #e4eaf4 28%, #aab5c8 62%, #6f7c95); }
+.la-topf i::before { content: ""; position: absolute; left: -8px; right: -8px; top: -18px; height: 28px; border-radius: 50%; border: 3px solid #0e1420;
+    background: radial-gradient(ellipse 32% 28% at 34% 36%, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0) 100%), var(--f); }
+.la-topf i::after { content: ""; position: absolute; left: -3px; right: -3px; top: 38%; height: 40%; background: var(--f); border-top: 3px solid #0e1420; border-bottom: 3px solid #0e1420; box-shadow: inset 0 5px 0 rgba(255, 255, 255, .3); }
+.la-schwamm b { font-size: calc(var(--tg) * .52); font-weight: 400; line-height: 1; }
+.la-topf.an { transform: translateY(-8px) scale(1.07); border-color: #fff; background: linear-gradient(#5b78d0, #3a5196); box-shadow: 0 0 0 4px var(--gelb), 0 0 24px var(--gelb); }
+.la-topf.tipp, .la-fertig.tipp { z-index: 2; box-shadow: 0 5px 0 #0a1020, 0 0 0 6px var(--neon), 0 0 20px 6px rgba(41, 230, 255, .85); animation: la-tipp .6s ease-in-out infinite alternate; filter: none; }
+@keyframes la-tipp { to { transform: translateY(-7px) scale(1.05); box-shadow: 0 5px 0 #0a1020, 0 0 0 9px var(--neon), 0 0 28px 9px rgba(41, 230, 255, .95); } }
+
+.la-fertig { flex: none; flex-direction: row; gap: 12px; min-width: 250px; min-height: 96px; padding: 6px 24px; filter: saturate(.5) brightness(.8); }
+.la-fertig.bereit { filter: none; box-shadow: 0 7px 0 #141d38, 0 0 26px rgba(255, 197, 49, .8); }
+
+/* ---------- Hochformat ---------- */
+@media (orientation: portrait) {
+    .la { flex-direction: column; }
+    .la-buehne { flex: 1 1 auto; --kopfraum: 96px; }
+    .la-pult { --blase: 0px; flex: none; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "z z" "t f"; align-items: center; justify-items: center; gap: 16px 14px; padding: 18px 14px 18px;
+        border-left: 0; border-top: 4px solid #0e1420; box-shadow: inset 0 4px 0 rgba(41, 230, 255, .3); }
+    .la-zettel { grid-area: z; justify-self: stretch; min-height: 132px; } .la-toepfe { grid-area: t; }
+    .la-fertig { grid-area: f; flex-direction: column; gap: 2px; min-width: 176px; min-height: 150px; }
+    .la-funk { min-width: 0; height: 88px; padding: 4px 14px; gap: 8px; } .la-fk { width: 60px; height: 66px; } .la-fs { font-size: 34px; } .la-fb { font-size: 26px; }
+}
+@media (max-height: 620px) {
+    .la-toepfe { --tg: 70px; gap: 8px; } .la-zettel { min-height: 104px; } .la-fertig { min-height: 70px; } .la-pult { --blase: 60px; gap: 10px; padding-bottom: 10px; } .la-funk { height: 76px; }
+    .la-buehne { --kopfraum: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .la-zettel.la-neu, .la-topf.tipp, .la-fertig.tipp, .la-zonen .la-zone.tipp { animation: none; } }

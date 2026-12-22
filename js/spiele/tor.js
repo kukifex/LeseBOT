@@ -56,6 +56,7 @@
             }
             var R = LB.runde.neu(B, {
                 spiel: 'tor', neu: neu, hilfe: zeigeTipp,
+                n: g.stoerung ? Math.min(3, S.einstellungen.runde) : 0,      /* Stoerung = kleines Tor: drei Schloesser statt einer ganzen Runde */
                 intro: (g.tor || 'Krakel hat das Tor verriegelt!') + ' Knack seine Schlösser mit dem passenden Schlüssel.'
             });
 

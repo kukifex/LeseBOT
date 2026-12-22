@@ -1,0 +1,135 @@
+/* Anlaut-Radar: Radarschirm mit dem Ding als Bild, Lautsprecher-Knopf, Signal-Tasten mit Zeichen. Lesetext nur auf hellen Schildern (Klasse lesetext). */
+.rd-anlaut { background:
+    radial-gradient(ellipse at 50% 44%, rgba(61, 220, 106, .2) 0, transparent 58%),
+    repeating-linear-gradient(90deg, transparent 0 118px, rgba(255, 255, 255, .03) 118px 122px),
+    linear-gradient(#0c1a2a, #12303a 62%, #0d1826); }
+
+/* Laderaum oben: ein Fach je Lesemoment, das gefundene Ding fliegt hinein */
+.al-laderaum { width: 100%; min-height: 108px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 16px; border-radius: 18px; border: 4px solid #0e1420;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 3px, transparent 3px 46px), linear-gradient(#3a4a66, #1c2740); box-shadow: inset 0 5px 0 rgba(255, 255, 255, .12), 0 6px 0 #0a1020; }
+.al-kiste { font-size: 46px; line-height: 1; margin-right: 6px; }
+.al-fach { flex: 1 1 0; min-width: 0; max-width: 92px; aspect-ratio: 1; border-radius: 14px; border: 3px dashed #6d7b93; background: rgba(0, 0, 0, .28); display: grid; place-items: center;
+    font-style: normal; font-size: min(50px, calc(34vw / var(--n, 5))); line-height: 1; overflow: hidden; }
+.al-fach.voll { border-style: solid; border-color: var(--gruen); background: rgba(61, 220, 106, .2); box-shadow: 0 0 14px rgba(61, 220, 106, .5); animation: al-plopp .3s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes al-plopp { from { transform: scale(.5); } }
+
+/* Raum: Lautsprecher links, Radar in der Mitte, Krakel rechts */
+.al-raum { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 26px; padding: 14px 16px 12px; }
+/* al-seite, al-gitter und al-wort heissen auch Teile des Albums (s-extras.css): hier nur im Raum des Radars */
+.al-raum .al-seite { flex: none; width: 150px; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.al-laut { position: relative; width: 108px; height: 108px; border-radius: 50%; font-size: 52px; line-height: 1; border: 5px solid #0e1420;
+    background: radial-gradient(circle at 35% 28%, #d6fdff, #29c4d9 58%, #12788c); box-shadow: 0 7px 0 #0a1020, 0 0 26px rgba(41, 230, 255, .55); }
+.al-laut:active { transform: translateY(4px); box-shadow: 0 3px 0 #0a1020, 0 0 26px rgba(41, 230, 255, .55); }
+.al-laut[hidden] { display: none; }
+.al-laut::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; border: 5px solid var(--neon); opacity: 0; pointer-events: none; }
+.al-laut.spricht::after { animation: al-schall .7s ease-out 2; }
+@keyframes al-schall { from { opacity: .9; transform: scale(.85); } to { opacity: 0; transform: scale(1.35); } }
+/* Wo im Wort? Das erste Feld leuchtet: es geht um den Anfang */
+.al-stelle { display: flex; align-items: center; gap: 5px; padding: 8px; border-radius: 14px; border: 4px solid #0e1420; background: #16232f; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .08); }
+.al-stelle i { width: 20px; height: 30px; border-radius: 6px; background: #33485c; }
+.al-stelle i.an { width: 32px; height: 38px; background: var(--gelb); box-shadow: 0 0 16px var(--gelb); }
+
+.al-radar { position: relative; flex: none; height: min(100% - 28px, 440px); aspect-ratio: 1; border-radius: 50%; border: 7px solid #0e1420; overflow: hidden;
+    background: radial-gradient(circle, #17583f 0, #0b3327 55%, #041a14 100%);
+    box-shadow: 0 0 0 9px #7c8aa3, 0 0 0 14px #0e1420, 0 0 50px rgba(61, 220, 106, .4), inset 0 0 60px rgba(125, 255, 160, .35); transition: box-shadow .2s; }
+.al-radar .al-gitter { position: absolute; inset: 0; border-radius: 50%; opacity: .5; background:
+    linear-gradient(90deg, transparent calc(50% - 1.5px), #7dffa0 calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(transparent calc(50% - 1.5px), #7dffa0 calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    repeating-radial-gradient(circle closest-side, transparent 0 calc(25% - 3px), #7dffa0 calc(25% - 3px) 25%); }
+.al-strahl { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(125, 255, 160, 0) 0 68%, rgba(125, 255, 160, .14) 84%, rgba(125, 255, 160, .75) 100%); animation: al-dreh 3.4s linear infinite; }
+@keyframes al-dreh { to { transform: rotate(360deg); } }
+.al-blip { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #c8ff9a; box-shadow: 0 0 12px #b6ff7a; animation: al-blink 1.7s ease-in-out infinite; }
+.al-blip.b1 { left: 21%; top: 29%; } .al-blip.b2 { left: 74%; top: 23%; animation-delay: .5s; } .al-blip.b3 { left: 68%; top: 77%; animation-delay: 1.1s; }
+@keyframes al-blink { 0%, 100% { opacity: .15; transform: scale(.6); } 40% { opacity: 1; transform: scale(1.1); } }
+.al-ding { position: absolute; inset: 0; display: grid; place-items: center; font-size: min(23vh, 170px); line-height: 1; filter: drop-shadow(0 0 16px rgba(125, 255, 160, .85));
+    transition: opacity .25s, transform .25s; z-index: 2; }
+.al-radar.frisch .al-ding { animation: al-auftauch .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes al-auftauch { from { transform: scale(.2); opacity: 0; } }
+.al-ding.weg { opacity: 0; transform: scale(.3); }
+/* Zielklammer: sucht beim Tippen, rastet ein, wenn es passt */
+.al-klammer { position: absolute; left: 20%; top: 20%; width: 60%; height: 60%; opacity: .3; transform: scale(1.28); transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; pointer-events: none; z-index: 3; }
+.al-klammer i { position: absolute; width: 24%; height: 24%; border: 7px solid #b6ff7a; filter: drop-shadow(0 0 6px #b6ff7a); }
+.al-klammer i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 16px 0 0 0; }
+.al-klammer i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 16px 0 0; }
+.al-klammer i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 16px; }
+.al-klammer i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 16px 0; }
+.al-radar.sucht .al-klammer { opacity: 1; animation: al-such .16s linear infinite alternate; }
+@keyframes al-such { from { transform: scale(1.34) rotate(-5deg); } to { transform: scale(1.18) rotate(5deg); } }
+.al-radar.fest .al-klammer { opacity: 1; transform: scale(1); }
+.al-radar.fest .al-klammer i { border-color: var(--gelb); filter: drop-shadow(0 0 10px var(--gelb)); }
+.al-radar.fest { box-shadow: 0 0 0 9px #c9ffd6, 0 0 0 14px #0e1420, 0 0 70px 10px rgba(61, 220, 106, .8), inset 0 0 80px rgba(182, 255, 122, .6); }
+.al-radar.fest .al-strahl { animation-duration: .9s; }
+/* nur Rauschen */
+.al-schnee { position: absolute; inset: 0; display: none; z-index: 4; border-radius: 50%;
+    background: repeating-radial-gradient(#000 0 .0001%, #fff 0 .0002%) 50% 0 / 2500px 2500px, repeating-conic-gradient(#000 0 .0001%, #fff 0 .0002%) 60% 60% / 2500px 2500px;
+    background-blend-mode: difference; opacity: .82; animation: al-schnee .2s infinite alternate; }
+@keyframes al-schnee { to { background-position: 50% 0, 60% 50%; } }
+.al-radar.rauscht .al-schnee { display: block; }
+.al-radar.rauscht .al-ding { opacity: .35; }
+
+/* rechts: Krakel und der Signal-Pegel */
+.al-krakel { width: 104px; transform-origin: 50% 100%; transition: transform .2s; }
+.al-krakel svg { width: 100%; height: auto; display: block; }
+.al-krakel.lacht { transform: rotate(-9deg) scale(1.12); animation: al-kicher .22s ease-in-out infinite alternate; }
+@keyframes al-kicher { from { transform: rotate(-9deg) scale(1.12); } to { transform: rotate(6deg) scale(1.12) translateY(-6px); } }
+.al-pegel { display: flex; align-items: flex-end; gap: 6px; height: 54px; padding: 8px 10px; border-radius: 14px; border: 4px solid #0e1420; background: #16232f; }
+.al-pegel i { width: 12px; border-radius: 4px; background: var(--gruen); box-shadow: 0 0 8px var(--gruen); animation: al-pegel .9s ease-in-out infinite alternate; }
+.al-pegel i:nth-child(1) { height: 30%; } .al-pegel i:nth-child(2) { height: 55%; animation-delay: .15s; } .al-pegel i:nth-child(3) { height: 80%; animation-delay: .3s; }
+.al-pegel i:nth-child(4) { height: 100%; animation-delay: .45s; } .al-pegel i:nth-child(5) { height: 65%; animation-delay: .6s; }
+@keyframes al-pegel { to { transform: scaleY(.45); } }
+.al-pegel i { transform-origin: 50% 100%; }
+
+/* Hilfe: das Wort, erstes Zeichen hervorgehoben (der Rest ist blass – er muss nicht gelesen werden). Nach dem Einrasten ohne Hilfe: nur das Zeichen. */
+.al-raum .al-wort { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); z-index: 5; padding: 7px 22px 9px; white-space: nowrap; }
+.al-raum .al-wort[hidden] { display: none; }
+.al-raum .al-wort .lesetext { display: block; font-size: calc(56px * var(--lesefaktor)); line-height: 1.15; color: #9aa3b8; letter-spacing: 2px; }
+.al-raum .al-wort b { display: inline-block; line-height: 1.12; color: var(--tinte); background: #ffe27a; border-radius: 10px; padding: 0 6px 2px; margin: 0 3px 0 0; box-shadow: 0 0 0 3px var(--gelb); }
+.al-raum .al-wort.nur { border-color: var(--gruen); } .al-raum .al-wort.nur b { background: none; box-shadow: none; }
+
+/* Pult mit den Signal-Tasten */
+.al-pult { margin: 0 12px 16px; padding: 14px 16px 18px; border-radius: 26px; border: 5px solid #0e1420;
+    background:
+        radial-gradient(circle at 12px 12px, #a5b1c4 0 4px, transparent 5px), radial-gradient(circle at calc(100% - 12px) 12px, #a5b1c4 0 4px, transparent 5px),
+        radial-gradient(circle at 12px calc(100% - 12px), #a5b1c4 0 4px, transparent 5px), radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #a5b1c4 0 4px, transparent 5px),
+        linear-gradient(#2f5560, #17303a);
+    box-shadow: inset 0 6px 0 rgba(255, 255, 255, .1), 0 6px 0 #0a1020; }
+.al-reihe { display: flex; gap: 14px; justify-content: center; }
+.al-taste { position: relative; flex: 1 1 0; min-width: 0; max-width: 250px; height: min(20vh, 150px); min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 22px; border: 5px solid #0e1420; background: linear-gradient(#52a08c, #1f5a52); box-shadow: 0 7px 0 #0a1020, inset 0 4px 0 rgba(255, 255, 255, .25); transition: opacity .3s, box-shadow .15s; }
+.al-taste:active { filter: brightness(1.15); transform: translateY(3px); }
+.al-led { width: 46%; height: 10px; border-radius: 5px; border: 2px solid #0e1420; background: #12303a; }
+.al-schild.lesetext { min-width: 62%; max-width: calc(100% - 14px); padding: 0 14px 8px; border-radius: 14px; background: #fffdf2; border: 4px solid #0e1420;
+    font-size: calc(62px * var(--lesefaktor)); line-height: 1.2; white-space: nowrap; word-spacing: -4px; text-align: center; pointer-events: none; }
+.al-reihe.n5 .al-schild.lesetext { font-size: calc(54px * var(--lesefaktor)); }
+.al-taste.ziel { box-shadow: 0 7px 0 #0a1020, 0 0 0 5px var(--neon), 0 0 28px var(--neon); }
+.al-taste.ziel .al-led { background: var(--neon); box-shadow: 0 0 12px var(--neon); }
+.al-taste.gut { box-shadow: 0 7px 0 #0a1020, 0 0 0 6px var(--gruen), 0 0 40px var(--gruen); }
+.al-taste.gut .al-led { background: var(--gruen); box-shadow: 0 0 12px var(--gruen); }
+.al-taste.aus { opacity: .26; filter: grayscale(1); }
+.al-taste.tipp { box-shadow: 0 7px 0 #0a1020, 0 0 0 6px var(--gelb), 0 0 34px var(--gelb); animation: al-tipp .7s ease-in-out infinite alternate; }
+.al-taste.tipp .al-led { background: var(--gelb); box-shadow: 0 0 12px var(--gelb); }
+@keyframes al-tipp { to { filter: brightness(1.2); box-shadow: 0 7px 0 #0a1020, 0 0 0 9px var(--gelb), 0 0 56px var(--gelb); } }
+
+/* das Ding auf dem Flug in den Laderaum */
+.al-flug { position: fixed; z-index: 30; line-height: 1; transform: translate(-50%, -50%); transition: transform .58s cubic-bezier(.5, -.3, .6, 1); pointer-events: none; filter: drop-shadow(0 0 14px rgba(125, 255, 160, .9)); }
+
+@media (orientation: portrait) {
+    .al-raum { gap: 12px; padding: 14px 12px 12px; } .al-raum .al-seite { width: 118px; }
+    .al-radar { height: auto; width: min(100% - 296px, 540px); }
+    .al-stelle { gap: 4px; padding: 6px; } .al-stelle i { width: 16px; } .al-stelle i.an { width: 26px; } .al-pegel { gap: 5px; padding: 8px; } .al-pegel i { width: 10px; }
+    .al-ding { font-size: min(25vw, 210px); }
+    .al-laut { width: 100px; height: 100px; } .al-krakel { width: 92px; }
+    .al-reihe { flex-wrap: wrap; }
+    .al-taste { flex: 0 1 calc(50% - 7px); max-width: none; height: min(13vh, 160px); }
+    .al-reihe.n5 .al-taste { flex-basis: calc(33.33% - 10px); }
+    .al-reihe .al-schild.lesetext, .al-reihe.n5 .al-schild.lesetext { min-width: 46%; font-size: calc(66px * var(--lesefaktor)); }
+    .al-laderaum { min-height: 92px; padding: 8px 10px; gap: 7px; } .al-kiste { display: none; }
+}
+@media (max-height: 620px) {
+    .al-taste { min-height: 72px; height: 22vh; } .al-schild.lesetext, .al-reihe.n5 .al-schild.lesetext { font-size: calc(44px * var(--lesefaktor)); }
+    .al-laderaum { min-height: 76px; } .al-laut { width: 80px; height: 80px; font-size: 38px; } .al-krakel { width: 70px; } .al-pegel { display: none; }
+    .al-raum .al-wort .lesetext { font-size: calc(40px * var(--lesefaktor)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .al-strahl, .al-blip, .al-taste.tipp, .al-schnee, .al-krakel.lacht, .al-pegel i, .al-radar.sucht .al-klammer, .al-radar.frisch .al-ding, .al-laut.spricht::after { animation: none; }
+}

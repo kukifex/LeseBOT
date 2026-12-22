@@ -40,7 +40,10 @@
         nah = liste.filter(function (x) { return x.id !== ziel.id && (x.g[0] === k || x.g[1] === v); });
         fern = liste.filter(function (x) { return x.id !== ziel.id && x.g[0] !== k && x.g[1] !== v; });
         opt = [{ text: ziel.text, ok: true }].concat(LB.misch(nah).slice(0, 2).concat(LB.misch(fern)).slice(0, 3).map(function (x) { return { text: x.text, ok: false }; }));
-        if (k.length === 1 && v.length === 1 && LB.rnd() < 0.5 && opt.length > 2) { opt[opt.length - 1] = { text: v + k, ok: false }; }   /* "am" neben "ma" */
+        /* "am" neben "ma" – nur, wenn es lesbar bleibt ("ah" neben "ha" braeuchte das Dehnungs-h) und nicht schon dasteht */
+        if (k.length === 1 && v.length === 1 && LB.rnd() < 0.5 && opt.length > 2 && LB.lernen.lesbar(v + k) &&
+                !opt.some(function (o) { return o.text === v + k; })) { opt[opt.length - 1] = { text: v + k, ok: false }; }
+        opt = opt.filter(function (o) { return o.ok || LB.lernen.lesbar(o.text); });      /* jede Moeglichkeit muss lesbar sein */
         return LB.lernen.eigene({
             spiel: 'funk', stufe: 'silbe', art: 'silbe', item: ziel.id, zielText: ziel.text, g: ziel.g.slice(),
             zettel: { text: ziel.text.toUpperCase(), sprich: ziel.text }, optionen: LB.misch(opt)

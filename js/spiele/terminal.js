@@ -33,6 +33,12 @@
     Object.keys(WIRKUNG).forEach(function (typ) { WIRKUNG[typ].split(' ').forEach(function (w) { WIE[w] = typ; }); });
 
     function tippbar() { return LB.inhalt.woerter(LB.lernen.bekannt()); }
+    /* Die Bildkarten schlagen Woerter bis zur Wortbau-Stufe des Kindes vor (LB.lernen.pool); getippt werden darf jedes Wort */
+    function vorschlagbar() {
+        var p = null;
+        try { p = LB.lernen.pool ? LB.lernen.pool() : null; } catch (e) { p = null; }
+        return p && p.length >= 6 ? p : tippbar();
+    }
     /* Tasten in fester Reihenfolge: Selbstlaute, Mitlaute nach dem ABC, dann Gruppen */
     function tasten() {
         var m = {}, aus = { v: [], k: [], g: [] };
@@ -119,7 +125,7 @@
             }
             /* Drei Bildkarten: ein kurzes, ein mittleres, ein beliebiges Wort; lieber noch nicht gefundene */
             function gibKarten() {
-                var liste = tippbar(), sperre = {}, grenzen = [4, 6, 99], topf, max, k;
+                var liste = vorschlagbar(), sperre = {}, grenzen = [4, 6, 99], topf, max, k;
                 karten = karten.filter(function (w) { return !runde[w.id]; });
                 Object.keys(runde).forEach(function (id) { sperre[id] = 1; });
                 karten.forEach(function (w) { sperre[w.id] = 1; });

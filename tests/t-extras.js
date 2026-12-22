@@ -4,7 +4,8 @@
      t-hangar[&hut=<hut-id>]      Hangar mit Hut, Aufkleber, Marke am Album und Hupe
      t-album[&id=gross|feier|leer|erst] Album mit Funden (gross = ein Bild angetippt, feier = Seite voll, leer = noch nichts gefunden,
                                   erst = mit Pikos Begruessung)
-     t-extra[&id=<extra-id>]      Bildschirm "Ein Extra!" (Vorgabe: hut-banane)
+     t-extra[&id=<extra-id>]      Bildschirm "Ein Extra!" (Vorgabe: hut-banane) – erscheint im Spiel nicht mehr von selbst:
+                                  das Extra steht nach der Runde als Karte auf dem Abschluss-Bildschirm (schirm=ergebnis)
      t-werk-extras, t-werk-merken die beiden Werkstatt-Reiter
      t-zeigen[&id=tast|pose<n>]   Buehne (tast = Tastatur offen, pose3 = dreimal angetippt)
      t-kontakt[&id=<kopf-id>]     Kontaktbogen: alle Huete und Aufkleber am Roboter; &hut=<hut-id> = ein Hut auf allen 30 Koepfen;
@@ -57,8 +58,8 @@
     });
     LB.app.registriere('t-extra', function (B, d) {
         var id = d.id && LB.extras.VORRAT.some(function (x) { return x.id === d.id; }) ? d.id : 'hut-banane';
-        LB.extras.gib(id, 'test'); X().zeig.push(id);
-        LB.app.weiter();
+        LB.extras.gib(id, 'test');
+        LB.app.zeige('extra', { id: id });
     });
     LB.app.registriere('t-werk-extras', function () {
         gibViele(); LB.extras.trage('hut', 'hut-banane'); LB.extras.trage('sticker', 'sticker-blitz'); LB.extras.trage('jubel', 'jubel-feuer');
@@ -116,6 +117,18 @@
         }
         B.innerHTML = '<div class="tk">' + s + '</div>';
     });
+    /* Sätze des Albums zum Durchlesen (Grammatik prüft ein Mensch): &id=<Zahl> = Startwert des Zufalls, &buchst=m.a.l… = Zeichenstand */
+    LB.app.registriere('t-saetze', function (B, d) {
+        var rnd = LB.zufall(parseInt(d.id, 10) || 3), zeichen = P.get('buchst') ? P.get('buchst').split('.') : null, alle, z = [], i, id, s, n = parseInt(P.get('n'), 10) || 44;
+        if (zeichen) { LB.stand.grapheme.bekannt = zeichen; }
+        alle = LB.inhalt.woerter(LB.lernen.bekannt()).map(function (w) { return w.id; });
+        for (i = 0; i < n * 6 && z.length < n; i++) {
+            id = LB.wahl(alle, rnd); s = LB.extras.satz(id, { gefunden: alle, rnd: rnd });
+            if (s && z.indexOf(s.text) < 0) { z.push(s.text); }
+        }
+        B.innerHTML = '<pre style="margin:0;padding:10px 14px;height:100%;background:#fff;color:#000;font:700 19px/1.3 Consolas,monospace;columns:2;white-space:pre-wrap">' +
+            LB.esc(z.length + ' Sätze aus ' + alle.length + ' Wörtern\n' + z.join('\n')) + '</pre>';
+    });
     LB.app.registriere('t-mass', function (B) {
         var z = LB.robot.jePlatz.kopf.map(function (t) {
             var m = LB.extras.messen(t.svg);
@@ -156,10 +169,72 @@
             pruef('Hut-Sitz: Tabelle KOPF stimmt für alle ' + LB.robot.jePlatz.kopf.length + ' Köpfe mit der Messung überein', !falsch.length, falsch.join(', ') + ' (neu messen: schirm=t-mass)');
         });
         schritt('Seiten', function () {
-            var W = LB.inhalt.WOERTER, ohne = W.filter(function (w) { return !LB.extras.seiteVon(w.id); }), summe = 0, merk = {}, doppelt = [];
-            LB.extras.SEITEN.forEach(function (s) { summe += s.w.length; s.w.forEach(function (id) { if (merk[id]) { doppelt.push(id); } merk[id] = 1; }); });
-            pruef('Album: jedes der ' + W.length + ' Wörter hat eine Seite (' + LB.extras.SEITEN.map(function (s) { return s.kurz + ' ' + s.w.length; }).join(', ') + ')',
-                W.length === 158 && !ohne.length && summe === W.length && !doppelt.length, 'ohne: ' + ohne.length + ', Summe ' + summe + ', doppelt ' + doppelt.join(' '));
+            var W = LB.inhalt.WOERTER, ohne = W.filter(function (w) { return !LB.extras.seiteVon(w.id); }), summe = 0, merk = {}, doppelt = [], F = LB.extras.SEITEN_FEHLER, S2 = LB.extras.SEITEN;
+            var falsch = W.filter(function (w) { var s = LB.extras.seiteVon(w.id); return !s || s.w.indexOf(w.id) < 0 || S2.filter(function (x) { return x.w.indexOf(w.id) >= 0; }).length !== 1; });
+            S2.forEach(function (s) { summe += s.w.length; s.w.forEach(function (id) { if (merk[id]) { doppelt.push(id); } merk[id] = 1; }); });
+            pruef('Album: jedes der ' + W.length + ' Wörter hat genau eine Seite (' + S2.map(function (s) { return s.kurz + ' ' + s.w.length; }).join(', ') + ')',
+                W.length === 300 && !ohne.length && summe === W.length && !doppelt.length && !falsch.length, 'ohne: ' + ohne.length + ', Summe ' + summe + ', doppelt ' + doppelt.join(' ') + ', falsch ' + falsch.length);
+            pruef('Album: die Zuordnung nennt kein unbekanntes Wort, keines doppelt, keines fällt auf die letzte Seite durch',
+                !F.unbekannt.length && !F.doppelt.length && !F.ohne.length, 'unbekannt ' + F.unbekannt.join(' ') + ' · doppelt ' + F.doppelt.join(' ') + ' · ohne ' + F.ohne.join(' '));
+            pruef('Album: ' + S2.length + ' Seiten mit je 18 bis 30 Wörtern, Kennungen und Kurznamen eindeutig', S2.length >= 10 && S2.length <= 14 &&
+                S2.every(function (s) { return s.w.length >= 18 && s.w.length <= 30; }) &&
+                S2.every(function (s, i) { return S2.every(function (x, j) { return i === j || (x.id !== s.id && x.kurz !== s.kurz); }); }),
+                S2.map(function (s) { return s.id + ' ' + s.w.length; }).join(', '));
+        });
+        /* Das Album liest zurück (Plan 3.6): ein Satz aus zwei gefundenen Wörtern, richtig gebeugt, nur wenn lesbar */
+        schritt('Sätze', function () {
+            var W = LB.inhalt.WOERTER, alle = W.map(function (w) { return w.id; }), N = {}, rnd = LB.zufall(11), alt = S.grapheme.bekannt, schlecht = [], formen = {}, n = 0, kein = 0, les = 0, unles = [];
+            W.forEach(function (w) { N[w.id] = w; });
+            function EIN(a, fall) { return a === 'die' ? (fall === 3 ? 'einer' : 'eine') : (fall === 3 ? 'einem' : (fall === 4 && a === 'der' ? 'einen' : 'ein')); }
+            function GR(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+            /* unabhängig nachgebaut: so muss der Satz zu Form und Wortpaar aussehen */
+            function soll(form, x, y) {
+                if (form === 'hat' || form === 'will') { return GR(x.art) + ' ' + x.text + ' ' + form + ' ' + EIN(y.art, 4) + ' ' + y.text + '.'; }
+                if (form === 'mag') { return GR(x.art) + ' ' + x.text + ' mag ' + (y.art === 'der' ? 'den' : y.art) + ' ' + y.text + '.'; }
+                return null;
+            }
+            pruef('Satz: ohne zweites gefundenes Wort gibt es keinen', LB.extras.satz('w-lupe', { gefunden: [] }) === null && LB.extras.satz('w-lupe', { gefunden: ['w-lupe'] }) === null && LB.extras.satz('w-gibtsnicht', { gefunden: alle }) === null);
+            pruef('Satz: ein Wort, das nicht im Album klebt, bekommt keinen', LB.extras.satz('w-lupe') === null);
+            alle.forEach(function (id) {
+                var s = LB.extras.satz(id, { gefunden: alle, rnd: rnd }), a = N[id], b, t;
+                if (!s) { kein += 1; return; }
+                n += 1; formen[s.form] = (formen[s.form] || 0) + 1; b = N[s.mit]; t = s.text;
+                if (!b || b === a) { schlecht.push(t + ' (zweites Wort)'); return; }
+                if (t.indexOf(a.text) < 0 || t.indexOf(b.text) < 0 || !/^[A-ZÄÖÜ][^.]*\.$/.test(t) || / {2}/.test(t)) { schlecht.push(t); return; }
+                if (s.form === 'hat' || s.form === 'will' || s.form === 'mag') {
+                    if (t !== soll(s.form, a, b) && t !== soll(s.form, b, a)) { schlecht.push(t + ' (Fall)'); }
+                } else if (s.form === 'mit') {
+                    if (!new RegExp('^Hier ist (ein|eine|der|die|das) \\S+ mit (' + EIN(a.art, 3) + ' ' + a.text + '|' + EIN(b.art, 3) + ' ' + b.text + ')\\.$').test(t)) { schlecht.push(t + ' (3. Fall)'); }
+                } else if (s.form === 'da') {
+                    if (!/^Hier ist (ein|eine|der|die|das) \S+ und da ist (ein|eine|der|die|das) \S+\.$/.test(t)) { schlecht.push(t + ' (da)'); }
+                } else { schlecht.push(t + ' (Form ' + s.form + ')'); }
+                /* "einen" und "den" nur vor der-Wörtern, "eine" nur vor die-Wörtern */
+                t.replace(/\b(einen|den|einem|einer|eine|ein) (\S+?)[ .]/g, function (m, art, wort) {
+                    var w = N['w-' + wort.toLowerCase()];
+                    if (!w) { schlecht.push(t + ' (Wort ' + wort + ')'); return m; }
+                    if ((/^(einen|den)$/.test(art) && w.art !== 'der') || (/^(eine|einer)$/.test(art) && w.art !== 'die') || (/^(ein|einem)$/.test(art) && w.art === 'die')) { schlecht.push(t + ' (' + art + ' ' + wort + ')'); }
+                    return m;
+                });
+                if (/ (den|einen|einem) (Affe|Löwe|Hase|Junge|Bär|Elefant|Drache|Planet|Komet|Satellit|Diamant)\b/.test(t)) { schlecht.push(t + ' (Endung fehlt)'); }
+            });
+            pruef('Satz: für alle ' + alle.length + ' Wörter gebaut (' + Object.keys(formen).map(function (k) { return k + ' ' + formen[k]; }).join(', ') + '), Begleiter und Fall stimmen',
+                n === alle.length && !kein && !schlecht.length && formen.hat > 20 && formen.mag > 20, 'ohne Satz ' + kein + ' · ' + schlecht.slice(0, 6).join(' | '));
+            pruef('Satz: keine verbotenen Wörter in den Formen', !VERBOTEN.test(['w-hund', 'w-ball', 'w-lupe', 'w-oma'].map(function (id) { return LB.extras.satzFormen(id, 'w-limo').map(function (f) { return f[1]; }).join(' '); }).join(' ')));
+            /* wenige Zeichen: kein Satz mit einem Wort, das er nicht lesen kann */
+            [['m', 'a', 'l', 'o', 'i'], ['m', 'a', 'l', 'o', 'i', 's', 'e', 'n', 'r', 't', 'u', 'h', 'd', 'ei'],
+                ['m', 'a', 'l', 'o', 'i', 's', 'e', 'n', 'r', 't', 'u', 'h', 'd', 'ei', 'g', 'w', 'dd', 'b', 'k', 'ie']].forEach(function (zeichen, nr) {
+                var da;
+                S.grapheme.bekannt = zeichen;
+                da = LB.inhalt.woerter(zeichen).map(function (w) { return w.id; }); les = 0;
+                da.forEach(function (id) {
+                    var s = LB.extras.satz(id, { gefunden: da, rnd: rnd });
+                    if (!s) { return; }
+                    les += 1;
+                    s.text.replace(/[.]/g, '').split(' ').forEach(function (t) { if (!LB.inhalt.lesbar(t, zeichen)) { unles.push(s.text); } });
+                });
+                pruef('Satz bei ' + zeichen.length + ' Zeichen: ' + da.length + ' Wörter lesbar, ' + les + ' mit Satz, kein Satz mit ungelesenen Zeichen', !unles.length && (nr === 0 ? les === 0 : les > 0), unles.slice(0, 3).join(' | '));
+            });
+            S.grapheme.bekannt = alt;
         });
         schritt('Fund', function () {
             var a;
@@ -179,23 +254,36 @@
             pruef('Hangar: Zeigen da, Hupe noch nicht', k.some(function (b) { return b.textContent.indexOf('Zeigen') >= 0; }) && !k.some(function (b) { return b.textContent.indexOf('Hupe') >= 0; }), k.map(function (b) { return b.textContent; }).join('|'));
         });
         schritt('Runde', function () {
-            var vorher = LB.robot.svg(S.robot), id;
+            var vorher = LB.robot.svg(S.robot), id, karte, name;
             LB.melde('runde', { spiel: 'kran', n: 5, selbst: 5 });
             pruef('fertige Runde gibt genau ein Extra', X().besitz.length === 1 && X().zeig.length === 1, X().besitz.join(','));
-            id = X().besitz[0];
+            id = X().besitz[0]; name = LB.extras.VORRAT.filter(function (x) { return x.id === id; })[0].n;
             pruef('das erste Extra ist ein Hut', /^hut-/.test(id), id);
-            LB.app.weiter();
-            pruef('weiter() führt zum Bildschirm extra', LB.app.aktuell() === 'extra' && /Ein Extra!/.test(buehne().textContent), LB.app.aktuell());
-            ziele(buehne(), 'extra'); worte('extra');
-            klick(LB.q('.ex-an'));
-            pruef('Aufsetzen: Hut getragen, zurück im Hangar', X().hut === id && LB.app.aktuell() === 'hangar' && !X().zeig.length, X().hut + ' ' + LB.app.aktuell());
+            /* Das Extra steht als Karte auf dem EINEN Abschluss-Bildschirm der Runde (kein eigener Bildschirm mehr) */
+            LB.app.zeige('ergebnis');
+            karte = LB.q('.ergebnis .eg-eigen');
+            pruef('Abschluss-Bildschirm zeigt das Extra als Karte (' + name + ')', LB.app.aktuell() === 'ergebnis' && !!karte && karte.textContent.indexOf(name) >= 0 && !X().zeig.length, karte ? karte.textContent : 'keine Karte');
+            ziele(buehne(), 'ergebnis'); worte('ergebnis');
+            klick(karte);
+            pruef('Tipp auf die Karte: Hut getragen, der Roboter daneben trägt ihn', X().hut === id && !!LB.q('.eg-rob .ex-hut') && karte.classList.contains('an'), X().hut);
+            klick(karte);
+            pruef('zweiter Tipp legt ihn wieder ab', X().hut === null && !LB.q('.eg-rob .ex-hut') && !karte.classList.contains('an'), X().hut);
+            klick(karte);
+            klick(LB.q('.ergebnis [data-w]'));
+            pruef('Weiter: gleich im Hangar, kein Bildschirm extra dazwischen', X().hut === id && LB.app.aktuell() === 'hangar', X().hut + ' ' + LB.app.aktuell());
             pruef('Hut ändert LB.robot.svg(LB.stand.robot)', LB.robot.svg(S.robot) !== vorher && LB.robot.svg(S.robot).indexOf('ex-' + id) > 0);
             pruef('fremder Bauplan bleibt ohne Hut', LB.robot.svg(LB.robot.standard()).indexOf('ex-hut') < 0);
             LB.melde('runde', { spiel: 'kran', n: 5, selbst: 3 });
             pruef('zweite Runde: wieder genau eins, diesmal eine Hupe', X().besitz.length === 2 && /^hupe-/.test(X().besitz[1]) && X().hupe === X().besitz[1], X().besitz.join(','));
-            LB.app.weiter();
-            pruef('Hupe wird vorgestellt', LB.app.aktuell() === 'extra' && !!LB.q('.ex-gross'), LB.app.aktuell());
-            klick(LB.q('.ex-gross')); klick(LB.q('.ex-weiter'));
+            LB.app.zeige('ergebnis');
+            karte = LB.q('.ergebnis .eg-eigen');
+            pruef('Hupe steht als Karte da', !!karte && !!LB.q('.ex-eg-hupe', karte) && !X().zeig.length, karte ? karte.textContent : 'keine Karte');
+            klick(karte); klick(LB.q('.ergebnis [data-w]'));
+            /* der eigene Bildschirm bleibt für andere Aufrufer */
+            LB.app.zeige('extra', { id: id });
+            pruef('Bildschirm extra gibt es weiter (auf Zuruf)', LB.app.aktuell() === 'extra' && /Ein Extra!/.test(buehne().textContent), LB.app.aktuell());
+            ziele(buehne(), 'extra'); worte('extra');
+            klick(LB.q('.ex-weiter'));
             var k = LB.qa('.hg-klein .knopf'), hup = k.filter(function (b) { return b.textContent.indexOf('Hupe') >= 0; })[0];
             pruef('Hangar: Knopf Hupe ist jetzt da', LB.app.aktuell() === 'hangar' && !!hup);
             klick(hup);
@@ -247,18 +335,27 @@
         schritt('Album', function () {
             var b;
             LB.app.zeige('album');
-            pruef('Album: Zähler 3 von 158', /3\s*von 158/.test(LB.q('.al-zahl').textContent), LB.q('.al-zahl').textContent);
-            pruef('Album: zehn Seiten', LB.qa('.al-tab').length === 10);
+            pruef('Album: Zähler 3 von ' + LB.inhalt.WOERTER.length, new RegExp('3\\s*von ' + LB.inhalt.WOERTER.length).test(LB.q('.al-zahl').textContent), LB.q('.al-zahl').textContent);
+            pruef('Album: ' + LB.extras.SEITEN.length + ' Seiten, jede mit einem Reiter', LB.qa('.al-tab').length === LB.extras.SEITEN.length && LB.extras.SEITEN.length === 13, LB.qa('.al-tab').length);
             b = LB.qa('.al-bild.da');
             pruef('gefundenes Bild mit Wort (lesetext)', b.length >= 1 && !!LB.q('.lesetext', b[0]) && LB.q('.neu', b[0]), b.length);
+            var marke = LB.q('.neu', b[0]), mr = marke ? marke.getBoundingClientRect() : null;
+            pruef('Marke „Neu“ am Bild: rot, oben rechts (' + (mr ? Math.round(mr.width) + '×' + Math.round(mr.height) : '–') + ')', !!mr && getComputedStyle(marke).position === 'absolute' && mr.width > 20 && mr.height > 14 &&
+                mr.left > b[0].getBoundingClientRect().left + b[0].getBoundingClientRect().width / 2, marke ? getComputedStyle(marke).position : 'keine');
             pruef('fehlende Bilder ohne Wort', LB.qa('.al-bild.fehlt').length > 0 && !LB.qa('.al-bild.fehlt .lesetext').length && LB.qa('.al-bild.fehlt').every(function (f) { return f.textContent.replace(/\s/g, '').length <= 4; }));
             ziele(buehne(), 'album'); worte('album');
             klick(b[0]);
             pruef('Antippen zeigt das Wort groß', !!LB.q('.al-gross .al-gwort') && LB.q('.al-gross .al-gwort').textContent.length > 1, '');
+            /* im Album kleben Lupe, Oma, Lama: zur Lupe gibt es einen Satz mit Oma oder Lama */
+            var gs = LB.q('.al-gross .al-gsatz'), gt = gs ? gs.textContent : '', gr = gs ? gs.getBoundingClientRect() : null, wort = LB.q('.al-gross .al-gwort').textContent;
+            pruef('Album liest zurück: unter „' + wort + '“ steht ein Satz („' + gt + '“, ' + (gs ? getComputedStyle(gs).fontSize : '–') + ')', !!gs && gs.classList.contains('lesetext') && gt.indexOf(wort) >= 0 && /\.$/.test(gt) &&
+                /(Oma|Lama|Lupe)/.test(gt.replace(wort, '')) && parseFloat(getComputedStyle(gs).fontSize) >= 28 && gt.replace('.', '').split(' ').every(function (t) { return LB.lernen.lesbar(t); }) &&
+                gr.left >= 0 && gr.right <= window.innerWidth && gr.bottom <= window.innerHeight && gr.top >= LB.q('.al-gross .al-gwort').getBoundingClientRect().bottom - 1, gt);
+            worte('album Satz');
             klick(LB.q('.al-gross'));
             pruef('zweiter Tipp schließt es', !LB.q('.al-gross'));
-            klick(LB.qa('.al-tab')[3]);
-            pruef('Seitenwechsel: Essen ohne Funde', LB.qa('.al-bild').length === 22 && !LB.qa('.al-bild.da').length, LB.qa('.al-bild').length);
+            klick(LB.qa('.al-tab').filter(function (t) { return t.textContent.indexOf('Essen') >= 0; })[0]);
+            pruef('Seitenwechsel: Essen ohne Funde', LB.qa('.al-bild').length === LB.extras.seiteVon('w-brot').w.length && LB.qa('.al-bild').length >= 18 && !LB.qa('.al-bild.da').length, LB.qa('.al-bild').length);
             klick(LB.q('.al-raus'));
             pruef('Album zu: Marke ist weg', LB.app.aktuell() === 'hangar' && LB.extras.marke() === '', LB.extras.marke());
         });
@@ -368,7 +465,7 @@
                 var z = {};
                 ev.forEach(function (e) { var k = e.typ + (e.was ? ':' + e.was : ''); z[k] = (z[k] || 0) + 1; });
                 ['extra:bekommen', 'extra:angezogen', 'extra:abgelegt', 'extra:hupe', 'design:gemerkt', 'design:geholt', 'design:geloescht', 'zeigen:auf', 'zeigen:zu', 'name',
-                    'album:fund', 'album:auf', 'album:tipp', 'album:seite'].forEach(function (k) { pruef('Ereignis ' + k + ' (' + (z[k] || 0) + ')', z[k] > 0); });
+                    'album:fund', 'album:auf', 'album:tipp', 'album:satz', 'album:seite'].forEach(function (k) { pruef('Ereignis ' + k + ' (' + (z[k] || 0) + ')', z[k] > 0); });
                 pruef('Name steht nicht in den Ereignissen', !ev.some(function (e) { return JSON.stringify(e).indexOf('Mimo') >= 0; }));
             });
         });
@@ -379,6 +476,8 @@
             LB.qa('.fx-blase, #fx').forEach(function (e) { e.remove(); });
             o = LB.el('div', { style: 'position:fixed;inset:0;z-index:97;overflow:auto;padding:10px 14px;background:#0b1020;color:#fff;font:13px/1.32 Consolas,monospace;columns:2;column-gap:20px' });
             o.appendChild(LB.el('div', { style: 'font-weight:700;font-size:17px;margin-bottom:6px;color:' + (schlecht || LB.fehler.length ? '#ff6b5a' : '#7dff8a'), text: 't-extras: ' + gut + ' ok, ' + schlecht + ' FEHLER, Skriptfehler ' + LB.fehler.length }));
+            /* Fehler zuerst: die Liste ist laenger als das Bild */
+            zeilen.filter(function (z) { return z[1] === false; }).forEach(function (z) { o.appendChild(LB.el('div', { style: 'break-inside:avoid;font-weight:700;color:#ff6b5a', text: 'FEHLER ' + z[0] })); });
             zeilen.forEach(function (z) { o.appendChild(LB.el('div', { style: 'break-inside:avoid;color:' + (z[1] === false ? '#ff6b5a' : (z[1] === true ? '#b9f7c0' : '#ffd23c')), text: (z[1] === false ? 'FEHLER ' : (z[1] === true ? 'ok ' : '')) + z[0] })); });
             LB.fehler.forEach(function (f) { o.appendChild(LB.el('div', { style: 'color:#ff6b5a', text: 'SKRIPT ' + f })); });
             document.body.appendChild(o);

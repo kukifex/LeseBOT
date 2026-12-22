@@ -1,0 +1,65 @@
+/* Zu zweit (js/mod/tandem.js): ein kurzer Text gross, drei Sterne, Halte-Knopf fuer den Erwachsenen. Quer und hoch. */
+.td { height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, #2b4aa0, #0d1426 75%); }
+.td [hidden] { display: none !important; }
+.td-oben { flex: none; display: flex; align-items: center; gap: 14px; padding: 12px 16px 4px; }
+.td-sterne { flex: none; display: flex; gap: 8px; }
+.td-stern { width: 56px; height: 56px; fill: rgba(13, 20, 38, .6); stroke: #6f86c9; stroke-width: 1.4; stroke-linejoin: round; }
+.td-stern.an { fill: var(--gelb); stroke: #fff0b0; filter: drop-shadow(0 0 10px rgba(255, 197, 49, .8)); animation: td-plopp .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes td-plopp { from { transform: scale(.3) rotate(-40deg); } }
+.td-sag { flex: 1; min-width: 0; font: 700 24px/1.2 var(--lese); color: #fff; text-align: left; }
+
+/* Das Blatt: ein Satz je Zeile, viel Luft. Die Schrift wird so gross wie moeglich:
+   begrenzt durch die laengste Zeile (--td-zeichen) und die Zahl der Zeilen (--td-zeilen), nie kleiner als 28 px. */
+.td-mitte { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 16px; }
+.td-blatt { position: relative; max-width: 100%; padding: 4px 40px 20px; touch-action: none;
+    --td-fs: max(28px, min(calc(52px * var(--lesefaktor)), calc((100vw - 132px) / (var(--td-zeichen) * 0.56)), calc((100vh - 310px) / (var(--td-zeilen) * 2.05)))); }
+.td-zeilen { display: inline-block; text-align: left; }
+.td-zeile { font-size: var(--td-fs); line-height: 2.05; white-space: nowrap; padding: 0 12px; margin: 0 -12px; border-radius: 12px; }
+.td-zeile.hier { background: rgba(255, 197, 49, .24); }
+.td-bild { position: absolute; right: 8px; top: 4px; font-size: 32px; line-height: 1; pointer-events: none; }
+.td-finger { position: absolute; left: 0; top: 0; font-size: calc(var(--td-fs) * .8); line-height: 1; transform: translate(-50%, -46%); pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); transition: left .08s linear, top .12s; }
+
+/* Unten: Hinweis fuer den Erwachsenen (schlicht, klein) und der Halte-Knopf */
+.td-unten { flex: none; display: flex; align-items: center; gap: 22px; padding: 6px 30px 22px 18px; }
+.td-gross { flex: 1; min-width: 0; font: 15px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif; color: #c4cfea; text-align: left; }
+.td-gross p { max-width: 600px; }
+.td-stufen { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.td-stufe { min-width: 88px; min-height: 56px; padding: 0 14px; border-radius: 14px; background: rgba(13, 20, 38, .55); border: 2px solid #4a66b3; color: #dfe7fb;
+    font: 600 16px "Segoe UI", system-ui, -apple-system, sans-serif; }
+.td-stufe.an { background: #dfe7fb; color: #1b2748; border-color: #fff; }
+.td-halt { position: relative; flex: none; width: 136px; height: 136px; margin: 14px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: linear-gradient(#ffd75a, #ff9a1e); color: #3a2200; box-shadow: 0 6px 0 #141d38, 0 12px 22px rgba(0, 0, 0, .45);
+    touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .08s, filter .3s; }
+.td-halt.haelt { transform: translateY(4px) scale(.97); box-shadow: 0 2px 0 #141d38; }
+.td-halt.zu { filter: grayscale(.8) brightness(.78); }
+.td-ring { position: absolute; left: -14px; top: -14px; width: calc(100% + 28px); height: calc(100% + 28px); transform: rotate(-90deg); pointer-events: none; }
+.td-ring circle { fill: none; stroke-width: 7; }
+.td-ring-b { stroke: rgba(255, 255, 255, .2); }
+.td-ring-f { stroke: var(--gruen); stroke-linecap: round; }
+.td-halt-wort { position: relative; font: 700 25px var(--lese); }
+.td-halt-klein { position: relative; font: 600 12px "Segoe UI", system-ui, -apple-system, sans-serif; opacity: .85; }
+
+/* Nach dem dritten Stern */
+.td-ende { align-items: center; justify-content: center; gap: 14px; padding: 18px; text-align: center; }
+.td-ende h2 { position: relative; font: 900 44px var(--lese); color: #fff; text-shadow: 0 0 20px var(--neon); }
+.td-jubel { position: relative; height: 40vh; aspect-ratio: 400 / 530; }
+.td-jubel svg { width: 100%; height: 100%; display: block; }
+.td-ende .td-sterne { position: relative; }
+.td-sterne.gross .td-stern { width: 64px; height: 64px; animation: none; }
+.td-akkuzeile { position: relative; display: flex; align-items: center; gap: 16px; }
+.td-plus { font: 700 30px var(--lese); color: #b6ff7a; }
+.td-ende .knopf { position: relative; }
+
+@media (orientation: portrait) {
+    .td-sag { font-size: 21px; }
+    .td-unten { padding-right: 20px; gap: 12px; }
+}
+@media (max-height: 560px) {
+    .td-stern { width: 44px; height: 44px; }
+    .td-halt { width: 112px; height: 112px; margin: 8px 14px; } .td-halt-wort { font-size: 21px; }
+    .td-blatt { --td-fs: max(28px, min(calc(44px * var(--lesefaktor)), calc((100vw - 132px) / (var(--td-zeichen) * 0.56)), calc((100vh - 270px) / (var(--td-zeilen) * 2.05)))); }
+    .td-jubel { height: 34vh; }
+}
+@media (prefers-reduced-motion: reduce) { .td-stern.an { animation: none; } .td-finger { transition: none; } }

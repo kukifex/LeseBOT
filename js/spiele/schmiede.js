@@ -20,11 +20,16 @@
         '<circle cx="182" cy="126" r="6" fill="#ffc531" stroke="#0e1420" stroke-width="3"/><circle cx="418" cy="126" r="6" fill="#ffc531" stroke="#0e1420" stroke-width="3"/></svg>';
 
     /* Woerter mit 2 oder 3 Silben, bei denen auch jede einzelne Silbe mit den freigegebenen Zeichen lesbar ist */
-    function vorrat() {
-        return LB.inhalt.woerter(LB.lernen.bekannt()).filter(function (w) {
-            return w.silben.length >= 2 && w.silben.length <= 3 && w.silben.join('') === w.text &&
-                w.silben.every(function (s) { return LB.lernen.lesbar(s); });
-        });
+    function schmiedbar(w) {
+        return w.silben.length >= 2 && w.silben.length <= 3 && w.silben.join('') === w.text &&
+            w.silben.every(function (s) { return LB.lernen.lesbar(s); });
+    }
+    function vorrat() { return LB.inhalt.woerter(LB.lernen.bekannt()).filter(schmiedbar); }
+    /* Womit gespielt wird: die Woerter bis zur Wortbau-Stufe des Kindes (LB.lernen.pool) – nur wenn das zu wenige sind, alle lesbaren */
+    function spielVorrat() {
+        var p = null;
+        try { p = LB.lernen.pool ? LB.lernen.pool().filter(schmiedbar) : null; } catch (e) { p = null; }
+        return p && p.length >= MIN ? p : vorrat();
     }
     function tabu(t) { t = t.toLowerCase(); return TABU.some(function (x) { return t.indexOf(x) >= 0; }); }
     /* Selbstlaut tauschen: "Lu" -> "La", "pe" -> "po" (nur Silben mit genau einem einfachen Selbstlaut) */
@@ -77,7 +82,7 @@
         id: 'schmiede', art: 'lesen', n: 'Silben-Schmiede', bild: '🔨', ab: 1,
         bereit: function () { return vorrat().length >= MIN; },
         start: function (B) {
-            var liste = vorrat();
+            var liste = spielVorrat();
             if (liste.length < MIN) {
                 B.innerHTML = '<div class="hinweis"><div class="gross">🔤</div><p>Es sind noch zu wenige Buchstaben freigegeben.</p>' +
                     '<p class="klein">Eltern: Zahnrad im Hangar → Buchstaben.</p><button class="knopf"><span class="ic">↩</span><span class="wort">Zurück</span></button></div>';
@@ -209,8 +214,14 @@
             });
             LB.q('.laut', R.mitte).addEventListener('click', function () { if (wort && !R.tot()) { LB.ton.sprich(wort.text); } });
             window.addEventListener('resize', masse);
+            /* Die Werkbank wird schmaler, sobald die Spielschrift geladen ist (der Knopf "Hämmern" wird breiter) – ohne Fenster-Ereignis.
+               Bei langen Silben ("Schlit", "Schrau") fuellen die Bloecke die Bank ganz aus, die Reihe brach dann um und schob den
+               Amboss unter den Hammer. Deshalb: bei jeder Aenderung der Bank neu messen. */
+            var wacht = null;
+            if (window.ResizeObserver) { wacht = new ResizeObserver(function () { masse(); }); wacht.observe(bank); }
+            if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { if (!R.tot()) { masse(); } }); }
             R.start();
-            return function () { window.removeEventListener('resize', masse); R.aufraeumen(); };
+            return function () { window.removeEventListener('resize', masse); if (wacht) { wacht.disconnect(); } R.aufraeumen(); };
         }
     });
 })();

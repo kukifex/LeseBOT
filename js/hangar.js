@@ -22,34 +22,58 @@
        LB.hangar.knopf({ bild, wort, klick(), sichtbar()?, marke()? })   kleiner Knopf im Hangar
        LB.werkstatt.reiter({ id, bild, wort, mal(listeElement, neuMalen) })   eigener Reiter in der Werkstatt */
     var hangarKnoepfe = [], werkReiter = [];
-    LB.hangar = { knopf: function (k) { hangarKnoepfe.push(k); } };
+    var hangarDeko = [];
+    LB.hangar = { knopf: function (k) { hangarKnoepfe.push(k); }, deko: function (fn) { hangarDeko.push(fn); },
+        dekoHtml: function () { return hangarDeko.map(function (fn) { try { return fn() || ''; } catch (e) { return ''; } }).join(''); } };
     LB.werkstatt = { reiter: function (r) { werkReiter.push(r); } };
 
     /* ---------- Hangar ---------- */
+    var FASSUNG_TEXT = 'Neue Fassung – beim nächsten Start dabei';
+    /* Kommt die neue Fassung, waehrend der Hangar offen ist: die Zeile gleich einblenden */
+    LB.an('fassung', function () {
+        var h = LB.q('.hangar');
+        if (h && !LB.q('.hg-neufassung', h)) { h.appendChild(LB.el('div', { class: 'hg-neufassung', text: FASSUNG_TEXT })); }
+    });
+
     LB.app.registriere('hangar', function (B) {
-        var S = LB.stand;
+        var S = LB.stand, schlaeft = LB.heute.muede(), gast = LB.speicher.gast();
         var offeneSpass = LB.spiele.spassspiele().filter(function (s) { return LB.spiele.offen(s); }).length;
         /* kleine Knoepfe, die andere Dateien anmelden (Karte, Album, Funk …) */
-        var klein = hangarKnoepfe.filter(function (k) { return !k.sichtbar || k.sichtbar(); }).map(function (k, i) {
+        var sichtbare = hangarKnoepfe.filter(function (k) { return !k.sichtbar || k.sichtbar(); });
+        var klein = sichtbare.map(function (k, i) {
             var m = k.marke ? k.marke() : '';
             return '<button class="knopf klein" data-extra="' + hangarKnoepfe.indexOf(k) + '"><span class="ic">' + k.bild + '</span><span class="wort">' + LB.esc(k.wort) + '</span>' +
                 (m ? '<span class="neu">' + LB.esc(m) + '</span>' : '') + '</button>';
         }).join('');
+        /* Die kleinen Knoepfe stehen in gleich breiten Spalten und gleich vollen Reihen (bis zu zwoelf: Karte, Album, Zeigen, Malen,
+           Zu zweit, Hupe, Funk, Gutscheine, Schatz, Codewort, Team, Witze): quer bis 8 in einer Reihe, hoch bis 6 – sonst zwei Reihen. */
+        function spalten(n, jeReihe) { return Math.max(1, Math.ceil(n / Math.ceil(n / jeReihe))); }
+        var kleinStil = '--hk-q:' + spalten(sichtbare.length || 1, 8) + ';--hk-h:' + spalten(sichtbare.length || 1, 6);
+        /* Feierabend: der Roboter schlaeft in der Ladestation, statt "Los" haengt ein Schlaf-Schild; Bauen, Album, Spiele bleiben */
         B.innerHTML =
-            '<div class="hangar">' +
+            '<div class="hangar' + (schlaeft ? ' schlaeft' : '') + (gast ? ' besuch' : '') + '">' +
             '<div class="hg-oben">' + akkuHtml() + '<h1>Lese<span>BOT</span></h1><button class="zahnrad" aria-label="Eltern">⚙</button></div>' +
-            '<div class="hg-mitte"><div class="hg-licht"></div><div class="hg-robot">' + R().svg(S.robot, { klasse: 'rb-idle' }) + '</div>' +
-            '<div class="hg-seite">' + (planHtml() || '<button class="knopf klein" data-wahl="1"><span class="ic">📦</span><span class="wort">Neues Teil</span></button>') + '</div></div>' +
+            '<div class="hg-mitte"><div class="hg-deko">' + LB.hangar.dekoHtml() + '</div>' +
+            (schlaeft ? '<div class="hg-mond">🌙</div><div class="hg-dock"><i></i><i></i><i></i></div>' : '') +
+            '<div class="hg-licht"></div><div class="hg-robot">' + R().svg(S.robot, { klasse: schlaeft ? 'rb-schlaf' : 'rb-idle' }) +
+            (schlaeft ? '<div class="hg-zzz"><span>z</span><span>z</span><span>z</span></div>' : '') + '</div>' +
+            '<div class="hg-seite">' + (planHtml() || '<button class="knopf klein" data-wahl="1"><span class="ic">📦</span><span class="wort">Neues Teil</span></button>') + '</div>' +
+            (gast ? '<button class="hg-besuch" data-besuch="1"><span class="ic">👋</span><span class="wort">Besuch</span></button>' : '') + '</div>' +
             '<div class="hg-unten">' +
-            '<button class="knopf los" data-los="1"><span class="ic">▶</span><span class="wort">Los</span></button>' +
+            (schlaeft ? '<button class="knopf schlaf" data-schlaf="1"><span class="ic">😴</span><span class="wort">Bis morgen</span></button>'
+                : '<button class="knopf los" data-los="1"><span class="ic">▶</span><span class="wort">Los</span></button>') +
             '<button class="knopf bau" data-bau="1"><span class="ic">🔧</span><span class="wort">Bauen</span>' + ((S.neu || []).length ? '<span class="neu">Neu</span>' : '') + '</button>' +
             '<button class="knopf spass' + (S.akku > 0 ? '' : ' leer') + '" data-halle="1"><span class="ic">🎮</span><span class="wort">Spiele</span>' +
             (offeneSpass ? '<span class="preis">🔋</span>' : '') + '</button></div>' +
-            '<div class="hg-klein">' + klein + '</div></div>';
+            '<div class="hg-klein' + (sichtbare.length > 6 ? ' viele' : '') + '" style="' + kleinStil + '">' + klein + '</div>' +
+            (LB.app.neueFassung() ? '<div class="hg-neufassung">' + FASSUNG_TEXT + '</div>' : '') +
+            '<div class="hg-fassung">' + LB.esc(LB.VERSION) + '</div></div>';
 
         B.addEventListener('click', function (e) {
             var k = e.target.closest('button'); if (!k) { return; }
             LB.ton.spiel('klick');
+            if (k.dataset.schlaf) { LB.fx.ruettel(k); return LB.fx.sag('Dein Roboter schläft. Morgen geht es weiter!', { dauer: 3200 }); }
+            if (k.dataset.besuch) { return LB.app.zeige('eltern', { reiter: 'kinder' }); }      /* Besuch beenden: hinter der Eltern-Frage */
             if (k.dataset.los) { return LB.app.zeige('mission'); }
             if (k.dataset.bau) { return LB.app.zeige('werkstatt'); }
             if (k.dataset.wahl) { return LB.app.zeige('wahl'); }
@@ -57,10 +81,47 @@
             if (k.dataset.extra) { return hangarKnoepfe[parseInt(k.dataset.extra, 10)].klick(); }
             if (k.classList.contains('zahnrad')) { return LB.app.zeige('eltern'); }
         });
-        if (!S.gesehen.hangar) {
+        if (!S.gesehen.hangar && !schlaeft) {
             S.gesehen.hangar = 1;
             setTimeout(function () { if (LB.app.aktuell() === 'hangar') { LB.fx.sag('Dein Roboter wartet! Bau ihn um oder drück auf Los.', { dauer: 4200 }); } }, 700);
         }
+        /* Pikos Blase sitzt im Hangar knapp UEBER den grossen Knoepfen, nie auf ihnen (frueher lag "… drück auf Los." genau auf "Los"):
+           Abstand vom unteren Rand ausmessen, app.css liest --hg-frei. Neu messen, wenn sich die Knopfreihen aendern (Drehen, Schrift geladen). */
+        var unten = LB.q('.hg-unten', B), wacht = null;
+        function blasenPlatz() {
+            var r = unten.getBoundingClientRect();
+            if (r.height) { document.documentElement.style.setProperty('--hg-frei', Math.max(60, Math.round(window.innerHeight - r.top + 12)) + 'px'); }
+        }
+        blasenPlatz();
+        window.addEventListener('resize', blasenPlatz);
+        if (window.ResizeObserver) { wacht = new ResizeObserver(blasenPlatz); wacht.observe(unten); wacht.observe(LB.q('.hg-klein', B)); }
+        return function () { window.removeEventListener('resize', blasenPlatz); if (wacht) { wacht.disconnect(); } };
+    });
+
+    /* ---------- Feierabend ---------- */
+    /* Nach der eingestellten Zahl von Lese-Runden am Tag: Piko bringt den Roboter in die Ladestation, das Licht geht aus.
+       Kommt einmal je Tag (LB.heute.stand().feierabend), danach zeigt der Hangar den schlafenden Roboter. */
+    LB.app.registriere('feierabend', function (B) {
+        var S = LB.stand, h = LB.heute.stand(), uhren = [];
+        if (!h.feierabend) {
+            h.feierabend = LB.jetzt();
+            LB.speicher.ereignis('feierabend', { was: 'schlaf', runden: h.runden, grenze: LB.heute.grenze() });
+            LB.speicher.sichern(true);
+        }
+        B.innerHTML = '<div class="feierabend"><div class="fa-sterne"></div><div class="fa-mond">🌙</div>' +
+            '<div class="fa-buehne"><div class="fa-dock"><i></i><i></i><i></i><b>🔋</b></div>' +
+            '<div class="fa-rob">' + R().svg(S.robot, { klasse: 'rb-schlaf' }) + '<div class="hg-zzz"><span>z</span><span>z</span><span>z</span></div></div>' +
+            '<div class="fa-piko">' + (LB.figur ? LB.figur.piko() : '') + '</div></div>' +
+            '<h2>Bis morgen!</h2>' +
+            '<button class="knopf fa-weiter" data-w="1"><span class="ic">🌙</span><span class="wort">Gute Nacht</span></button>' +
+            '<div class="fa-dunkel"></div></div>';
+        LB.ton.spiel('zelle');
+        uhren.push(setTimeout(function () { LB.ton.sprich('Dein Roboter lädt jetzt auf. Bis morgen!'); }, 900));
+        B.addEventListener('click', function (e) {
+            if (!e.target.closest('[data-w]')) { return; }
+            LB.ton.spiel('klick'); LB.app.weiter();
+        });
+        return function () { uhren.forEach(clearTimeout); };
     });
 
     /* ---------- Werkstatt ---------- */

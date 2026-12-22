@@ -1,0 +1,119 @@
+/* Silben-Teppich (js/spiele/teppich.js). Alle Klassen beginnen mit tp-.
+   --rh = Hoehe einer Platte (kommt aus dem Skript), --tw = Breite einer Platte. */
+
+/* Pikos Sprechblase bleibt, wo der Rahmen sie hinsetzt (direkt unter der Kopfzeile): dort liegt die andere Seite der Schlucht,
+   mindestens 124 px hoch – die Reihe, die dran ist, liegt immer weiter unten. */
+
+/* ---------- Oben: Piko mit dem Fahnenmast ---------- */
+.tp-funk { display: flex; align-items: flex-end; justify-content: center; gap: 0; height: 118px; }
+.tp-piko { width: 74px; height: 82px; flex: none; margin-right: -6px; position: relative; z-index: 1; }
+.tp-piko svg { width: 100%; height: 100%; display: block; }
+.tp-mast { position: relative; flex: none; width: 9px; height: 116px; border-radius: 5px; background: linear-gradient(90deg, #eef2f8, #8e9bb1); border: 2px solid #0e1420; }
+.tp-mast::before { content: ""; position: absolute; left: -5px; top: -8px; width: 15px; height: 15px; border-radius: 50%; background: var(--gelb); border: 2px solid #0e1420; box-shadow: 0 0 10px var(--gelb); }
+.tp-fahne { align-self: flex-start; flex: none; margin: 6px 14px 0 -1px; min-width: 150px; height: 84px; padding: 0 26px 0 20px; display: flex; align-items: center; justify-content: center;
+    border-radius: 3px 20px 20px 3px; border: 4px solid #0e1420; background: linear-gradient(175deg, #fffdf2 30%, #ffe7a0); box-shadow: 0 6px 0 #0a1020, 0 0 22px rgba(255, 197, 49, .45);
+    transform-origin: 0 50%; transform: rotate(-2deg); }
+.tp-fahne:not(:disabled):active { transform: rotate(-2deg) scale(.95); }
+.tp-fahne .lesetext { font-size: calc(54px * var(--lesefaktor)); line-height: 1; letter-spacing: 3px; white-space: nowrap; }
+.tp-welle { width: 74px; height: 56px; display: block; fill: none; stroke: #12203a; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.tp-welle .tp-w0 { fill: #12203a; }
+.tp-fahne.ruft { animation: tp-ruf .5s ease-out; }
+@keyframes tp-ruf { 30% { transform: rotate(-6deg) scale(1.12); } 60% { transform: rotate(2deg) scale(1.04); } }
+.tp-laut { align-self: center; flex: none; width: 64px; height: 64px; font-size: 30px; background: linear-gradient(#35d6c8, #128a9c); border-color: #a5fff4; box-shadow: 0 5px 0 #0a1020; }
+.tp-laut[hidden] { display: none; }
+
+/* ---------- Die Schlucht ---------- */
+.tp { flex: 1; min-height: 0; position: relative; overflow: hidden; --rh: 88px; --tw: min(250px, calc((100vw - 84px) / 3));
+    background:
+        radial-gradient(ellipse 58% 34% at 50% 106%, rgba(190, 80, 255, .55), transparent 72%),
+        radial-gradient(ellipse 30% 20% at 50% 100%, rgba(41, 230, 255, .35), transparent 70%),
+        repeating-linear-gradient(0deg, transparent 0 44px, rgba(140, 120, 255, .07) 44px 46px),
+        linear-gradient(#060a16, #100a26 55%, #1e0f3c); }
+.tp-wand { position: absolute; top: 0; bottom: 0; width: 17%; background: linear-gradient(90deg, #232d52, #101730 80%); border-right: 4px solid #0a0f1f;
+    clip-path: polygon(0 0, 100% 0, 66% 15%, 88% 33%, 58% 52%, 82% 74%, 50% 100%, 0 100%); }
+.tp-wand::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(168deg, transparent 0 34px, rgba(255, 255, 255, .05) 34px 37px); }
+.tp-wand.li { left: 0; } .tp-wand.re { right: 0; transform: scaleX(-1); }
+
+.tp-welt { position: absolute; left: 0; right: 0; bottom: 0; min-height: 100%; display: flex; flex-direction: column; align-items: center;
+    transition: transform .6s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+
+/* Die andere Seite: Plattform mit der Schraubenkiste, dahinter lugt Krakel hervor */
+.tp-drueben { position: relative; flex: 1 0 124px; align-self: stretch;
+    background:
+        radial-gradient(ellipse 22% 90% at 50% 100%, rgba(255, 226, 150, .22), transparent 75%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 3px, transparent 3px 96px),
+        linear-gradient(#141d3a, #26345f 78%, #31427a); border-bottom: 4px solid #0e1420; }
+.tp-drueben::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: repeating-linear-gradient(90deg, #ffc531 0 26px, #2a3342 26px 52px); border-top: 3px solid #0e1420; }
+.tp-tor { position: absolute; left: 50%; bottom: 12px; width: min(420px, 70%); height: calc(100% - 26px); max-height: 230px; transform: translateX(-50%); border-radius: 26px 26px 0 0;
+    background: linear-gradient(#0b1226, #17223f); border: 4px solid #0e1420; border-bottom: 0; box-shadow: inset 0 0 0 4px #35508f, inset 0 0 40px rgba(41, 230, 255, .25); }
+.tp-kiste { position: absolute; z-index: 2; left: calc(50% + 14px); bottom: 20px; width: 104px; height: 72px; display: flex; align-items: center; justify-content: center; font-size: 40px; line-height: 1;
+    border-radius: 10px; background: linear-gradient(#d39448, #9a5f27); border: 4px solid #3d2409; box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .14), 0 0 24px rgba(255, 197, 49, .8);
+    transition: transform .4s cubic-bezier(.3, 1.5, .5, 1), box-shadow .3s; animation: tp-kglimm 1.1s ease-in-out infinite alternate; }
+@keyframes tp-kglimm { to { box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .14), 0 0 42px 6px rgba(255, 197, 49, 1); } }
+.tp-kiste.offen { animation: none; transform: translateY(-10px) rotate(-4deg) scale(1.12); box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .14), 0 0 0 5px var(--gruen), 0 0 40px var(--gruen); }
+.tp-krakel { position: absolute; z-index: 1; left: calc(50% + 88px); bottom: 40px; width: 66px; transform: rotate(10deg); transition: transform .7s ease-in, opacity .7s; }
+.tp-krakel svg { width: 100%; height: auto; display: block; overflow: visible; }
+.tp-krakel.weg { transform: translate(120px, -150px) rotate(70deg) scale(.5); opacity: 0; }
+.tp-platz { position: absolute; left: calc(50% - 150px); bottom: 13px; width: 110px; height: 8px; }
+
+/* Die Bruecke: zwei Leuchtschienen, dazwischen die Reihen */
+.tp-bruecke { position: relative; flex: none; padding: 8px 16px; border-radius: 4px;
+    background: linear-gradient(90deg, #29e6ff 0 5px, rgba(41, 230, 255, .12) 5px 9px, rgba(8, 13, 30, .82) 9px calc(100% - 9px), rgba(41, 230, 255, .12) calc(100% - 9px) calc(100% - 5px), #29e6ff calc(100% - 5px));
+    box-shadow: 0 0 30px rgba(41, 230, 255, .35), 0 0 0 3px #0a0f1f; }
+.tp-reihe { display: flex; justify-content: center; gap: 14px; padding: 6px 0; }
+
+/* Eine Platte: Leuchtglas mit dunkler Kante. Alle drei einer Reihe sehen gleich aus – nur die Silbe unterscheidet sie. */
+.tp-platte { position: relative; flex: none; width: var(--tw); height: var(--rh); display: flex; align-items: center; justify-content: center; border-radius: 14px;
+    background: linear-gradient(#f7feff, #c7f1ff 62%, #a3e0f5); border: 4px solid #0e1420;
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .75), inset 0 -9px 0 rgba(0, 96, 140, .16), 0 6px 0 #06283a;
+    filter: brightness(.6) saturate(.55); transition: filter .35s, opacity .35s, transform .35s, box-shadow .35s; }
+.tp-platte::before, .tp-platte::after { content: ""; position: absolute; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: #5d7f99; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 calc(var(--rh) - 33px) 0 #5d7f99; }
+.tp-platte::before { left: 9px; } .tp-platte::after { right: 9px; }
+.tp-platte .lesetext { font-size: calc(46px * var(--lesefaktor)); line-height: 1; white-space: nowrap; letter-spacing: 2px; }
+/* die Reihe, die dran ist: unter Strom */
+.tp-reihe.dran .tp-platte { filter: none; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .75), inset 0 -9px 0 rgba(0, 96, 140, .16), 0 6px 0 #06283a, 0 0 20px 3px rgba(41, 230, 255, .8); animation: tp-strom 1.3s ease-in-out infinite alternate; }
+@keyframes tp-strom { to { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .75), inset 0 -9px 0 rgba(0, 96, 140, .16), 0 6px 0 #06283a, 0 0 30px 8px rgba(41, 230, 255, 1); } }
+.tp-reihe.dran .tp-platte:active { transform: translateY(4px); }
+/* geschafft: die tragende Platte bleibt hell, die anderen gehen aus */
+.tp-platte.fest { filter: none; animation: none; background: linear-gradient(#f4fff6, #b6f5c8 62%, #86e3a3);
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .75), inset 0 -9px 0 rgba(0, 110, 50, .16), 0 6px 0 #0b3a1c, 0 0 26px 6px rgba(61, 220, 106, .85); }
+.tp-reihe.durch .tp-platte:not(.fest) { filter: brightness(.36) saturate(.3); opacity: .6; animation: none; }
+/* falsche Platte: flackert und ist dann weg */
+.tp-reihe .tp-platte.flackert { animation: tp-flacker .17s steps(2, jump-none) 6; }
+@keyframes tp-flacker { 0% { filter: none; opacity: 1; } 100% { filter: brightness(.3) saturate(.2); opacity: .5; } }
+.tp-reihe .tp-platte.weg { animation: none; filter: grayscale(1) brightness(.4); opacity: .22; box-shadow: none; transform: translateY(9px) rotate(-3deg) scale(.93); border-style: dashed; }
+.tp-platte.weg .lesetext { opacity: 0; }
+/* Hilfe: die tragende Platte leuchtet (ruhiger Schein auch ohne Bewegung) */
+.tp-reihe .tp-platte.tipp { z-index: 2; filter: none; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .75), 0 6px 0 #06283a, 0 0 0 6px var(--gelb), 0 0 30px 8px rgba(255, 197, 49, .95); animation: tp-tipp .6s ease-in-out infinite alternate; }
+@keyframes tp-tipp { to { transform: translateY(-6px) scale(1.04); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .75), 0 6px 0 #06283a, 0 0 0 9px var(--gelb), 0 0 44px 12px rgba(255, 197, 49, 1); } }
+
+/* Diesseits: die Startplattform */
+.tp-start { position: relative; flex: none; align-self: stretch; height: 96px;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 3px, transparent 3px 96px), linear-gradient(#31427a, #1c2748 70%, #121a33); border-top: 4px solid #0e1420; }
+.tp-start::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: repeating-linear-gradient(90deg, #ffc531 0 26px, #2a3342 26px 52px); border-bottom: 3px solid #0e1420; }
+.tp-pad { position: absolute; left: 50%; bottom: 14px; width: 120px; height: 10px; margin-left: -60px; border-radius: 6px; background: var(--neon); box-shadow: 0 0 16px 3px rgba(41, 230, 255, .85), 0 -10px 24px rgba(41, 230, 255, .4); transition: opacity .4s; }
+.tp-pad.aus { opacity: .25; }
+
+/* Der eigene Roboter, klein */
+.tp-rob { position: absolute; left: 0; top: 0; z-index: 5; height: calc(var(--rh) + 26px); aspect-ratio: 400 / 530; pointer-events: none; will-change: transform;
+    transition: transform .42s cubic-bezier(.45, 0, .3, 1); }
+.tp-rob::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -3px; height: 12px; border-radius: 50%; background: rgba(0, 0, 0, .5); z-index: -1; }
+.tp-fig { position: absolute; inset: 0; transform-origin: 50% 94%; filter: drop-shadow(0 0 8px rgba(41, 230, 255, .65)); }
+.tp-fig svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tp-fig.hop { animation: tp-hop .42s ease-in-out; }
+@keyframes tp-hop { 50% { transform: translateY(-34px) scale(1.08); } }
+.tp-fig.wackel { animation: tp-wackel .2s ease-in-out infinite alternate; }
+@keyframes tp-wackel { from { transform: rotate(-15deg) translateY(-4px); } to { transform: rotate(13deg); } }
+
+/* ---------- Hochformat ---------- */
+@media (orientation: portrait) {
+    .tp-funk { height: 96px; } .tp-piko { width: 60px; height: 66px; } .tp-mast { height: 94px; }
+    .tp-fahne { height: 72px; min-width: 128px; margin-top: 4px; padding: 0 18px 0 14px; } .tp-fahne .lesetext { font-size: calc(46px * var(--lesefaktor)); } .tp-welle { width: 62px; height: 48px; }
+    .tp-laut { width: 60px; height: 60px; }
+    .tp-wand { width: 4%; }
+}
+@media (max-height: 620px) { .tp-funk { height: 84px; } .tp-mast { height: 82px; } .tp-fahne { height: 64px; } .tp-piko { width: 54px; height: 60px; } }
+@media (prefers-reduced-motion: reduce) {
+    .tp-reihe.dran .tp-platte, .tp-reihe .tp-platte.tipp, .tp-reihe .tp-platte.flackert, .tp-kiste, .tp-fig.hop, .tp-fahne.ruft { animation: none; }
+    .tp-fig.wackel { animation: none; transform: rotate(-12deg); }
+}

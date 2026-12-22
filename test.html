@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="css/schrift.css">
 <link rel="stylesheet" href="css/app.css">
 <!-- CSS -->
+<link rel="stylesheet" href="css/s-anlaut.css">
+<link rel="stylesheet" href="css/s-auftrag.css">
+<link rel="stylesheet" href="css/s-blitz.css">
+<link rel="stylesheet" href="css/s-comic.css">
+<link rel="stylesheet" href="css/s-crew.css">
 <link rel="stylesheet" href="css/s-detektiv.css">
 <link rel="stylesheet" href="css/s-disco.css">
 <link rel="stylesheet" href="css/s-extras.css">
@@ -15,18 +20,29 @@
 <link rel="stylesheet" href="css/s-gelaende.css">
 <link rel="stylesheet" href="css/s-hockey.css">
 <link rel="stylesheet" href="css/s-huepf.css">
+<link rel="stylesheet" href="css/s-intro.css">
 <link rel="stylesheet" href="css/s-labyrinth.css">
 <link rel="stylesheet" href="css/s-lack.css">
+<link rel="stylesheet" href="css/s-lauscher.css">
 <link rel="stylesheet" href="css/s-mine.css">
 <link rel="stylesheet" href="css/s-mixer.css">
 <link rel="stylesheet" href="css/s-programm.css">
 <link rel="stylesheet" href="css/s-regen.css">
 <link rel="stylesheet" href="css/s-rennen.css">
+<link rel="stylesheet" href="css/s-saison.css">
+<link rel="stylesheet" href="css/s-scanner.css">
 <link rel="stylesheet" href="css/s-schatz.css">
 <link rel="stylesheet" href="css/s-schmiede.css">
+<link rel="stylesheet" href="css/s-tag.css">
+<link rel="stylesheet" href="css/s-tandem.css">
+<link rel="stylesheet" href="css/s-teppich.css">
 <link rel="stylesheet" href="css/s-terminal.css">
 <link rel="stylesheet" href="css/s-tor.css">
 <link rel="stylesheet" href="css/s-turm.css">
+<link rel="stylesheet" href="css/s-welt.css">
+<link rel="stylesheet" href="css/s-witze.css">
+<link rel="stylesheet" href="css/s-woche.css">
+<link rel="stylesheet" href="css/s-zettel.css">
 <!-- /CSS -->
 <style>
     html, body { overflow: auto; height: auto; }
@@ -65,6 +81,10 @@
 <!-- SPIELE -->
 <script src="js/spiele/kran.js"></script>
 <script src="js/spiele/jetpack.js"></script>
+<script src="js/spiele/anlaut.js"></script>
+<script src="js/spiele/auftrag.js"></script>
+<script src="js/spiele/blitz.js"></script>
+<script src="js/spiele/comic.js"></script>
 <script src="js/spiele/detektiv.js"></script>
 <script src="js/spiele/disco.js"></script>
 <script src="js/spiele/funk.js"></script>
@@ -73,19 +93,39 @@
 <script src="js/spiele/huepf.js"></script>
 <script src="js/spiele/labyrinth.js"></script>
 <script src="js/spiele/lack.js"></script>
+<script src="js/spiele/lauscher.js"></script>
 <script src="js/spiele/mine.js"></script>
 <script src="js/spiele/mixer.js"></script>
 <script src="js/spiele/programm.js"></script>
 <script src="js/spiele/regen.js"></script>
 <script src="js/spiele/rennen.js"></script>
+<script src="js/spiele/scanner.js"></script>
 <script src="js/spiele/schatz.js"></script>
 <script src="js/spiele/schmiede.js"></script>
+<script src="js/spiele/teppich.js"></script>
 <script src="js/spiele/terminal.js"></script>
 <script src="js/spiele/tor.js"></script>
 <script src="js/spiele/turm.js"></script>
+<script src="js/spiele/zettel.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/familie.js"></script>
+<script src="js/mod/crew.js"></script>
+<script src="js/mod/intro.js"></script>
+<script src="js/mod/musik.js"></script>
+<script src="js/mod/saison.js"></script>
+<script src="js/mod/tag.js"></script>
+<script src="js/mod/tandem.js"></script>
+<script src="js/mod/witze.js"></script>
+<script src="js/mod/woche.js"></script>
 <!-- /SPIELE -->
+<script>
+/* Eroeffnung und Tagesauftrag gehoeren zum Rahmen und werden hier mitgeprueft. Stehen sie noch nicht in der Dateiliste oben
+   (tools\Update-Dateilisten.ps1 traegt js\mod\*.js ein), werden sie hier nachgeladen – nie doppelt. */
+(function () {
+    if (!window.LB.intro) { document.write('<link rel="stylesheet" href="css/s-intro.css"><script src="js/mod/intro.js"><\/script>'); }
+    if (!window.LB.tagesauftrag) { document.write('<link rel="stylesheet" href="css/s-tag.css"><script src="js/mod/tag.js"><\/script>'); }
+})();
+</script>
 <script>
 /* Tests im Browser (kein Node auf dem Entwicklungsrechner). Aufruf: test.html?demo=1 – dann ohne Datenbank.
    Ergebnis steht als Liste auf der Seite; tools\Shot.ps1 macht ein Bild davon. */
@@ -196,7 +236,19 @@
         }
         e('runde', { spiel: 'kran', art: 'lesen', n: 5, selbst: 4, ms: 90000, abbruch: false }, 50);
         e('spass', { spiel: 'jetpack', ms: 45000, punkte: 23, kapsel: true, rempler: 2 }, 60);
+        /* zweite Ausbaustufe: Laut-Spiel (Fehlgriff zaehlt zu den Buchstaben-Verwechslern), Witze, Comic, Scanner, Anhoeren, Zu zweit, Tagesauftrag, Feierabend */
+        e('versuch', { spiel: 'anlaut', stufe: 'laut', ziel: 'B', wahl: 'd', ok: false, nr: 2, ms: 3000, pos: 1, posOk: 0 }, 70);
+        e('witz', { was: 'bekommen', id: 'x' }, 71); e('witz', { was: 'gelesen', id: 'x' }, 72); e('comic', { comic: 'c1', felder: 4, fehl: 1 }, 73);
+        e('scanner', { was: 'zeit', ms: 1200, ok: true }, 74); e('scanner', { was: 'zeit', ms: 800, ok: false }, 75); e('scanner', { was: 'zeit', ms: 1000, ok: true }, 76);
+        e('scanner', { was: 'nochmal', ms: 1000 }, 77); e('anhoeren', { spiel: 'teppich' }, 78); e('tandem', { was: 'fertig' }, 79);
+        e('tagesauftrag', { was: 'geschafft' }, 80); e('feierabend', { was: 'schlaf' }, 81);
         var r = LB.statistik.rechne(ev, S);
+        var sc = r.module.scanner || {}, hs = LB.statistik.html(r);
+        t('Auswertung: Fehlgriff im Laut-Spiel zählt zu den Buchstaben-Verwechslern, Stufe heißt „Laute“', r.zeichenVerw['b → d'] === 1 && LB.lernen.STUFENNAME.laut === 'Laute', JSON.stringify(r.zeichenVerw));
+        t('Auswertung: Scanner – 3 Wörter, Anzeigezeit zuerst 1,2 s, kürzeste 0,8 s, zuletzt 1 s, 1-mal „Noch mal“', sc.n === 3 && sc.selbst === 2 && sc.erst === 1200 && sc.tief === 800 && sc.zuletzt === 1000 && sc.nochmal === 1, JSON.stringify(sc));
+        t('Auswertung: Block „Weitere Spiele und Module“ statt roher Zähler', /Weitere Spiele und Module/.test(hs) && /zuerst 1,2 s, kürzeste 0,8 s, zuletzt 1 s/.test(hs) && /Witz-Chips/.test(hs) && /Robo-Comic/.test(hs) &&
+            /Zu zweit lesen/.test(hs) && /Tagesauftrag/.test(hs) && /Feierabend/.test(hs) && /Anhören/.test(hs) &&
+            !Object.keys(r.sonst).some(function (k) { return /^(witz|comic|scanner|anhoeren|tandem|tagesauftrag|feierabend)/.test(k); }), Object.keys(r.sonst).join(' | '));
         t('Auswertung: 10 Lesemomente, 7 selbst', r.gesamt.lesemomente === 10 && r.gesamt.selbst === 7);
         t('Auswertung: Zeit Lesen 2 min, Spaß 1 min', r.gesamt.msLesen === 120000 && r.gesamt.msSpass === 60000);
         t('Auswertung: Fehlgriff Lupe → Lampe 3-mal', r.verwechslung['Lupe → Lampe'] === 3);
@@ -210,7 +262,11 @@
         LB.app.ohneZwischen = true;      /* Extra, Codewort und Gutschein haben eigene Tests (tests\t-*.js) */
         S.grapheme.bekannt = LB.inhalt.alleZeichen(); S.einstellungen.lesestufe = 'wort'; S.einstellungen.runde = 3; S.einstellungen.ton = false; S.einstellungen.sprache = false;
         S.akku = 0; S.bauplan = { id: 'ruecken-flieger-s', fort: 0, bedarf: 3 }; S.zeigen = []; S.besitz = S.besitz.filter(function (x) { return x !== 'ruecken-flieger-s'; });
-        var vorher = S.zaehler.lesemomente;
+        var vorher = S.zaehler.lesemomente, plaene, heuteVor = LB.heute.stand().runden;
+        /* Tagesauftrag (ruht im Demo-Betrieb) einschalten und einen bestimmten vorgeben: ein Einsatz am Frachtkran */
+        LB.tagesauftrag.an(true);
+        LB.tagesauftrag.setze({ art: 'spiel', spiel: 'kran', ziel: 1, bild: '🏗️', text: 'Tagesauftrag: Schaff heute einen Einsatz bei Frachtkran!' });
+        S.zellen = 0; if (S.extras) { S.extras.besitz = []; S.extras.zeig = []; }
         LB.app.zeige('kran');
         function eine(falschZuerst) {
             var kisten = LB.qa('.kr-kiste', B), gut = -1, schlecht = -1, zettel = LB.q('.kr-zinhalt', B).textContent;
@@ -245,19 +301,28 @@
             t('Ablauf: Akku geladen', S.akku === 1, S.akku);
             t('Ablauf: Jetpack-Teil gebaut', LB.belohnung.hat('ruecken-flieger-s'));
             t('Ablauf: Spiel freigeschaltet', LB.belohnung.spiele().filter(function (x) { return x.id === 'jetpack'; })[0].frei);
+            t('Ablauf: Runde zählt für heute (Feierabend)', LB.heute.stand().runden === heuteVor + 1, LB.heute.stand().runden);
+            /* EIN Abschluss-Bildschirm: Teil-Karte, Extra-Karte, Tagesauftrag, Bauplan-Wahl */
+            var teil = LB.q('.ergebnis .eg-teil[data-teil="ruecken-flieger-s"]', B);
+            plaene = LB.qa('.ergebnis [data-plan]', B);
+            t('Abschluss: neues Teil als Karte', !!teil && /Neu/.test(teil.textContent), LB.qa('.eg-karte', B).length);
+            t('Abschluss: Extra als Karte', !!LB.q('.ergebnis .eg-eigen .ex-eg-hut', B) && S.extras.besitz.length === 1 && !S.extras.zeig.length, S.extras.besitz.join(','));
+            t('Abschluss: Tagesauftrag geschafft – Orden und eine Zelle Zugabe', !!LB.q('.ergebnis .ta-orden', B) && !!S.tag.fertig && S.tag.bonus === 0 && S.zellen === 1, JSON.stringify(S.tag) + ' Zellen ' + S.zellen);
+            t('Abschluss: drei Baupläne zur Wahl, ein Knopf Weiter', plaene.length === 3 && LB.qa('.ergebnis [data-w]', B).length === 1, plaene.length);
+            klick(teil);
+            t('Abschluss: Tipp auf die Karte baut das Teil an', S.robot.teile.ruecken === 'ruecken-flieger-s' && teil.classList.contains('an') && LB.q('.eg-rob', B).innerHTML.length > 500);
+            klick(LB.q('.ergebnis .ex-eg-hut', B).closest('.eg-karte'));
+            t('Abschluss: Tipp auf das Extra setzt den Hut auf', S.extras.hut === S.extras.besitz[0] && !!LB.q('.eg-rob .ex-hut', B), S.extras.hut);
+            t('Abschluss: solange die Wahl aussteht, leuchten die Baupläne (Klasse „offen“)', LB.q('.ergebnis', B).classList.contains('offen'));
+            klick(plaene[0]);
+            t('Abschluss: Bauplan gewählt, die Zugabe-Zelle steckt schon drin', !!S.bauplan && S.bauplan.id === plaene[0].dataset.plan && S.bauplan.fort === 1 && !LB.q('[data-plan]', B) && LB.qa('.eg-bau .zellen i.voll', B).length === 1 && !LB.q('.ergebnis', B).classList.contains('offen'),
+                JSON.stringify(S.bauplan));
             klick(LB.q('[data-w]', B));
             return warte(200);
         }).then(function () {
-            t('Ablauf: danach „Neues Teil“', LB.app.aktuell() === 'teil');
-            klick(LB.q('[data-an]', B));
-            return warte(200);
-        }).then(function () {
-            t('Ablauf: Teil angebaut', S.robot.teile.ruecken === 'ruecken-flieger-s');
-            t('Ablauf: danach Bauplan-Wahl', LB.app.aktuell() === 'wahl');
-            klick(LB.q('.wahlkarte', B));
-            return warte(900);
-        }).then(function () {
-            t('Ablauf: zurück im Hangar mit neuem Bauplan', LB.app.aktuell() === 'hangar' && !!S.bauplan);
+            t('Ablauf: nach dem Abschluss gleich der Hangar (kein „Neues Teil“, keine Bauplan-Wahl, kein Extra-Bildschirm)', LB.app.aktuell() === 'hangar' && !(S.zeigen || []).length, LB.app.aktuell());
+            t('Ablauf: Hangar zeigt den neuen Bauplan und die Marke des Tagesauftrags (geschafft)', !!S.bauplan && !!LB.q('.hg-seite .plan', B) && !!LB.q('.ta-marke.fertig', B));
+            t('Hangar: Fassung klein in der Ecke', !!LB.q('.hg-fassung', B) && LB.q('.hg-fassung', B).textContent === LB.VERSION);
             /* Bewegung: die Animationen sind da und veraendern die Figur (auf Zeitpunkt 400 ms gespult) */
             var arm = LB.q('.hg-robot .rb-arm', B), anim = arm ? arm.getAnimations() : [];
             anim.forEach(function (x) { x.pause(); x.currentTime = 1400; });
@@ -286,7 +351,247 @@
             return warte(400);
         }).then(function () {
             t('Elternbereich: Auswertung wird angezeigt', LB.qa('.st-tab', B).length >= 5, LB.qa('.st-tab', B).length);
+        }).then(tagesauftrag).then(feierabend).then(elternNeu).then(profile).then(gast).then(lesezeit).then(fassung);
+    }
+
+    /* Zu zweit lesen ist kein Spiel, aber dort wird gelesen: die Verweildauer zaehlt als Lesezeit ('ansicht' mit art 'lesen') */
+    function lesezeit() {
+        LB.app.zeige('tandem');
+        return warte(1000).then(function () {
+            LB.app.zeige('hangar');
+            return LB.speicher.ereignisse();
+        }).then(function (ev) {
+            var a = ev.filter(function (x) { return x.typ === 'ansicht' && x.name === 'tandem'; }), h = ev.filter(function (x) { return x.typ === 'ansicht' && x.name === 'hangar'; });
+            t('Zu zweit lesen: die Zeit auf dem Bildschirm zählt als Lesezeit, der Hangar nicht', a.length === 1 && a[0].art === 'lesen' && a[0].ms >= 900 && h.every(function (x) { return x.art === 'sonst'; }), JSON.stringify(a) + ' / Hangar ' + h.length);
         });
+    }
+
+    function zaehl(ev, typ, was) { return ev.filter(function (x) { return x.typ === typ && (!was || x.was === was); }).length; }
+
+    /* Tagesauftrag: einmal geschafft ist geschafft – keine zweite Zugabe am selben Tag, am naechsten Tag ein neuer */
+    function tagesauftrag() {
+        var S = LB.stand, B = document.getElementById('buehne'), zellen = (S.bauplan ? S.bauplan.fort : 0) + (S.zellen || 0), alt = S.tag.art;
+        LB.melde('runde', { spiel: 'kran', n: 3, selbst: 3 });
+        LB.app.zeige('ergebnis');
+        t('Tagesauftrag: zweite Runde am selben Tag bringt keine zweite Zugabe', !LB.q('.ta-orden', B) && S.tag.bonus === 0 && (S.bauplan ? S.bauplan.fort : 0) + (S.zellen || 0) === zellen);
+        klick(LB.q('[data-w]', B));
+        return LB.speicher.ereignisse().then(function (ev) {
+            t('Tagesauftrag: Ereignisse neu 1, geschafft 1, zugabe 1', zaehl(ev, 'tagesauftrag', 'neu') === 1 && zaehl(ev, 'tagesauftrag', 'geschafft') === 1 && zaehl(ev, 'tagesauftrag', 'zugabe') === 1,
+                JSON.stringify(ev.filter(function (x) { return x.typ === 'tagesauftrag'; }).map(function (x) { return x.was; })));
+            var k = LB.tagesauftrag.kandidaten(), angeboten = LB.spiele.lesespiele().map(function (g) { return g.id; });
+            t('Tagesauftrag: Vorrat nur mit angebotenen Lese-Spielen (' + k.length + ' Möglichkeiten)', k.length >= 3 && k.every(function (x) { return x.art !== 'spiel' || angeboten.indexOf(x.spiel) >= 0; }));
+            t('Tagesauftrag: gleicher Tag, gleiche Wahl', JSON.stringify(LB.tagesauftrag.waehle('2027-03-01')) === JSON.stringify(LB.tagesauftrag.waehle('2027-03-01')));
+            S.tag.tag = '2000-01-01';                               /* so tun, als waere der Auftrag von einem frueheren Tag */
+            LB.app.zeige('hangar');
+            t('Tagesauftrag: neuer Tag, neuer Auftrag anderer Sorte, nichts aufgestaut', S.tag.tag === LB.tag() && !S.tag.fertig && S.tag.art !== alt && S.tag.bonus === 0 && !!LB.q('.ta-marke:not(.fertig)', B), JSON.stringify(S.tag));
+            klick(LB.q('.ta-marke', B));
+            t('Tagesauftrag: Tipp auf die Marke – Piko sagt ihn an', !!LB.q('.fx-blase') && /Tagesauftrag/.test(LB.q('.fx-blase').textContent));
+            var schlecht = LB.tagesauftrag.kandidaten().map(function (x) { return x.text; }).filter(function (x) { return /(^|[^a-zäöüß])(aufgabe|übung|richtig|falsch|level|lesen|lernen)([^a-zäöüß]|$)/i.test(x); });
+            t('Tagesauftrag: keine verbotenen Wörter', !schlecht.length, schlecht.join(' | '));
+            LB.tagesauftrag.an(false); delete S.tag;                /* ab hier ohne Tagesauftrag weiter */
+        });
+    }
+
+    /* Feierabend: nach N Lese-Runden am Tag der ruhige Bildschirm, Hangar mit schlafendem Roboter, Eltern koennen wecken */
+    function feierabend() {
+        var S = LB.stand, B = document.getElementById('buehne');
+        S.einstellungen.feierabend = 2; S.heute = { tag: LB.tag(), runden: 1, feierabend: 0, wach: false };
+        LB.app.weiter();
+        t('Feierabend: vor der Grenze ganz normal in den Hangar', LB.app.aktuell() === 'hangar' && !!LB.q('[data-los]', B) && !LB.q('.hangar.schlaeft', B));
+        LB.heute.rundeFertig();                                     /* die zweite Runde des Tages (zaehlt R.ende) */
+        LB.app.zeige('ergebnis');
+        klick(LB.q('[data-w]', B));
+        t('Feierabend: nach 2 Runden kommt nach dem Abschluss „Bis morgen!“', LB.app.aktuell() === 'feierabend' && /Bis morgen!/.test(B.textContent) && !!LB.q('.fa-rob svg.rb-schlaf', B), LB.app.aktuell());
+        klick(LB.q('[data-w]', B));
+        t('Feierabend: Hangar – Roboter schläft, Schlaf-Schild statt Los', LB.app.aktuell() === 'hangar' && !!LB.q('.hangar.schlaeft .hg-robot svg.rb-schlaf', B) && !LB.q('[data-los]', B) && !!LB.q('[data-schlaf]', B));
+        t('Feierabend: Bauen, Spiele und die kleinen Knöpfe bleiben', !!LB.q('[data-bau]', B) && !!LB.q('[data-halle]', B) && LB.qa('.hg-klein .knopf', B).length >= 2);
+        klick(LB.q('[data-schlaf]', B));
+        t('Feierabend: Tipp auf das Schild – Piko erklärt es', LB.app.aktuell() === 'hangar' && !!LB.q('.fx-blase') && /schläft/.test(LB.q('.fx-blase').textContent));
+        LB.app.zeige('mission');
+        t('Feierabend: kein Einsatz mehr über „Los“ (Karte)', LB.app.aktuell() === 'hangar', LB.app.aktuell());
+        LB.app.weiter();
+        t('Feierabend: der ruhige Bildschirm kommt nur einmal am Tag', LB.app.aktuell() === 'hangar', LB.app.aktuell());
+        LB.app.zeige('eltern', { test: true, id: 'einstellungen' });
+        t('Feierabend: Elternbereich zeigt „Heute weiterspielen“ und die Einstellung', !!LB.q('.el-leiste [data-wecken]', B) && !!LB.q('select[data-set="feierabend"]', B) && LB.q('select[data-set="feierabend"]', B).value === '2');
+        klick(LB.q('.el-leiste [data-wecken]', B));
+        t('Feierabend: geweckt – Hinweis weg', !LB.heute.muede() && LB.heute.stand().wach === true && !LB.q('.el-leiste [data-wecken]', B));
+        klick(LB.q('[data-fertig]', B));
+        t('Feierabend: nach dem Wecken wieder „Los“', LB.app.aktuell() === 'hangar' && !!LB.q('[data-los]', B) && !LB.q('.hangar.schlaeft', B));
+        LB.heute.rundeFertig(); LB.app.weiter();
+        t('Feierabend: geweckt heißt für heute kein Feierabend mehr', LB.app.aktuell() === 'hangar' && !LB.heute.muede());
+        S.heute.tag = '2000-01-01';
+        t('Feierabend: am nächsten Kalendertag zählt es neu', LB.heute.stand().runden === 0 && LB.heute.stand().tag === LB.tag() && !LB.heute.stand().wach);
+        S.einstellungen.feierabend = 0; S.heute.runden = 9;
+        t('Feierabend: Einstellung „aus“', !LB.heute.muede());
+        return LB.speicher.ereignisse().then(function (ev) {
+            t('Feierabend: Ereignisse schlaf 1, geweckt 1', zaehl(ev, 'feierabend', 'schlaf') === 1 && zaehl(ev, 'feierabend', 'geweckt') === 1, JSON.stringify(ev.filter(function (x) { return x.typ === 'feierabend'; })));
+        });
+    }
+
+    /* Elternbereich: Musik, Vorschlag fuer Buchstaben, Eroeffnung beim ersten Einrichten */
+    function elternNeu() {
+        var S = LB.stand, B = document.getElementById('buehne'), hatte = LB.lernen.vorschlag, alt = S.grapheme.bekannt.slice(), m;
+        LB.app.zeige('eltern', { test: true, id: 'einstellungen' });
+        m = LB.q('input[data-set="musik"]', B);
+        t('Einstellungen: Musik (an) als Schalter', !!m && m.checked && S.einstellungen.musik === true);
+        m.checked = false; m.dispatchEvent(new Event('change', { bubbles: true }));
+        t('Einstellungen: Musik lässt sich ausschalten', S.einstellungen.musik === false);
+        S.einstellungen.musik = true;
+        S.grapheme.bekannt = alt.filter(function (z) { return z !== 'm'; });
+        LB.lernen.vorschlag = function () { return [{ zeichen: 'm', neueWoerter: 12 }, { zeichen: 'a', neueWoerter: 3 }]; };     /* a ist schon bekannt: darf nicht erscheinen */
+        LB.app.zeige('eltern', { test: true, id: 'buchstaben' });
+        var kn = LB.qa('.el-vorschlag [data-vorschlag]', B);
+        t('Buchstaben: Kasten „Welche Buchstaben bringen am meisten?“ mit dem Vorschlag', /Welche Buchstaben bringen am meisten/.test(B.textContent) && kn.length === 1 && /12 Wörter/.test(kn[0].textContent), kn.length);
+        klick(kn[0]);
+        t('Buchstaben: ein Tipp gibt das Zeichen frei', S.grapheme.bekannt.indexOf('m') >= 0 && !LB.q('.el-vorschlag [data-vorschlag]', B));
+        LB.lernen.vorschlag = hatte; S.grapheme.bekannt = alt;
+        if (!hatte) { delete LB.lernen.vorschlag; LB.app.zeige('eltern', { test: true, id: 'buchstaben' }); t('Buchstaben: ohne LB.lernen.vorschlag kein Kasten', !LB.q('.el-vorschlag', B)); }
+        /* erstes Einrichten: "Fertig – zum Spiel" fuehrt zur Eroeffnung, danach in den Hangar */
+        LB.app.ohneZwischen = false; delete S.gesehen.intro;
+        LB.app.zeige('eltern', { erst: true });
+        klick(LB.q('[data-fertig]', B));
+        t('Eröffnung: kommt nach dem ersten Einrichten', LB.app.aktuell() === 'intro' && !!LB.q('.intro .in-krakel svg', B) && S.gesehen.intro === 1, LB.app.aktuell());
+        return warte(700).then(function () {
+            LB.app.ohneZwischen = true;
+            klick(LB.q('.intro', B));
+            t('Eröffnung: ein Tipp überspringt sie, danach der Hangar', LB.app.aktuell() === 'hangar', LB.app.aktuell());
+            LB.app.weiter();
+            t('Eröffnung: nur ein einziges Mal', LB.app.aktuell() === 'hangar');
+        });
+    }
+
+    /* Profile: zwei Kinder, zwei getrennte Spielstaende und Ereignislisten */
+    function profile() {
+        var B = document.getElementById('buehne'), A = LB.stand, n1 = 0, zweites;
+        A.name = 'Kind A'; A.akku = 1;
+        return LB.speicher.ereignisse().then(function (ev) {
+            n1 = ev.length;
+            t('Profile: am Anfang ein Kind („haupt“), seine Ereignisse tragen pid', LB.speicher.profil() === 'haupt' && ev.length > 20 && ev.every(function (x) { return (x.pid || 'haupt') === 'haupt'; }), ev.length);
+            return LB.speicher.profilNeu('Kind B');
+        }).then(function (id) {
+            zweites = id;
+            return LB.speicher.profile();
+        }).then(function (l) {
+            t('Profile: zweites Kind angelegt (profil-2), das erste spielt weiter', zweites === 'profil-2' && l.length === 2 && l[0].aktiv && l[0].name === 'Kind A' && !l[1].aktiv && l[1].name === 'Kind B' && LB.stand === A, JSON.stringify(l));
+            return LB.speicher.wechsle('profil-2');
+        }).then(function () {
+            t('Profile: Wechsel – eigener, frischer Stand', LB.speicher.profil() === 'profil-2' && LB.stand !== A && LB.stand.name === 'Kind B' && !LB.stand.grapheme.eingerichtet && LB.stand.zaehler.leseRunden === 0);
+            LB.app.neuStart();
+            t('Profile: neues Kind beginnt mit dem Einrichten der Buchstaben', LB.app.aktuell() === 'eltern' && /Einmal einrichten/.test(B.textContent));
+            LB.stand.grapheme.bekannt = ['m', 'a', 'l', 'o', 'i'];
+            klick(LB.q('[data-fertig]', B));
+            t('Profile: danach im Hangar mit Starter-Roboter', LB.app.aktuell() === 'hangar' && LB.stand.besitz.length >= 30 && !!LB.stand.robot);
+            LB.speicher.ereignis('probe', { wer: 'B' }); LB.stand.akku = 2;
+            return LB.speicher.ereignisse();
+        }).then(function (ev) {
+            t('Profile: Kind B sieht nur seine Ereignisse', ev.length > 0 && ev.length < 12 && ev.every(function (x) { return x.pid === 'profil-2'; }) && zaehl(ev, 'probe') === 1 && zaehl(ev, 'runde') === 0, ev.length);
+            return LB.speicher.wechsle('haupt');
+        }).then(function () {
+            LB.app.neuStart();
+            t('Profile: zurück zu Kind A – sein Stand ist unverändert da', LB.stand === A && LB.stand.name === 'Kind A' && LB.stand.akku === 1 && LB.app.aktuell() === 'hangar');
+            return LB.speicher.ereignisse();
+        }).then(function (ev) {
+            t('Profile: Kind A hat seine Ereignisse, keines von B', ev.length >= n1 && zaehl(ev, 'probe') === 0 && zaehl(ev, 'runde') === 1 && ev.every(function (x) { return (x.pid || 'haupt') === 'haupt'; }), ev.length + ' / ' + n1);
+            n1 = ev.length;
+            return LB.speicher.wechsle('profil-2');
+        }).then(function () {
+            t('Profile: und wieder zu B – Akku 2, Buchstaben m a l o i', LB.stand.name === 'Kind B' && LB.stand.akku === 2 && LB.stand.grapheme.bekannt.join('') === 'maloi');
+            return LB.speicher.exportiere(true);
+        }).then(function (x) {
+            t('Sicherung: enthält nur das Kind, das gerade spielt', x.stand.name === 'Kind B' && x.ereignisse.length > 0 && x.ereignisse.every(function (e) { return e.pid === 'profil-2'; }));
+            x.stand.akku = 3; x.ereignisse = [{ t: 5, typ: 'aus-datei' }];
+            return LB.speicher.importiere(x);
+        }).then(function () { return LB.speicher.ereignisse(); }).then(function (ev) {
+            t('Laden: ersetzt Stand und Ereignisse von B', LB.stand.akku === 3 && ev.length === 1 && ev[0].typ === 'aus-datei' && ev[0].pid === 'profil-2', JSON.stringify(ev));
+            return LB.speicher.allesLoeschen();
+        }).then(function () { return LB.speicher.ereignisse(); }).then(function (ev) {
+            t('Alles löschen: setzt nur B zurück', ev.length === 0 && LB.speicher.profil() === 'profil-2' && LB.stand.name === '' && LB.stand.akku === 0);
+            /* Reiter Kinder im Elternbereich */
+            LB.app.zeige('eltern', { test: true, id: 'kinder' });
+            return warte(100);
+        }).then(function () {
+            var z = LB.qa('.el-kind', B);
+            t('Reiter Kinder: zwei Zeilen, B spielt gerade, A mit „Wechseln“', z.length === 2 && z[1].classList.contains('aktiv') && !!LB.q('[data-kindwechsel="haupt"]', z[0]) && LB.q('input', z[0]).value === 'Kind A', z.length);
+            LB.q('.el-kindneu', B).value = 'Kind C'; klick(LB.q('[data-kindneu]', B));
+            return warte(100);
+        }).then(function () {
+            t('Reiter Kinder: drittes Kind angelegt, mehr geht nicht', LB.qa('.el-kind', B).length === 3 && !LB.q('[data-kindneu]', B), LB.qa('.el-kind', B).length);
+            var ein = LB.q('input[data-kindname="profil-3"]', B); ein.value = 'Kind Cäsar'; ein.dispatchEvent(new Event('change', { bubbles: true }));
+            LB.q('.el-kindweg', B).value = 'profil-2'; klick(LB.q('[data-kindloesch]', B));
+            return warte(100);
+        }).then(function () {
+            t('Reiter Kinder: Löschen ohne das Wort LÖSCHEN tut nichts', LB.speicher.profil() === 'profil-2' && LB.app.aktuell() === 'eltern');
+            LB.q('.el-kindweg', B).value = 'profil-2'; LB.q('.el-kindloesch', B).value = 'LÖSCHEN'; klick(LB.q('[data-kindloesch]', B));
+            return warte(100);
+        }).then(function () { return LB.speicher.profile(); }).then(function (l) {
+            t('Reiter Kinder: B gelöscht – A spielt wieder, C heißt „Kind Cäsar“', l.length === 2 && LB.speicher.profil() === 'haupt' && LB.stand === A && l[1].id === 'profil-3' && l[1].name === 'Kind Cäsar' && LB.app.aktuell() === 'hangar', JSON.stringify(l));
+            LB.app.zeige('eltern', { test: true, id: 'kinder' });
+            return warte(100);
+        }).then(function () {
+            klick(LB.q('[data-kindwechsel="profil-3"]', B));
+            return warte(100);
+        }).then(function () {
+            t('Reiter Kinder: „Wechseln“ startet das andere Kind (Einrichten)', LB.speicher.profil() === 'profil-3' && LB.app.aktuell() === 'eltern' && LB.stand !== A);
+            return LB.speicher.profilLoeschen('profil-3');
+        }).then(function (jetzt) {
+            LB.app.neuStart();
+            return LB.speicher.ereignisse().then(function (ev) {
+                t('Profile: am Ende wieder nur Kind A mit allen seinen Ereignissen', jetzt === 'haupt' && LB.stand === A && ev.length >= n1 && zaehl(ev, 'runde') === 1 && LB.app.aktuell() === 'hangar', jetzt + ' ' + ev.length);
+            });
+        });
+    }
+
+    /* Besuch: frischer Stand mit denselben Buchstaben, nichts bleibt */
+    function gast() {
+        var B = document.getElementById('buehne'), A = LB.stand, n = 0, bild;
+        function echte(ev) { return ev.filter(function (x) { return x.typ !== 'sitzung' && x.typ !== 'ansicht'; }).length; }
+        function kern(s) { return JSON.stringify([s.akku, s.zellen, s.besitz.length, s.zaehler, s.lernen, s.bauplan, s.teileGebaut, s.robot.teile, s.kampagne]); }
+        A.einstellungen.feierabend = 3; A.heute.runden = 0;
+        return LB.speicher.ereignisse().then(function (ev) {
+            n = echte(ev); bild = kern(A);
+            LB.app.zeige('eltern', { test: true, id: 'kinder' });
+            return warte(100);
+        }).then(function () {
+            klick(LB.q('[data-gast]', B));
+            return warte(100);
+        }).then(function () {
+            var G = LB.stand;
+            t('Besuch: frischer Stand mit den Buchstaben des Kindes', LB.speicher.gast() && G !== A && G.zaehler.leseRunden === 0 && G.grapheme.bekannt.join() === A.grapheme.bekannt.join() && G.grapheme.eingerichtet && G.einstellungen.feierabend === 0);
+            t('Besuch: Hangar mit Schild „Besuch“', LB.app.aktuell() === 'hangar' && !!LB.q('.hangar.besuch .hg-besuch', B) && /Besuch/.test(LB.q('.hg-besuch', B).textContent));
+            /* der Besuch spielt: Zelle, Akku, Lesemoment, Ereignisse */
+            var a = LB.lernen.eigene({ spiel: 'test', stufe: 'wort', art: 'test', item: 'w-oma', zielText: 'Oma' });
+            LB.lernen.versuch(a, 0); LB.lernen.geschafft(a); LB.belohnung.schritt(); LB.belohnung.leseRundeFertig(); LB.heute.rundeFertig();
+            LB.speicher.ereignis('probe-gast', {});
+            return LB.speicher.sichern(true);
+        }).then(function () { return LB.speicher.ereignisse(); }).then(function (ev) {
+            t('Besuch: seine Ereignisse gibt es nur für diese Sitzung', zaehl(ev, 'probe-gast') === 1 && zaehl(ev, 'lesemoment') === 1 && zaehl(ev, 'runde') === 0, ev.length);
+            return LB.speicher.importiere({ art: 'lesebot-sicherung', stand: LB.speicher.neuerStand(), ereignisse: [] }).then(function () { return 'ging'; }, function () { return 'abgelehnt'; });
+        }).then(function (r) {
+            t('Besuch: Spielstand laden ist gesperrt', r === 'abgelehnt');
+            klick(LB.q('.hg-besuch', B));
+            t('Besuch: das Schild führt zur Eltern-Frage', LB.app.aktuell() === 'eltern' && !!LB.q('.el-tor', B));
+            LB.app.zeige('eltern', { test: true, id: 'kinder' });
+            t('Besuch: Elternbereich sagt, dass Besuch spielt', !!LB.q('.el-hinweis.besuch', B) && LB.qa('[data-gastende]', B).length >= 1 && !LB.q('[data-kindneu]', B));
+            klick(LB.q('.el-inhalt [data-gastende]', B));
+            t('Besuch beendet: das Kind ist wieder dran, Stand unberührt', !LB.speicher.gast() && LB.stand === A && kern(A) === bild && LB.app.aktuell() === 'hangar' && !LB.q('.hg-besuch', B), kern(A) === bild);
+            return LB.speicher.ereignisse();
+        }).then(function (ev) {
+            t('Besuch: keine Spur in den Ereignissen des Kindes', zaehl(ev, 'probe-gast') === 0 && zaehl(ev, 'lesemoment') === 3 && echte(ev) === n && ev.every(function (x) { return (x.pid || 'haupt') === 'haupt'; }), echte(ev) + ' statt ' + n);
+            A.einstellungen.feierabend = 0;
+        });
+    }
+
+    /* Neue Fassung: Hinweis im Hangar und im Elternbereich */
+    function fassung() {
+        var B = document.getElementById('buehne');
+        LB.app.zeige('hangar');
+        t('Neue Fassung: vorher kein Hinweis', !LB.app.neueFassung() && !LB.q('.hg-neufassung', B));
+        LB.app.neueFassung(true);
+        t('Neue Fassung: Zeile erscheint im offenen Hangar', !!LB.q('.hg-neufassung', B) && /Neue Fassung – beim nächsten Start dabei/.test(LB.q('.hg-neufassung', B).textContent));
+        LB.app.zeige('hangar');
+        t('Neue Fassung: Zeile bleibt beim nächsten Hangar-Besuch (einmal)', LB.qa('.hg-neufassung', B).length === 1);
+        LB.app.zeige('eltern', { test: true, id: 'sicherung' });
+        t('Neue Fassung: Hinweis und Fassungsnummer im Elternbereich', !!LB.q('.el-hinweis.fassung', B) && B.textContent.indexOf('Fassung: ' + LB.VERSION) >= 0 && /Neue Fassung geladen/.test(LB.q('.el-kasten', B).textContent));
     }
 
     function start() {

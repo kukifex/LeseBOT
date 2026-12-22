@@ -1,4 +1,5 @@
-/* Elternbereich: Buchstaben freigeben, Einstellungen, Auswertung, Sicherung. Alles wird im Spielstand gespeichert.
+/* Elternbereich: Buchstaben freigeben, Einstellungen, Auswertung, Kinder (Profile, Besuch), Sicherung. Alles wird im Spielstand gespeichert.
+   LB.app.zeige('eltern', { reiter: 'kinder' }) oeffnet nach der Rechenfrage gleich diesen Reiter.
    Die Rechenfrage ist nur eine Bedienhuerde fuer das Kind, kein Schutz. */
 (function () {
     'use strict';
@@ -9,7 +10,7 @@
     LB.eltern = { reiter: function (r) { zusatz.push(r); } };
 
     LB.app.registriere('eltern', function (B, daten) {
-        var S = LB.stand, reiter = daten.erst ? 'buchstaben' : 'auswertung', fokusModus = false, zeitraum = 365;
+        var S = LB.stand, reiter = daten.erst ? 'buchstaben' : (daten.reiter || 'auswertung'), fokusModus = false, zeitraum = 365;
 
         function tor() {
             var a = 6 + LB.ganz(4), b = 6 + LB.ganz(4);
@@ -28,20 +29,44 @@
         function rahmen() {
             B.onclick = null;
             B.innerHTML = '<div class="eltern"><div class="el-kopf"><b>Elternbereich</b><div class="el-reiter">' +
-                [['buchstaben', 'Buchstaben'], ['einstellungen', 'Einstellungen'], ['auswertung', 'Auswertung']].concat(zusatz.map(function (z) { return [z.id, z.n]; })).concat([['sicherung', 'Sicherung']]).map(function (r) {
+                [['buchstaben', 'Buchstaben'], ['einstellungen', 'Einstellungen'], ['auswertung', 'Auswertung']].concat(zusatz.map(function (z) { return [z.id, z.n]; })).concat([['kinder', 'Kinder'], ['sicherung', 'Sicherung']]).map(function (r) {
                     return '<button data-reiter="' + r[0] + '">' + r[1] + '</button>';
                 }).join('') + '</div><button class="el-knopf haupt" data-fertig="1">' + (daten.erst ? 'Fertig – zum Spiel' : 'Zurück zum Spiel') + '</button></div>' +
-                '<div class="el-inhalt"></div></div>';
+                '<div class="el-leiste"></div><div class="el-inhalt"></div></div>';
             B.addEventListener('click', klick);
             B.addEventListener('change', aenderung);
             mal();
         }
         function inhalt() { return LB.q('.el-inhalt', B); }
+        /* Zeile unter dem Kopf: was Eltern gerade wissen muessen (Besuch spielt, Roboter schlaeft, neue Fassung) */
+        function malLeiste() {
+            var s = '', h = LB.heute.stand();
+            if (LB.speicher.gast()) { s += '<div class="el-hinweis besuch"><b>Besuch spielt.</b> Nichts wird gespeichert, die Auswertung des Kindes bleibt unberührt. <button class="el-knopf" data-gastende="1">Besuch beenden</button></div>'; }
+            if (LB.heute.muede()) { s += '<div class="el-hinweis"><b>Feierabend:</b> ' + h.runden + ' Lese-Runden heute, der Roboter schläft bis morgen. <button class="el-knopf" data-wecken="1">Heute weiterspielen</button></div>'; }
+            if (LB.app.neueFassung()) { s += '<div class="el-hinweis fassung"><b>Neue Fassung geladen</b> – beim nächsten Start dabei.</div>'; }
+            LB.q('.el-leiste', B).innerHTML = s;
+        }
         function mal() {
             LB.qa('.el-reiter button', B).forEach(function (b) { b.classList.toggle('an', b.dataset.reiter === reiter); });
+            malLeiste();
             var eigen = zusatz.filter(function (z) { return z.id === reiter; })[0];
             if (eigen) { inhalt().innerHTML = ''; return eigen.mal(inhalt(), mal); }
-            ({ buchstaben: malBuchstaben, einstellungen: malEinstellungen, auswertung: malAuswertung, sicherung: malSicherung })[reiter]();
+            ({ buchstaben: malBuchstaben, einstellungen: malEinstellungen, auswertung: malAuswertung, kinder: malKinder, sicherung: malSicherung })[reiter]();
+        }
+        function zeichenName(z) { var lang = LB.inhalt.NAME[z]; return lang ? lang : (z.length === 1 && z !== 'ß' ? z.toUpperCase() + ' ' + z : z); }
+        /* Vorschlag aus lernen.js (falls vorhanden): welche noch nicht freigegebenen Zeichen die meisten neuen Wörter bringen */
+        function vorschlagHtml() {
+            var v = [];
+            if (!LB.lernen.vorschlag) { return ''; }
+            try { v = LB.lernen.vorschlag() || []; } catch (e) { v = []; }
+            v = v.filter(function (x) { return x && x.zeichen && S.grapheme.bekannt.indexOf(x.zeichen) < 0; }).slice(0, 6);
+            return '<div class="el-kasten el-vorschlag"><b>Welche Buchstaben bringen am meisten?</b> ' +
+                (v.length ? '<span class="el-klein">Antippen gibt das Zeichen frei.</span><div class="reihe">' + v.map(function (x) {
+                    return '<button class="el-knopf" data-vorschlag="' + LB.esc(x.zeichen) + '"><b>' + LB.esc(zeichenName(x.zeichen)) + '</b> · ' +
+                        (x.neueWoerter > 0 ? '+' : '') + (x.neueWoerter || 0) + ' ' + (x.neueWoerter === 1 ? 'Wort' : 'Wörter') +
+                        (Array.isArray(x.beispiele) && x.beispiele.length ? ' <span class="el-klein">(' + LB.esc(x.beispiele.slice(0, 3).join(', ')) + ')</span>' : '') + '</button>';
+                }).join('') + '</div>' : 'Im Moment kein Vorschlag.') +
+                '<span class="el-klein">Maßgeblich bleibt die Fibel: nur freigeben, was in der Schule schon dran war.</span></div>';
         }
 
         /* ---------- Buchstaben ---------- */
@@ -62,6 +87,7 @@
                             (lang ? LB.esc(lang) : (z.length === 1 && z !== 'ß' ? z.toUpperCase() + ' ' + z : z)) + (S.grapheme.fokus.indexOf(z) >= 0 ? ' ★' : '') + '</button>';
                     }).join('') + '</div>';
                 }).join('') +
+                vorschlagHtml() +
                 '<div class="el-kasten"><b>Damit lesbar:</b> ' + w.length + ' von ' + LB.inhalt.WOERTER.length + ' Wörtern, ' + sil.length + ' Silben.<br><b>Stufen im Spiel:</b> ' +
                 (m.length ? m.map(function (x) { return LB.lernen.STUFENNAME[x]; }).join(', ') : 'noch keine – mindestens drei Buchstaben wählen') +
                 '<br><b>Beispiele:</b> ' + (w.slice(0, 24).map(function (x) { return LB.esc(x.text); }).join(', ') || '–') + '</div>';
@@ -106,10 +132,14 @@
                 '<h3>Wenn lange nichts passiert</h3>' +
                 '<label class="el-zeile"><span>Piko wiederholt die Anleitung nach</span>' + wahl('wiederholNach', [[0, 'nie'], [8, '8 Sekunden'], [12, '12 Sekunden'], [20, '20 Sekunden'], [30, '30 Sekunden']], true) + '</label>' +
                 '<label class="el-zeile"><span>Piko zeigt die Lösung nach (wird in der Auswertung als Hilfe gezählt)</span>' + wahl('hilfeNach', [[0, 'nie'], [20, '20 Sekunden'], [30, '30 Sekunden'], [45, '45 Sekunden'], [60, '60 Sekunden']], true) + '</label>' +
+                '<h3>Feierabend</h3>' +
+                '<label class="el-zeile"><span>Feierabend nach … Lese-Runden am Tag (dann bringt Piko den Roboter in die Ladestation; Bauen, Album und Spaß-Spiele bleiben)</span>' +
+                wahl('feierabend', [[0, 'aus'], [2, '2'], [3, '3'], [4, '4'], [6, '6']], true) + '</label>' +
+                '<p class="el-klein">Heute: ' + LB.heute.stand().runden + ' Lese-Runden.' + (LB.heute.muede() ? ' Der Roboter schläft. <button class="el-knopf" data-wecken="1">Heute weiterspielen</button>' : (LB.heute.stand().wach ? ' Heute wird weitergespielt (kein Feierabend bis morgen).' : '')) + '</p>' +
                 '<h3>Spaß-Spiele</h3>' +
                 '<label class="el-zeile"><span>Akkus je Lese-Runde (ein Akku = eine Runde Spaß-Spiel)</span>' + wahl('akkuJeRunde', [[1, '1'], [2, '2']], true) + '</label>' +
                 '<label class="el-zeile"><span>Höchstens gespeicherte Akkus</span>' + wahl('akkuMax', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], true) + '</label>' +
-                '<h3>Ton und Bild</h3>' + schalter('ton', 'Geräusche') + schalter('sprache', 'Piko spricht (Stimme des Geräts)') + schalter('effekte', 'Funken, Konfetti, Rütteln') +
+                '<h3>Ton und Bild</h3>' + schalter('ton', 'Geräusche') + schalter('musik', 'Musik') + schalter('sprache', 'Piko spricht (Stimme des Geräts)') + schalter('effekte', 'Funken, Konfetti, Rütteln') +
                 stimmeHtml();
         }
 
@@ -134,11 +164,45 @@
         }
 
         /* ---------- Sicherung ---------- */
+        /* ---------- Kinder (Profile) und Besuch ---------- */
+        function malKinder() {
+            var el = inhalt();
+            if (LB.speicher.gast()) {
+                el.innerHTML = '<h3>Besuch</h3><p>Gerade spielt Besuch: ein frischer Roboter mit den Buchstaben des Kindes. Nichts davon wird gespeichert.</p>' +
+                    '<div class="reihe"><button class="el-knopf haupt" data-gastende="1">Besuch beenden</button></div><div class="el-meldung"></div>';
+                return;
+            }
+            el.innerHTML = '<p>Lade …</p>';
+            LB.speicher.profile().then(function (liste) {
+                if (reiter !== 'kinder') { return; }
+                el.innerHTML = '<p>Jedes Kind hat seinen eigenen Spielstand, seine eigenen Buchstaben und seine eigene Auswertung. Höchstens drei Kinder. Sichern, Laden und „Alles löschen“ (Reiter „Sicherung“) gelten für das Kind, das gerade spielt.</p>' +
+                    liste.map(function (p) {
+                        return '<div class="el-zeile el-kind' + (p.aktiv ? ' aktiv' : '') + '"><input type="text" data-kindname="' + p.id + '" maxlength="20" placeholder="Name" value="' + LB.esc(p.name) + '">' +
+                            '<span class="el-klein">' + p.runden + ' Lese-Runden' + (p.eingerichtet ? '' : ' · Buchstaben noch nicht eingerichtet') + '</span>' +
+                            (p.aktiv ? '<b class="el-spielt">spielt gerade</b>' : '<button class="el-knopf haupt" data-kindwechsel="' + p.id + '">Wechseln</button>') + '</div>';
+                    }).join('') +
+                    (liste.length < LB.speicher.PROFILE.length ? '<div class="reihe"><input type="text" class="el-kindneu" maxlength="20" placeholder="Name des Kindes"><button class="el-knopf" data-kindneu="1">Kind hinzufügen</button></div>' : '') +
+                    '<div class="el-meldung"></div>' +
+                    '<h3>Besuch spielt</h3><p>Für Freunde und Geschwister ohne eigenes Profil: ein frischer Roboter mit denselben Buchstaben. Nichts wird gespeichert, es entstehen keine Einträge in der Auswertung. ' +
+                    'Endet über „Besuch beenden“ (hier oder über das Schild „Besuch“ im Hangar) oder beim nächsten Start der App.</p>' +
+                    '<div class="reihe"><button class="el-knopf" data-gast="1">Besuch spielt</button></div>' +
+                    '<h3>Kind löschen</h3><p>Löscht Spielstand und Auswertung dieses Kindes endgültig. Vorher sichern. Zum Bestätigen LÖSCHEN eintippen.</p>' +
+                    '<div class="reihe"><select class="el-kindweg">' + liste.map(function (p, i) { return '<option value="' + p.id + '">' + LB.esc(p.name || ('Kind ' + (i + 1))) + (p.aktiv ? ' (spielt gerade)' : '') + '</option>'; }).join('') + '</select>' +
+                    '<input type="text" class="el-loesch el-kindloesch" autocomplete="off"><button class="el-knopf rot" data-kindloesch="1">Kind löschen</button></div>';
+            });
+        }
+
         function malSicherung() {
             var sw = ('serviceWorker' in navigator) && navigator.serviceWorker.controller;
             var alsApp = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+            if (LB.speicher.gast()) {
+                inhalt().innerHTML = '<p>Gerade spielt Besuch – es gibt nichts zu sichern. Erst den Besuch beenden (Reiter „Kinder“).</p>' +
+                    '<div class="el-kasten"><b>Fassung:</b> ' + LB.VERSION + (LB.app.neueFassung() ? ' · <b>Neue Fassung geladen – beim nächsten Start dabei</b>' : '') + '</div><div class="el-meldung"></div>';
+                return;
+            }
             inhalt().innerHTML =
-                '<p>Der Spielstand liegt nur auf diesem Gerät, im Speicher dieser App. Wer die Websitedaten löscht, löscht ihn. Deshalb ab und zu sichern.</p>' +
+                '<p>Der Spielstand liegt nur auf diesem Gerät, im Speicher dieser App. Wer die Websitedaten löscht, löscht ihn. Deshalb ab und zu sichern.' +
+                (S.name ? ' Gesichert, geladen und gelöscht wird hier der Stand von <b>' + LB.esc(S.name) + '</b> (weitere Kinder: Reiter „Kinder“).' : ' Bei mehreren Kindern gilt das für das Kind, das gerade spielt.') + '</p>' +
                 '<div class="reihe"><button class="el-knopf haupt" data-export="1">Spielstand sichern (Datei)</button>' +
                 '<label class="el-knopf">Spielstand laden<input type="file" accept="application/json,.json" data-import="1" hidden></label></div>' +
                 '<div class="el-meldung"></div>' +
@@ -146,9 +210,9 @@
                 '<br><b>Als App vom Home-Bildschirm geöffnet:</b> ' + (alsApp ? 'ja' : 'nein – bitte über „Zum Home-Bildschirm“ installieren, sonst kann Safari die Daten nach einiger Zeit löschen') +
                 '<br><b>Offline bereit:</b> ' + (sw ? 'ja' : (location.protocol === 'file:' ? 'nicht möglich (als Datei geöffnet)' : 'noch nicht – einmal mit Internet öffnen und neu starten')) +
                 '<br><b>Speicher:</b> ' + (LB.speicher.ohneDb() ? 'NICHT verfügbar – nichts wird gespeichert!' : 'in Ordnung') +
-                '<br><b>Fassung:</b> ' + LB.VERSION + ' · Teile im Baukasten: ' + Object.keys(LB.robot.alle).length +
+                '<br><b>Fassung:</b> ' + LB.VERSION + (LB.app.neueFassung() ? ' · <b>Neue Fassung geladen – beim nächsten Start dabei</b>' : '') + ' · Teile im Baukasten: ' + Object.keys(LB.robot.alle).length +
                 (LB.fehler.length ? '<br><b>Programmfehler in dieser Sitzung:</b> ' + LB.esc(LB.fehler.slice(-5).join(' | ')) : '') + '</div>' +
-                '<h3>Alles löschen</h3><p>Löscht Spielstand und Auswertung. Vorher sichern. Zum Bestätigen LÖSCHEN eintippen.</p>' +
+                '<h3>Alles löschen</h3><p>Löscht Spielstand und Auswertung des Kindes, das gerade spielt (andere Kinder bleiben). Vorher sichern. Zum Bestätigen LÖSCHEN eintippen.</p>' +
                 '<div class="reihe"><input type="text" class="el-loesch" autocomplete="off"><button class="el-knopf rot" data-loesch="1">Alles löschen</button></div>';
         }
         function meldung(t) { var m = LB.q('.el-meldung', B); if (m) { m.textContent = t; } }
@@ -160,8 +224,28 @@
                 if (!S.grapheme.eingerichtet) { S.grapheme.eingerichtet = true; }
                 LB.speicher.ereignis('grapheme', { bekannt: S.grapheme.bekannt.slice(), woerter: LB.inhalt.woerter(S.grapheme.bekannt).length });
                 LB.speicher.sichern(true); LB.app.schriftSetzen();
-                return LB.app.zeige('hangar');
+                return daten.erst ? LB.app.weiter() : LB.app.zeige('hangar');      /* beim ersten Mal ueber weiter(): dort wartet die Eroeffnung */
             }
+            if (k.dataset.vorschlag) {
+                if (S.grapheme.bekannt.indexOf(k.dataset.vorschlag) < 0) { S.grapheme.bekannt.push(k.dataset.vorschlag); }
+                LB.speicher.ereignis('grapheme', { bekannt: S.grapheme.bekannt.slice(), woerter: LB.inhalt.woerter(S.grapheme.bekannt).length, woher: 'vorschlag', zeichen: k.dataset.vorschlag });
+                LB.speicher.sichern(); return malBuchstaben();
+            }
+            if (k.dataset.wecken) { LB.heute.wecken(); return mal(); }
+            /* Kinder und Besuch: danach ist LB.stand ein anderer Stand – die App stellt sich neu darauf ein */
+            if (k.dataset.kindwechsel) { return LB.speicher.wechsle(k.dataset.kindwechsel).then(function () { LB.app.neuStart(); }, function (err) { meldung(err.message); }); }
+            if (k.dataset.kindneu) {
+                return LB.speicher.profilNeu(LB.q('.el-kindneu', B).value).then(function () {
+                    malKinder(); setTimeout(function () { meldung('Angelegt. Mit „Wechseln“ ist dieses Kind dran; beim ersten Mal werden seine Buchstaben eingerichtet.'); }, 300);
+                }, function (err) { meldung(err.message); });
+            }
+            if (k.dataset.kindloesch) {
+                var weg = LB.q('.el-kindweg', B).value, war = LB.speicher.profil();
+                if (LB.q('.el-kindloesch', B).value.trim() !== 'LÖSCHEN') { return LB.fx.ruettel(LB.q('.el-kindloesch', B)); }
+                return LB.speicher.profilLoeschen(weg).then(function () { if (weg === war) { LB.app.neuStart(); } else { malKinder(); } }, function (err) { meldung(err.message); });
+            }
+            if (k.dataset.gast) { return LB.speicher.gastStart().then(function () { LB.app.neuStart(); }); }
+            if (k.dataset.gastende) { LB.speicher.gastEnde(); return LB.app.neuStart(); }
             if (k.dataset.z) {
                 var z = k.dataset.z, i = S.grapheme.bekannt.indexOf(z), fi = S.grapheme.fokus.indexOf(z);
                 if (fokusModus) {
@@ -213,9 +297,11 @@
                 if (S.akku > S.einstellungen.akkuMax) { S.akku = S.einstellungen.akkuMax; }
                 LB.speicher.ereignis('einstellung', { was: t.dataset.set, wert: v });
                 LB.app.schriftSetzen();
+                malLeiste();
                 return;
             }
             if (t.dataset.name) { S.name = t.value.trim().slice(0, 20); LB.speicher.sichern(); return; }
+            if (t.dataset.kindname) { LB.speicher.profilName(t.dataset.kindname, t.value).then(function () { meldung('Name gespeichert.'); }, function (err) { meldung(err.message); }); return; }
             if (t.dataset.import) {
                 var f = t.files && t.files[0]; if (!f) { return; }
                 if (f.size > 20 * 1024 * 1024) { return meldung('Die Datei ist zu groß.'); }

@@ -64,7 +64,7 @@
 .al-oben h2 { flex: 1; font: 900 42px var(--lese); color: #fff; text-shadow: 0 0 18px var(--neon); }
 .al-zahl { flex: none; padding: 6px 18px; border-radius: 18px; background: var(--gelb); color: #2a1c00; font: 700 26px var(--lese); box-shadow: 0 4px 0 #0a1020; }
 .al-zahl b { font-size: 36px; }
-.al-reiter { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; padding: 6px 12px; }
+.al-reiter { display: grid; grid-template-columns: repeat(var(--al-n, 10), 1fr); gap: 6px; padding: 6px 12px; }      /* --al-n = Zahl der Seiten (extras.js) */
 .al-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 68px; padding: 5px 2px 6px; border-radius: 14px 14px 6px 6px; background: #1d2a4d;
     border: 2px solid #3a4f8c; min-width: 0; }
 .al-tab .ic { font-size: 28px; line-height: 1.1; } .al-tab .wort { font: 700 15px var(--lese); }
@@ -76,10 +76,11 @@
 .al-buch { flex: 1; min-height: 0; display: flex; margin: 0 12px 12px; background: #fffdf2; color: var(--tinte); border-radius: 18px; border: 4px solid #e0c173;
     box-shadow: 0 8px 0 #0a1020, inset 0 0 40px rgba(180, 150, 80, .22); overflow: hidden; }
 .al-ringe { flex: none; width: 30px; background: radial-gradient(circle at 50% 50%, #22335f 0 7px, #b9a36a 7px 9px, transparent 10px) 0 12px / 30px 58px repeat-y, linear-gradient(90deg, #efe4c4, #fffdf2); }
-.al-seite { flex: 1; min-width: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 14px 20px 8px; }
+/* al-seite, al-gitter und al-wort heissen auch Teile des Anlaut-Radars (s-anlaut.css): hier nur im Album */
+.album .al-seite { flex: 1; min-width: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 14px 20px 8px; }
 .al-kopf { display: flex; align-items: center; gap: 12px; padding: 0 4px 6px; margin-bottom: 10px; border-bottom: 3px dashed #d9cfae; font: 700 28px var(--lese); }
 .al-kopf .al-kbild { font-size: 34px; line-height: 1; } .al-kopf b { flex: 1; } .al-kopf i { font: 700 20px var(--lese); opacity: .65; }
-.al-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(164px * var(--lesefaktor)), 1fr)); gap: 12px 10px; }
+.album .al-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(164px * var(--lesefaktor)), 1fr)); gap: 12px 10px; }
 .al-bild { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 116px; padding: 6px 2px 4px; border-radius: 16px; min-width: 0; }
 .al-bild.da { background: #fff; color: var(--tinte); border: 4px solid #fff; box-shadow: 0 0 0 2px #d9cfae, 0 5px 10px rgba(60, 40, 0, .28); }
 .al-bild.da:active { transform: scale(.94); }
@@ -89,7 +90,7 @@
 .al-emoji { font-size: 60px; line-height: 1.12; }
 .al-bild.fehlt .al-emoji { filter: brightness(0); opacity: .14; }
 .al-frage { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font: 900 46px var(--lese); color: #b3a67c; }
-.al-wort { font-size: max(28px, calc(28px * var(--lesefaktor))); letter-spacing: 0; line-height: 1.15; white-space: nowrap; }
+.album .al-wort { font-size: max(28px, calc(28px * var(--lesefaktor))); letter-spacing: 0; line-height: 1.15; white-space: nowrap; }
 .al-bild .neu { right: -6px; top: -8px; }
 
 .al-gross { position: absolute; inset: 0; z-index: 5; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; background: rgba(10, 16, 32, .86); }
@@ -97,6 +98,12 @@
 .al-gwort { padding: 4px 5vw 10px; border-radius: 26px; background: #fffdf2; border: 5px solid var(--gelb); box-shadow: 0 8px 0 #0a1020; white-space: nowrap;
     font-size: calc(min(13vw, 17vh) * var(--lesefaktor)); line-height: 1.15; letter-spacing: 2px; }
 .al-gwort .si0 { color: #1456c8; } .al-gwort .si1 { color: #d2321e; }
+/* Das Album liest zurueck: ein kleiner Satz unter dem Wort (nur wenn er lesbar ist) – Bild und Wort ruecken dafuer zusammen */
+.al-gross.mit-satz { gap: 1.4vh; }
+.al-gross.mit-satz .al-gbild { font-size: min(25vh, 36vw); }
+.al-gross.mit-satz .al-gwort { font-size: calc(min(10vw, 12vh) * var(--lesefaktor)); }
+.al-gsatz { max-width: 92vw; padding: 6px 4vw 10px; border-radius: 22px; background: #fffdf2; border: 4px solid var(--neon); box-shadow: 0 6px 0 #0a1020; text-align: center;
+    font-size: max(28px, calc(min(4.6vw, 6vh) * var(--lesefaktor))); line-height: 1.25; letter-spacing: 1px; }
 
 .al-feier { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; overflow: hidden;
     background: radial-gradient(circle at 50% 45%, #2b4aa0, #0d1426 72%); color: #fff; }
@@ -179,7 +186,7 @@
 @keyframes zg-schweb { from { transform: translateY(-5%); } to { transform: translateY(-11%); } }
 
 @media (orientation: portrait) {
-    .al-reiter { grid-template-columns: repeat(5, 1fr); }
+    .al-reiter { grid-template-columns: repeat(var(--al-n2, 5), 1fr); }      /* zwei Reihen */
     .al-oben h2 { font-size: 36px; }
     .zg-fig { height: auto; width: 62vw; bottom: 27%; }
     .zg-boden { bottom: 21%; height: 11%; }

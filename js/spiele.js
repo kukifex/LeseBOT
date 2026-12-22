@@ -64,7 +64,8 @@
             LB.fx.sag(anleitung, { dauer: 3600 });
             LB.speicher.ereignis('anleitung', { spiel: opt.spiel, auto: !!auto, stufe: aktuell ? aktuell.stufe : null, item: aktuell ? aktuell.item : null });
         };
-        B.addEventListener('pointerdown', function () { ruhe = LB.jetzt(); }, true);
+        var beruehrt = false;
+        B.addEventListener('pointerdown', function () { ruhe = LB.jetzt(); beruehrt = true; }, true);
         LB.q('.rd-ohr', B).addEventListener('click', function () { if (!tot) { LB.ton.spiel('klick'); R.sage(false); } });
         var wache = setInterval(function () {
             if (tot || document.hidden) { ruhe = LB.jetzt(); return; }
@@ -112,35 +113,52 @@
             R.spaeter(function () { R.pose('rb-idle'); if (R.nr >= R.n) { R.ende(); } else { opt.neu(R); } }, (opt2 && opt2.pause) || 1500);
             return war;
         };
+        var nachEnde = null;
         R.ende = function () {
             if (tot) { return; }
-            tot = true; timer.forEach(clearTimeout); clearInterval(wache);
-            var neuStufe = LB.lernen.rundeEnde(opt.spiel), akku = '', i;
+            tot = true; timer.forEach(clearTimeout); clearInterval(wache); kopfAus();
+            var neuStufe = LB.lernen.rundeEnde(opt.spiel);
             LB.belohnung.leseRundeFertig();
+            LB.heute.rundeFertig();                 /* zaehlt fuer den Feierabend */
             LB.speicher.ereignis('runde', { spiel: opt.spiel, art: sp ? sp.art : 'lesen', n: R.nr, selbst: R.selbst, ms: LB.jetzt() - start, abbruch: false, teile: R.teile.length, stufeNeu: neuStufe });
             if (LB.kampagne) { LB.kampagne.rundeFertig(opt.spiel); }
             LB.melde('runde', { spiel: opt.spiel, n: R.nr, selbst: R.selbst });
             LB.speicher.sichern(true);
-            LB.ton.spiel('jubel'); LB.fx.konfetti();
-            for (i = 0; i < S.einstellungen.akkuMax; i++) { akku += '<i class="' + (i < S.akku ? 'voll' : '') + '"></i>'; }
-            B.innerHTML = '<div class="ergebnis"><div class="strahlen"></div><h2>' + LB.esc(LB.ton.lob('ende')) + '</h2>' +
-                '<div class="eg-rob">' + LB.robot.svg(S.robot, { klasse: 'rb-jubel' }) + '</div>' +
-                '<div class="eg-zeile"><div class="akku gross">' + akku + '</div><span class="plus">Akku geladen</span></div>' +
-                '<button class="knopf los" data-w="1"><span class="ic">▶</span><span class="wort">Weiter</span></button></div>';
-            LB.ton.sprich('Mission geschafft!'); LB.ton.spiel('akku');
-            B.addEventListener('click', function (e) { if (e.target.closest('[data-w]')) { LB.ton.spiel('klick'); LB.app.weiter(); } });
+            nachEnde = abschluss(B, { spiel: opt.spiel, n: R.nr, selbst: R.selbst, teile: R.teile.slice() });
         };
-        R.aufraeumen = function () { tot = true; timer.forEach(clearTimeout); clearInterval(wache); };
+        R.aufraeumen = function () { tot = true; timer.forEach(clearTimeout); clearInterval(wache); kopfAus(); if (nachEnde) { nachEnde(); nachEnde = null; } };
         LB.q('.rd-raus', B).addEventListener('click', function () {
             if (tot) { return; }
             clearInterval(wache);
             LB.speicher.ereignis('runde', { spiel: opt.spiel, art: sp ? sp.art : 'lesen', n: R.nr, selbst: R.selbst, ms: LB.jetzt() - start, abbruch: true, teile: R.teile.length });
             tot = true; timer.forEach(clearTimeout); LB.app.weiter();
         });
+        /* Kopfzeile ausmessen: Pikos Blase sitzt in jedem Lese-Spiel direkt unter ihr (app.css liest --rd-unten) */
+        var kopf = LB.q('.rd-oben', B), kopfWacht = null;
+        function kopfMass() {
+            var r = kopf.getBoundingClientRect();
+            if (r.height) { document.documentElement.style.setProperty('--rd-unten', Math.round(r.bottom) + 'px'); }
+        }
+        function kopfAus() { window.removeEventListener('resize', kopfMass); if (kopfWacht) { kopfWacht.disconnect(); kopfWacht = null; } }
+        window.addEventListener('resize', kopfMass);
+        if (window.ResizeObserver) { kopfWacht = new ResizeObserver(kopfMass); kopfWacht.observe(kopf); }
+        kopfMass();
         malFort();
+        /* Beginn der Runde. Hat die Geschichte einen Satz fuer diese Runde (LB.kampagne.spruch(), etwa jede zweite), sagt Piko erst
+           den und danach – nach 3,5 s – was zu tun ist; die Kampagne schweigt dann von selbst. Beim allerersten Mal in einem Spiel
+           geht dessen eigene Einleitung vor. Hat das Kind in der Zwischenzeit schon getippt, kommt die spaete Ansage nicht mehr dazwischen
+           (das Ohr sagt sie jederzeit). Die Uhren fuer Wiederholen und Hilfe laufen unveraendert ab dem Start. */
         R.start = function () {
+            var satz = '';
             opt.neu(R);
+            try { satz = (LB.kampagne && LB.kampagne.spruch && LB.kampagne.spruch()) || ''; } catch (e) { satz = ''; }
             if (opt.intro && !S.gesehen[opt.spiel]) { S.gesehen[opt.spiel] = 1; R.spaeter(function () { LB.fx.sag(opt.intro, { dauer: 4200 }); }, 500); }
+            else if (satz && anleitung) {
+                beruehrt = false;
+                R.spaeter(function () { LB.fx.sag(satz, { dauer: 3200 }); }, 500);
+                R.spaeter(function () { if (!beruehrt && R.nr === 0) { LB.fx.sag(anleitung, { dauer: 3200 }); } }, 4000);
+            }
+            else if (satz) { R.spaeter(function () { LB.fx.sag(satz, { dauer: 3200 }); }, 500); }
             else if (anleitung) { R.spaeter(function () { LB.fx.sag(anleitung, { dauer: 3200 }); }, 500); }   /* jede Runde beginnt mit der Ansage */
         };
         return R;
@@ -203,9 +221,123 @@
         return F;
     }
 
+    /* ---------- Abschluss nach einer Lese-Runde: EIN Bildschirm ---------- */
+    /* Zeigt alles auf einmal: jubelnder Roboter, Akku, neue Teile als Karten (Tippen = sofort anbauen), die Karten der
+       Zusatzmodule (LB.app.abschlussKarte) und – nur wenn gerade kein Bauplan laeuft – die drei Bauplaene zur Wahl.
+       Ein Knopf "Weiter" ([data-w]) fuehrt immer sofort weiter zum Hangar; 'teil' und 'wahl' erscheinen danach nicht mehr.
+       info = { spiel, n, selbst, teile: [in dieser Runde fertig gebaute Teile] }. Liefert eine Aufraeum-Funktion.
+       Karte eines Moduls: fn(info) → { html, klick(element)?, rang? }. html kommt in eine helle Karte (etwa 150 × 160 px,
+       dunkle Schrift; ueblich: <span class="eg-bild">Bild</span><span class="wort">Name</span>). Mit klick ist die Karte ein
+       Knopf; klick(element) laeuft beim Tippen, danach zeichnet der Rahmen den Roboter neu. Hoeherer rang steht weiter vorn. */
+    function abschluss(B, info) {
+        var S = LB.stand, Rb = LB.robot, uhren = [], gezeigt = [], vorher = {}, akku = '', i, eigene = [], wurzel;
+        function spaeter(fn, ms) { uhren.push(setTimeout(fn, ms)); }
+        /* erst die Module fragen: eine Karte darf eine Zelle schenken, und die kann ein Teil fertig machen */
+        LB.app.abschlussKarten().forEach(function (fn) {
+            var k = null;
+            try { k = fn(info || {}); } catch (e) { LB.fehler.push('Abschluss-Karte: ' + (e && e.message)); }
+            if (k && k.html) { eigene.push(k); }
+        });
+        eigene.sort(function (a, b) { return (b.rang || 0) - (a.rang || 0); });
+        for (i = 0; i < S.einstellungen.akkuMax; i++) { akku += '<i class="' + (i < S.akku ? 'voll' : '') + '"></i>'; }
+        B.innerHTML = '<div class="ergebnis"><div class="strahlen"></div><h2>' + LB.esc(LB.ton.lob('ende')) + '</h2>' +
+            '<div class="eg-haupt"><div class="eg-links"><div class="eg-rob"></div>' +
+            '<div class="eg-zeile"><div class="akku gross">' + akku + '</div><span class="plus">Akku geladen</span></div></div>' +
+            '<div class="eg-seite"><div class="eg-karten"></div><div class="eg-plan"></div></div></div>' +
+            '<button class="knopf los" data-w="1"><span class="ic">▶</span><span class="wort">Weiter</span></button></div>';
+        var rob = LB.q('.eg-rob', B), kartenBox = LB.q('.eg-karten', B), planBox = LB.q('.eg-plan', B);
+        wurzel = LB.q('.ergebnis', B);
+        function malRobot() { rob.innerHTML = Rb.svg(S.robot, { klasse: 'rb-jubel' }); }
+        function teilKarte(id) {
+            var t = Rb.teil(id), frei = LB.belohnung.schaltetFrei(id), k;
+            if (!t || gezeigt.indexOf(id) >= 0) { return; }
+            gezeigt.push(id);
+            k = LB.el('button', { class: 'eg-karte eg-teil rb-einbau', 'data-teil': id, 'aria-label': t.n },
+                '<span class="eg-bild">' + Rb.bild(id, S.robot.farben) + '</span><span class="wort">' + LB.esc(t.n) + '</span>' +
+                (frei ? '<span class="frei">' + frei.bild + ' ' + LB.esc(frei.n) + '</span>' : '') + '<span class="neu">Neu</span>');
+            kartenBox.insertBefore(k, kartenBox.firstChild);
+        }
+        function malPlan() {
+            var b = S.bauplan, t, z = '', j, ang;
+            wurzel.classList.remove('offen');
+            if (b && Rb.teil(b.id)) {       /* der laufende Bauplan mit seinen Zellen */
+                t = Rb.teil(b.id);
+                for (j = 0; j < b.bedarf; j++) { z += '<i class="' + (j < b.fort ? 'voll' : '') + '"></i>'; }
+                planBox.innerHTML = '<div class="eg-bau"><div class="plan-bild">' + Rb.bild(b.id, S.robot.farben) + '</div><div class="plan-text"><b>' +
+                    LB.esc(t.n) + '</b><div class="zellen">' + z + '</div></div></div>';
+                return;
+            }
+            ang = LB.belohnung.fehlend().length ? LB.belohnung.angebot() : [];
+            if (!ang.length) { planBox.innerHTML = ''; return; }
+            wurzel.classList.add('offen');      /* Wahl steht aus: die Bauplaene leuchten, "Weiter" tritt zurueck (geht aber) */
+            planBox.innerHTML = '<h3>Was bauen wir?</h3><div class="eg-wahl">' + ang.map(function (id) {
+                var x = Rb.teil(id), frei = LB.belohnung.schaltetFrei(id);
+                return '<button class="wahlkarte" data-plan="' + id + '">' + Rb.bild(id, S.robot.farben) + '<span class="wort">' + LB.esc(x.n) + '</span>' +
+                    '<span class="ort">' + Rb.PLATZ[x.platz].n + '</span>' + (frei ? '<span class="frei">' + frei.bild + ' ' + LB.esc(frei.n) + '</span>' : '') + '</button>';
+            }).join('') + '</div>';
+        }
+        eigene.forEach(function (k) {
+            var el = LB.el(k.klick ? 'button' : 'div', { class: 'eg-karte eg-eigen' }, k.html);
+            if (k.klick) { el.addEventListener('click', function () { try { k.klick(el); } catch (e) { LB.fehler.push('Abschluss-Karte: ' + (e && e.message)); } malRobot(); LB.speicher.sichern(); }); }
+            kartenBox.appendChild(el);
+        });
+        (S.zeigen || []).slice().reverse().forEach(teilKarte);
+        malRobot(); malPlan();
+
+        B.addEventListener('click', function (e) {
+            var k = e.target.closest('button'), id, t, P;
+            if (!k || !B.contains(k)) { return; }
+            if (k.dataset.teil) {           /* neues Teil: Tippen baut es an, noch ein Tipp nimmt es wieder ab */
+                id = k.dataset.teil; t = Rb.teil(id); P = Rb.PLATZ[t.platz];
+                if (k.classList.contains('an')) {
+                    S.robot.teile[t.platz] = vorher[id]; k.classList.remove('an'); LB.ton.spiel('klick');
+                } else {
+                    vorher[id] = JSON.parse(JSON.stringify(S.robot.teile[t.platz]));
+                    S.robot.teile[t.platz] = P.seiten ? [id, id] : id;
+                    S.neu = (S.neu || []).filter(function (x) { return x !== id; });
+                    LB.speicher.ereignis('umbau', { platz: t.platz, teil: id, stil: t.st, serie: t.se, sofort: true });
+                    k.classList.add('an'); LB.ton.spiel('einrasten'); LB.fx.funkenAn(rob, ['✨', '⚡', '🔩'], 10);
+                }
+                malRobot(); LB.speicher.sichern();
+                return;
+            }
+            if (k.dataset.plan) {           /* Bauplan gewaehlt: angesparte Zellen fliessen gleich hinein (das kann ein Teil fertig machen) */
+                LB.ton.spiel('einrasten'); LB.fx.funkenAn(k);
+                LB.belohnung.waehle(k.dataset.plan);
+                (S.zeigen || []).forEach(teilKarte);
+                malPlan();
+                return;
+            }
+            if (k.dataset.w) {
+                LB.ton.spiel('klick');
+                /* "Weiter" fuehrt immer weiter (darauf verlassen sich die Spiele). Wer keinen Bauplan gewaehlt hat, findet im Hangar "Neues Teil". */
+                S.zeigen = (S.zeigen || []).filter(function (x) { return gezeigt.indexOf(x) < 0; });      /* hier schon vorgestellt */
+                LB.speicher.sichern();
+                LB.app.weiter({ ohneWahl: true });
+            }
+        });
+
+        LB.ton.spiel('jubel'); LB.fx.konfetti();
+        LB.ton.sprich('Mission geschafft!'); LB.ton.spiel('akku');
+        if (gezeigt.length) { spaeter(function () { LB.ton.spiel('kapsel'); LB.ton.sprich('Neues Teil! Tipp es an.'); }, 1500); }
+        else if (LB.q('[data-plan]', planBox)) { spaeter(function () { LB.ton.sprich('Was bauen wir? Such dir ein Teil aus!'); }, 1800); }
+        return function () { uhren.forEach(clearTimeout); };
+    }
+    /* Der Abschluss-Bildschirm allein (fuer Bilder und Tests): schirm=ergebnis, id=teil | wahl | beides */
+    LB.app.registriere('ergebnis', function (B, d) {
+        var S = LB.stand, frei;
+        if (d && d.test && /teil|beides/.test(d.id || '')) {
+            frei = S.bauplan ? S.bauplan.id : LB.belohnung.fehlend()[0];
+            if (frei && !LB.belohnung.hat(frei)) { S.besitz.push(frei); S.zeigen = (S.zeigen || []).concat([frei]); S.bauplan = null; }
+        }
+        if (d && d.test && /wahl|beides/.test(d.id || '')) { S.bauplan = null; }
+        return abschluss(B, { spiel: (d && d.spiel) || '', n: 0, selbst: 0, teile: (S.zeigen || []).slice(), probe: true });
+    });
+
     /* ---------- Auswahl: welche Mission? ---------- */
     LB.app.registriere('mission', function (B) {
         var S = LB.stand, alle = lesespiele(), zuletzt = S.spielZuletzt || {}, wahl;
+        if (LB.heute.muede()) { return LB.app.zeige('hangar'); }        /* Feierabend: der Roboter schlaeft bis morgen */
         if (LB.kampagne && LB.kampagne.torOffen()) { return LB.app.zeige('karte'); }
         if (!alle.length) { return LB.app.zeige('kran'); }           /* zeigt dort den Hinweis fuer die Eltern */
         if (alle.length === 1) { return LB.app.zeige(alle[0].id); }
@@ -254,6 +386,6 @@
     });
 
     LB.spiele = { reg: reg, hol: hol, alle: function () { return liste; }, offen: offen, bereit: bereit, lesespiele: lesespiele, spassspiele: spassspiele };
-    LB.runde = { neu: rundeNeu, PANNEN: PANNEN };
+    LB.runde = { neu: rundeNeu, PANNEN: PANNEN, abschluss: abschluss };
     LB.spass = { neu: spassNeu };
 })();

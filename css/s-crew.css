@@ -1,0 +1,178 @@
+/* Team, Verwandlung, Kombi-Mech (js/mod/crew.js).
+   Grundsatz fuer alle Bewegungen hier: der normale Zustand ist das ENDBILD, die Animation laeuft mit "backwards" darauf zu.
+   Wird sie abgeschaltet (Klasse vw-ende / km-ende, wenig Bewegung gewuenscht), steht sofort das fertige Bild da. */
+
+/* Figur, die nur steht: auch das Glimmen der Lichter ruht (viele kleine Figuren sollen den Hangar nicht bremsen) */
+.rb.cw-still .g, .rb.cw-still .l { animation: none; }
+
+/* ---------- Hangar: Team im Hintergrund, Abzeichen ---------- */
+.hg-deko > .cw-hg { pointer-events: none; }
+.cw-hg { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; }
+/* .cw-platz ist so breit wie sein Roboter; das Team rueckt etwas hinter ihn (unten neben den Beinen ist sein Bild leer) */
+.cw-platz { flex: none; height: 100%; aspect-ratio: 400 / 530; max-width: 70vw; margin: 0 -9vh; }
+.cw-seite { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; }
+.cw-li { justify-content: flex-end; } .cw-re { justify-content: flex-start; }
+.cw-klein { --y: -17%; position: relative; flex: none; height: 47%; aspect-ratio: 400 / 530; transform: translateY(var(--y)); filter: brightness(.8) saturate(.9); }
+.cw-klein svg { width: 100%; height: 100%; display: block; }
+.cw-klein + .cw-klein { margin-left: -6vh; }
+.cw-klein.cw-fern { --y: -36%; height: 38%; filter: brightness(.66) saturate(.8); }
+.cw-re .cw-klein:first-child { z-index: 1; }
+.cw-klein.cw-kr { --y: -22%; height: 17%; aspect-ratio: 120 / 130; margin-left: -5vh; z-index: 2; filter: brightness(.9); }
+.cw-klein.cw-ruft { filter: none; animation: cw-ruf .45s ease-in-out 3; }
+@keyframes cw-ruf { 50% { transform: translateY(calc(var(--y) - 7%)); } }
+.cw-modus { position: absolute; left: 14px; top: 6px; display: flex; align-items: center; gap: 6px; padding: 5px 16px 5px 10px; border-radius: 20px; white-space: nowrap;
+    background: rgba(13, 20, 38, .88); border: 3px solid var(--c3, #29e6ff); box-shadow: 0 0 16px var(--c3, #29e6ff); color: #fff; font: 700 21px/1.2 var(--lese); letter-spacing: 1px; }
+.cw-modus i { font-style: normal; font-size: 22px; }
+.fx-blase.cw-blase .piko { width: 62px; height: 62px; border-radius: 14px; background: #dfe6f3; overflow: hidden; }
+.fx-blase.cw-oben { bottom: auto; top: 8px; }
+
+/* ---------- Bildschirm "Team" ---------- */
+.cw-s { height: 100%; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 40%, #2b4aa0, #0d1426 75%); }
+.cw-oben { display: flex; align-items: center; gap: 16px; padding: 14px 18px 0; flex: none; }
+.cw-oben h2 { flex: 1; margin-right: 74px; text-align: center; font: 900 40px var(--lese); text-shadow: 0 0 18px var(--neon); }
+.cw-reihe { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: 0 10px 10px; }
+.cw-mit { flex: 0 1 190px; min-width: 0; height: 86%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; border-radius: 20px; }
+.cw-mit:active { transform: translateY(4px); }
+.cw-mit.cw-ich { height: 100%; flex-basis: 240px; }
+.cw-mit.cw-kr { height: 52%; flex-basis: 184px; }
+.cw-fig { display: block; flex: 1; min-height: 0; width: 100%; }
+.cw-fig svg { width: 100%; height: 100%; display: block; }
+.cw-name { flex: none; padding: 0 14px; border-radius: 14px; background: #fffdf2; border: 4px solid var(--cf, var(--gelb)); box-shadow: 0 5px 0 #0a1020; white-space: nowrap; }
+.cw-mit.cw-dran .cw-name { box-shadow: 0 0 0 4px #fff, 0 0 24px var(--cf, #fff); }
+.cw-wackel { animation: cw-wackel .3s ease-in-out 6 alternate; }
+@keyframes cw-wackel { from { transform: rotate(-11deg) translateY(-4%); } to { transform: rotate(11deg); } }
+.cw-modi { flex: none; display: flex; align-items: center; gap: 14px; padding: 6px 16px 16px; }
+.cw-mzahl { flex: none; white-space: nowrap; font-size: calc(30px * var(--lesefaktor)); padding: 6px 16px; }
+.cw-mliste { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.cw-chip { min-width: 0; min-height: 58px; padding: 4px 6px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center;
+    font: 700 22px var(--lese); background: #18223f; border: 3px dashed #3c4f85; color: #6278ad; }
+.cw-chip.an { background: linear-gradient(#3a5196, #263868); border: 3px solid var(--c3, #29e6ff); color: #fff; box-shadow: 0 5px 0 #0a1020, 0 0 12px rgba(41, 230, 255, .35); }
+.cw-chip.an:active { transform: translateY(4px); box-shadow: 0 1px 0 #0a1020; }
+.cw-ruhig .rb-wink .rb-armR .rb-arm { animation: none; transform: rotate(140deg); }
+.cw-ruhig .rb-jubel .rb-arm { animation: none; transform: rotate(140deg); }
+.cw-ruhig .rb-jubel .rb-koerper, .cw-ruhig .cw-wackel { animation: none; }
+
+/* ---------- Verwandlung ---------- */
+/* Ablauf: 0 dunkel · 400 + n * 190 ms die zehn Plaetze von den Fuessen zum Kopf · 2800 Blitz und Pose · 2900 Titel · 3500 Text · 3700 Knopf */
+.vw { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 18px 16px; text-align: center;
+    background: radial-gradient(circle at 50% 55%, #2f55b8, #0d1426 72%); }
+.vw > * { position: relative; }
+.vw .strahlen { position: absolute; top: 55%; }
+.vw-dunkel { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: radial-gradient(circle at 50% 58%, #131f44 0, #04060d 58%); animation: vw-dunkel 3.3s linear backwards; }
+@keyframes vw-dunkel { 0% { opacity: 0; } 10% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
+.vw-titel { flex: none; white-space: nowrap; font: 900 min(9.2vw, 13vh) / 1.08 var(--lese); letter-spacing: 2px; color: #fff;
+    text-shadow: 0 0 26px var(--c3, #29e6ff), 0 0 8px var(--c3, #29e6ff), 0 5px 0 #0e1420; animation: vw-titel .5s cubic-bezier(.2, 1.5, .4, 1) 2900ms backwards; }
+@keyframes vw-titel { from { opacity: 0; transform: scale(3); } }
+.vw-buehne { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.vw-pose { position: relative; height: 94%; aspect-ratio: 400 / 530; max-width: 84%; transform: var(--pose, none); animation: vw-posein .45s cubic-bezier(.2, 1.7, .4, 1) 2800ms backwards; }
+.vw-pose svg { width: 100%; height: 100%; display: block; }
+@keyframes vw-posein { from { transform: none; } }
+.vw-halo { position: absolute; left: 50%; top: 50%; width: min(70vh, 88vw); height: min(70vh, 88vw); margin: calc(min(70vh, 88vw) / -2) 0 0 calc(min(70vh, 88vw) / -2); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 255, 255, .42) 0, rgba(255, 255, 255, .12) 42%, transparent 68%); animation: vw-auf .5s 2800ms backwards; }
+.vw-ring { position: absolute; left: 50%; top: 6%; width: min(46vh, 58vw); height: min(9vh, 11vw); margin-left: calc(min(46vh, 58vw) / -2); border-radius: 50%; opacity: 0; pointer-events: none;
+    border: 5px solid var(--c3, #29e6ff); box-shadow: 0 0 18px var(--c3, #29e6ff), inset 0 0 14px var(--c3, #29e6ff); animation: vw-steig 1.9s ease-in 400ms backwards; }
+.vw-r2 { animation-duration: 1.7s; animation-delay: 800ms; } .vw-r3 { animation-duration: 1.4s; animation-delay: 1250ms; }
+@keyframes vw-steig { 0% { top: 86%; opacity: 0; transform: scale(1.2); } 12% { opacity: 1; } 85% { opacity: 1; } 100% { top: 6%; opacity: 0; transform: scale(.7); } }
+.vw-knall { position: absolute; left: 50%; top: 50%; width: min(48vh, 58vw); height: min(48vh, 58vw); margin: calc(min(48vh, 58vw) / -2) 0 0 calc(min(48vh, 58vw) / -2); border-radius: 50%; opacity: 0; pointer-events: none;
+    border: 10px solid #fff; box-shadow: 0 0 40px var(--c3, #29e6ff), inset 0 0 40px var(--c3, #29e6ff); animation: vw-knall .8s ease-out 2750ms backwards; }
+@keyframes vw-knall { 0% { opacity: 0; transform: scale(.15); } 8% { opacity: 1; } 100% { opacity: 0; transform: scale(2.6); } }
+.vw-blitz, .km-blitz { position: absolute; inset: 0; z-index: 5; background: #fff; opacity: 0; pointer-events: none; }
+.vw-blitz { animation: vw-blitz .7s ease-out 2650ms backwards; }
+@keyframes vw-blitz { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
+.vw-text { flex: none; font: 700 28px/1.2 var(--lese); text-shadow: 0 2px 0 #0e1420; animation: vw-auf .4s 3500ms backwards; }
+.vw-unten { flex: none; margin-top: 6px; animation: vw-auf .4s 3700ms backwards; }
+@keyframes vw-auf { from { opacity: 0; } }
+
+/* die zehn Plaetze leuchten nacheinander auf: erst dunkler Umriss, dann weisser Blitz, dann die eigene Farbe */
+.vw-rob .rb-fussL, .vw-rob .rb-fussR { --i: 0; } .vw-rob .rb-beine { --i: 1; } .vw-rob .rb-ruecken { --i: 2; } .vw-rob .rb-torso, .vw-rob .rb-extra { --i: 3; }
+.vw-rob .rb-kern { --i: 4; } .vw-rob .rb-arm { --i: 6; } .vw-rob .rb-hand { --i: 5; }
+.vw-rob .rb-armL > :not(.rb-arm), .vw-rob .rb-armR > :not(.rb-arm) { --i: 7; }
+.vw-rob .rb-kopf { --i: 8; } .vw-rob .vw-visier { --i: 9; }
+/* .g und .l stehen eigens in der Liste: sonst gewinnt dort das Glimmen aus robot.css (.rb .g) */
+.vw-rob path, .vw-rob rect, .vw-rob circle, .vw-rob ellipse, .vw-rob polygon, .vw-rob line, .vw-rob .g, .vw-rob .l { animation: vw-licht .46s ease-out backwards; animation-delay: calc(400ms + var(--i, 0) * 190ms); }
+.vw-rob .s, .vw-rob .h, .vw-rob .n { animation-name: vw-fuell; }
+.vw-rob .k, .vw-rob .l { animation-name: vw-linie; }
+.vw-rob image { animation: vw-auf .46s backwards; animation-delay: 970ms; }
+@keyframes vw-licht { 0% { fill: #0a1022; stroke: #2c4179; } 40% { fill: #fff; stroke: #fff; } }
+@keyframes vw-fuell { 0% { fill: #0a1022; } 40% { fill: #fff; } }
+@keyframes vw-linie { 0% { stroke: #2c4179; } 40% { stroke: #fff; } }
+/* die Pose jedes Stils: Kippen und Groesse am Rahmen (--pose), dazu beide Arme und der Kopf */
+.vw-rob .rb-armL .rb-arm { transform: rotate(var(--aL, 0deg)); animation: vw-null .45s cubic-bezier(.2, 1.7, .4, 1) 2800ms backwards; }
+.vw-rob .rb-armR .rb-arm { transform: rotate(var(--aR, 0deg)); animation: vw-null .45s cubic-bezier(.2, 1.7, .4, 1) 2800ms backwards; }
+.vw-rob .rb-kopf { transform: rotate(var(--ko, 0deg)); animation: vw-null .45s cubic-bezier(.2, 1.7, .4, 1) 2800ms backwards; }
+@keyframes vw-null { from { transform: rotate(0deg); } }
+.vw-hightech  { --pose: translateY(-1%) scale(1.04);               --aL: 92deg;  --aR: 16deg;  --ko: -5deg; }     /* zeigt zur Seite: Scan */
+.vw-ninja     { --pose: rotate(-7deg) translateX(-3%) scale(1.03); --aL: 150deg; --aR: 54deg;  --ko: 6deg; }      /* schraeg, ein Arm hoch */
+.vw-dino      { --pose: rotate(5deg) scale(1.06);                  --aL: 70deg;  --aR: 70deg;  --ko: -7deg; }     /* beide Pranken vor */
+.vw-weltraum  { --pose: translateY(-7%) rotate(-6deg);             --aL: 58deg;  --aR: 32deg;  --ko: 5deg; }      /* schwebt */
+.vw-gigant    { --pose: scale(1.15) translateY(-1%);               --aL: 38deg;  --aR: 38deg;  --ko: 0deg; }      /* breit und riesig */
+.vw-flieger   { --pose: rotate(-13deg) translateY(-5%);            --aL: 98deg;  --aR: 98deg;  --ko: 0deg; }      /* Arme als Fluegel, in der Kurve */
+.vw-tier      { --pose: rotate(8deg) translateY(1%) scale(1.04);   --aL: 62deg;  --aR: 120deg; --ko: -8deg; }     /* Sprung */
+.vw-baustelle { --pose: scale(1.05);                               --aL: 22deg;  --aR: 170deg; --ko: 0deg; }      /* ein Arm ganz hoch: Kran */
+.vw-rettung   { --pose: translateY(-1%) scale(1.04);               --aL: 8deg;   --aR: 146deg; --ko: 4deg; }      /* Gruss */
+.vw-elementar { --pose: translateY(-3%) scale(1.08);               --aL: 114deg; --aR: 114deg; --ko: 0deg; }      /* Arme auf: Energie */
+.vw-ende .vw-dunkel, .vw-ende .vw-titel, .vw-ende .vw-pose, .vw-ende .vw-halo, .vw-ende .vw-ring, .vw-ende .vw-knall, .vw-ende .vw-blitz, .vw-ende .vw-text, .vw-ende .vw-unten,
+.vw-ende .vw-rob * { animation: none !important; }
+
+/* ---------- Kombi-Mech (Gebietsfeier) ---------- */
+/* --T = Augenblick des Blitzes (alle Module angedockt), setzt crew.js; --d = Abflug eines Moduls */
+/* Die Wurzel traegt auch .sieg (app.css): was von dort nicht passt, steht hier ausdruecklich */
+.km { position: relative; height: 100%; overflow: hidden; display: grid; align-items: stretch; justify-content: normal; gap: 6px 18px; padding: 10px 18px 16px; text-align: center;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "titel titel" "buehne ort" "buehne neu" "buehne text" "buehne unten";
+    background: radial-gradient(circle at 30% 58%, #2f55b8, #0d1426 74%); }
+.km > * { position: relative; min-width: 0; }
+.km .strahlen { position: absolute; left: 30%; top: 58%; }
+.km .km-titel { grid-area: titel; align-self: center; margin: 0; white-space: nowrap; font: 900 min(10.4vw, 13vh) / 1.05 var(--lese); letter-spacing: 3px; color: #ffe45a; transform: rotate(-2deg);
+    text-shadow: 3px 3px 0 #0e1420, -3px 3px 0 #0e1420, 3px -3px 0 #0e1420, -3px -3px 0 #0e1420, 0 8px 0 #0e1420, 0 0 34px var(--c3, #29e6ff);
+    animation: km-titel .55s cubic-bezier(.2, 1.5, .4, 1) backwards; animation-delay: calc(var(--T, 0ms) + 200ms); }
+@keyframes km-titel { from { opacity: 0; transform: rotate(-2deg) scale(3.4); } }
+.km.km-lang .km-titel { font-size: min(7.6vw, 11vh); }
+.km-buehne { grid-area: buehne; min-height: 0; }
+.km-figur { position: absolute; inset: 0; margin: auto; animation: km-kraft .7s ease-out backwards; animation-delay: var(--T, 0ms); }
+@keyframes km-kraft { 0% { transform: scale(1); } 35% { transform: scale(1.07); } 100% { transform: scale(1); } }
+.km-teil { position: absolute; display: block; height: auto; aspect-ratio: 400 / 530; transform: rotate(var(--r, 0deg)); }
+.km-teil.km-kr { aspect-ratio: 120 / 130; }
+.km-flug { width: 100%; height: 100%; animation: km-flug .5s cubic-bezier(.3, .9, .4, 1.25) backwards; animation-delay: var(--d, 0ms); }
+.km-flug svg { width: 100%; height: 100%; display: block; }
+@keyframes km-flug { 0% { opacity: 0; transform: translate(var(--vx, 0%), var(--vy, -150%)) scale(.55); } 25% { opacity: 1; } }
+.km-ich .km-flug, .km-kurz .km-flug { animation: none; }
+.km-flitz { position: absolute; right: 1%; bottom: 2%; width: min(15%, 104px); aspect-ratio: 120 / 130; transform: rotate(16deg);
+    animation: km-flitz .9s cubic-bezier(.5, 0, .7, 1) backwards; animation-delay: calc(var(--T, 0ms) + 500ms); }
+.km-flitz svg { width: 100%; height: 100%; display: block; }
+.km-flitz::after { content: "💨"; position: absolute; right: 88%; top: 34%; font-size: 32px; }
+/* bis dahin steht Krakel aufrecht neben der Figur und schaut zu, dann ein Satz und er kippt in die Flucht */
+@keyframes km-flitz { 0% { transform: translate(-30%, -4%) rotate(-8deg) scale(1.15); } 45% { transform: translate(-12%, -70%) rotate(28deg) scale(1.15); } }
+.km .km-ort { grid-area: ort; align-self: end; margin: 0; font: 700 30px/1.15 var(--lese); text-shadow: 0 0 14px var(--neon); }
+.km-ort .ic { font-size: 38px; }
+.km-neu { grid-area: neu; align-self: center; justify-self: center; display: flex; align-items: center; gap: 14px; max-width: 100%; padding: 10px 20px 10px 10px;
+    background: #fffdf2; color: var(--tinte); border-radius: 24px; border: 5px solid var(--cf, var(--gelb)); box-shadow: 0 7px 0 #0a1020, 0 0 28px var(--cf, var(--gelb));
+    animation: km-rein .5s cubic-bezier(.2, 1.4, .4, 1) backwards; animation-delay: calc(var(--T, 0ms) + 900ms); }
+.km-neu.km-leer { visibility: hidden; padding: 0; border: 0; }
+@keyframes km-rein { from { opacity: 0; transform: translateX(60px) scale(.8); } }
+.km-portrait { flex: none; width: 116px; height: 116px; border-radius: 18px; background: #dfe6f3; overflow: hidden; }
+.km-portrait svg { width: 100%; height: 100%; display: block; }
+.km-nt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; text-align: left; }
+.km-spruch { font: 700 calc(24px * var(--lesefaktor)) / 1.2 var(--lese); }
+.km-text { grid-area: text; font: 700 25px/1.2 var(--lese); text-shadow: 0 2px 0 #0e1420; animation: vw-auf .4s backwards; animation-delay: calc(var(--T, 0ms) + 1200ms); }
+.km-unten { grid-area: unten; padding-top: 4px; }
+.km > .km-blitz { position: absolute; animation: vw-blitz .7s ease-out backwards; animation-delay: calc(var(--T, 0ms) - 100ms); }
+.km-ende .km-titel, .km-ende .km-figur, .km-ende .km-flug, .km-ende .km-flitz, .km-ende .km-neu, .km-ende .km-text, .km-ende .km-blitz { animation: none !important; }
+
+/* ---------- Hochformat ---------- */
+@media (orientation: portrait) {
+    /* neben dem grossen Roboter ist wenig Platz: kleiner, dichter, weiter hinter ihm */
+    .cw-klein { height: 26%; --y: -24%; } .cw-klein.cw-fern { height: 22%; --y: -48%; } .cw-klein + .cw-klein { margin-left: -8vw; }
+    .cw-klein.cw-kr { height: 10%; --y: -30%; margin-left: -5vw; }
+    .cw-platz { margin: 0 -17vw; }
+    .cw-reihe { flex-wrap: wrap; align-content: center; gap: 10px 4px; }
+    .cw-mit, .cw-mit.cw-ich { height: 46%; flex: 0 1 31%; } .cw-mit.cw-kr { height: 30%; }
+    .cw-mit.cw-ich { order: -1; }
+    .cw-modi { flex-direction: column; gap: 10px; } .cw-mliste { flex: none; width: 100%; }
+    .km { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "ort" "titel" "buehne" "neu" "text" "unten";
+        background: radial-gradient(circle at 50% 46%, #2f55b8, #0d1426 74%); }
+    .km .strahlen { left: 50%; top: 46%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cw-klein.cw-ruft, .cw-wackel { animation: none; }
+}

@@ -1,0 +1,100 @@
+/* Blitz-Scanner: grosser Roboterkopf, sein Visier ist der Scanner-Bildschirm. Darunter vier Karten. Lesetext immer dunkel auf hellem Grund. */
+.rd-scanner { background:
+    radial-gradient(ellipse at 50% 36%, rgba(41, 230, 255, .2) 0, transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 38px, rgba(41, 230, 255, .05) 38px 40px),
+    repeating-linear-gradient(90deg, transparent 0 38px, rgba(41, 230, 255, .05) 38px 40px),
+    linear-gradient(#0a1124, #16224a 65%, #0f1730); }
+
+/* Lampen in der Kopfzeile: bereit – Wort steht da – waehlen – geschafft (reine Zier, kein Zaehler) */
+.sc-leiste { display: flex; gap: 16px; padding: 12px 22px; border-radius: 22px; border: 4px solid #0e1420; background: linear-gradient(#2a3660, #182042); box-shadow: inset 0 4px 0 rgba(255, 255, 255, .1), 0 5px 0 #0a1020; }
+.sc-leiste i { width: 26px; height: 26px; border-radius: 50%; border: 4px solid #0e1420; background: #1a2340; transition: background .15s, box-shadow .15s; }
+.sc-leiste.p-bereit i:nth-child(1) { background: var(--gelb); box-shadow: 0 0 14px var(--gelb); }
+.sc-leiste.p-blitz i:nth-child(2), .sc-leiste.p-wahl i:nth-child(2) { background: var(--neon); box-shadow: 0 0 14px var(--neon); }
+.sc-leiste.p-da i { background: var(--gruen); box-shadow: 0 0 14px var(--gruen); }
+
+/* Kopf mit Visier, daneben der Scan-Knopf */
+.sc-oben { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 26px; padding: 26px 18px 14px; }
+.sc-kopf { position: relative; flex: 0 1 740px; min-width: 0; height: 100%; max-height: 360px; padding: 30px 50px 34px; border: 6px solid #0e1420;
+    border-radius: 76px 76px 50px 50px / 84px 84px 44px 44px; background: linear-gradient(#cdd5e2, #8693ab 46%, #56617b);
+    box-shadow: inset 0 9px 0 rgba(255, 255, 255, .45), inset 0 -12px 0 rgba(0, 0, 0, .2), 0 12px 24px rgba(0, 0, 0, .45); }
+.sc-antenne { position: absolute; left: 50%; bottom: 100%; width: 10px; height: 16px; margin-left: -5px; background: #8693ab; border: 3px solid #0e1420; border-bottom: 0; }
+.sc-antenne::after { content: ""; position: absolute; left: 50%; bottom: 100%; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; border: 3px solid #0e1420; background: var(--gelb); box-shadow: 0 0 12px var(--gelb); }
+.sc-kopf.p-blitz .sc-antenne::after, .sc-kopf.p-wahl .sc-antenne::after { background: var(--neon); box-shadow: 0 0 14px var(--neon); }
+.sc-kopf.p-da .sc-antenne::after { background: var(--gruen); box-shadow: 0 0 16px 4px var(--gruen); }
+.sc-ohr { position: absolute; top: 32%; width: 30px; height: 34%; border: 5px solid #0e1420; background: linear-gradient(#35c6de, #12708c); box-shadow: inset 0 5px 0 rgba(255, 255, 255, .35); }
+.sc-ohr.l { right: calc(100% - 2px); border-radius: 14px 0 0 14px; border-right: 0; } .sc-ohr.r { left: calc(100% - 2px); border-radius: 0 14px 14px 0; border-left: 0; }
+.sc-visier { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 44px; border: 7px solid #0e1420;
+    background: radial-gradient(ellipse at 50% 40%, #12384d, #050c18 85%); box-shadow: inset 0 0 50px rgba(41, 230, 255, .28), 0 0 0 4px rgba(255, 255, 255, .25); transition: background .12s; }
+.sc-visier::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    background: repeating-linear-gradient(rgba(255, 255, 255, .06) 0 2px, transparent 2px 7px), radial-gradient(ellipse at 24% 12%, rgba(255, 255, 255, .25), transparent 40%); }
+/* bereit: Zielkreis */
+.sc-ziel { display: none; position: relative; height: min(72%, 190px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, var(--neon) 0 6%, transparent 7% 30%, rgba(41, 230, 255, .8) 31% 35%, transparent 36% 60%, rgba(41, 230, 255, .5) 61% 65%, transparent 66%); filter: drop-shadow(0 0 8px var(--neon)); }
+.sc-ziel::before, .sc-ziel::after { content: ""; position: absolute; background: rgba(41, 230, 255, .75); }
+.sc-ziel::before { left: -18%; right: -18%; top: 50%; height: 4px; margin-top: -2px; } .sc-ziel::after { top: -18%; bottom: -18%; left: 50%; width: 4px; margin-left: -2px; }
+.sc-visier.bereit .sc-ziel { display: block; animation: sc-puls .9s ease-in-out infinite alternate; }
+@keyframes sc-puls { to { transform: scale(1.12); opacity: .75; } }
+/* das Wort steht da: Visier hell */
+.sc-wort.lesetext { display: none; position: relative; z-index: 2; font-size: var(--wfs, 96px); line-height: 1.1; letter-spacing: 3px; white-space: nowrap; padding-bottom: .08em; }
+.sc-visier.an { background: radial-gradient(ellipse at 50% 42%, #fff, #d2f6ff 88%); box-shadow: inset 0 0 40px rgba(41, 230, 255, .55), 0 0 0 4px rgba(255, 255, 255, .25), 0 0 46px var(--neon); }
+.sc-visier.an .sc-wort { display: block; }
+.sc-visier.an.bleibt { box-shadow: inset 0 0 40px rgba(255, 197, 49, .5), 0 0 0 6px var(--gelb), 0 0 46px var(--gelb); }
+/* dunkel: nur ein Suchstrahl wandert (Zier – hier laeuft keine Zeit) */
+.sc-strahl { display: none; position: absolute; left: 0; right: 0; top: 34%; height: 20%; background: linear-gradient(transparent, rgba(41, 230, 255, .3)); border-bottom: 3px solid rgba(41, 230, 255, .8); }
+.sc-visier.dunkel .sc-strahl { display: block; animation: sc-fahrt 2.2s ease-in-out infinite alternate; }
+@keyframes sc-fahrt { from { top: -6%; } to { top: 82%; } }
+/* Bildstoerung */
+.sc-rausch { display: none; position: absolute; inset: 0; z-index: 3;
+    background: repeating-linear-gradient(0deg, rgba(255, 90, 60, .5) 0 9px, rgba(41, 230, 255, .45) 9px 15px, rgba(255, 255, 255, .5) 15px 19px, rgba(10, 16, 32, .6) 19px 34px),
+        repeating-radial-gradient(#000 0 .0001%, #fff 0 .0002%) 50% 0 / 2500px 2500px, repeating-conic-gradient(#000 0 .0001%, #fff 0 .0002%) 60% 60% / 2500px 2500px;
+    background-blend-mode: normal, difference, difference; animation: sc-rausch .18s steps(2) infinite alternate; }
+.sc-visier.stoer .sc-rausch { display: block; }
+.sc-visier.stoer { animation: sc-zitter .11s linear infinite alternate; }
+.sc-visier.stoer .sc-strahl { display: none; }
+@keyframes sc-rausch { to { background-position: 0 14px, 50% 0, 60% 50%; } }
+@keyframes sc-zitter { to { transform: translateX(4px) skewX(-1.5deg); } }
+/* Scan komplett: hergebeamt */
+.sc-fund { display: none; position: relative; z-index: 2; align-items: center; justify-content: center; gap: 26px; }
+.sc-fbild { font-size: min(19vh, 132px); line-height: 1.1; filter: drop-shadow(0 6px 0 rgba(18, 32, 58, .25)); }
+.sc-fwort.lesetext { font-size: max(36px, calc(var(--wfs, 96px) * .66)); line-height: 1.1; white-space: nowrap; }
+.sc-visier.da { background: radial-gradient(ellipse at 50% 46%, #fff, #c8ffd9 60%, #6fe59a); box-shadow: inset 0 0 40px rgba(61, 220, 106, .6), 0 0 0 6px var(--gruen), 0 0 50px var(--gruen); }
+.sc-visier.da::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 60%; transform: translateX(-50%); z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85) 35%, rgba(255, 255, 255, .85) 65%, transparent); clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%); opacity: .6; }
+.sc-visier.da .sc-fund { display: flex; animation: sc-beam .4s cubic-bezier(.2, 1.6, .4, 1); }
+.sc-visier.da.nurwort .sc-fbild { display: none; } .sc-visier.da.nurwort .sc-fwort.lesetext { font-size: var(--wfs, 96px); }
+@keyframes sc-beam { from { transform: scale(.3) translateY(-40%); opacity: 0; } }
+
+.sc-knopf { flex: none; } .sc-knopf.aus { filter: grayscale(.8) brightness(.6); box-shadow: 0 7px 0 #141d38; }
+.sc-kopf.p-bereit ~ .sc-knopf { animation: sc-lock 1s ease-in-out infinite alternate; }
+@keyframes sc-lock { to { box-shadow: 0 7px 0 #141d38, 0 0 0 6px rgba(255, 215, 90, .5), 0 0 40px var(--gelb); } }
+
+/* Karten */
+.sc-wahl { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0 16px 18px; }
+.sc-karte { position: relative; height: min(25vh, 200px); min-height: 104px; padding: 12px; border-radius: 26px; border: 5px solid #0e1420; background: linear-gradient(#4366bd, #22386f);
+    box-shadow: 0 7px 0 #0a1020, inset 0 4px 0 rgba(255, 255, 255, .22); transition: opacity .3s, box-shadow .15s, transform .08s; }
+.sc-karte:active { transform: translateY(4px); box-shadow: 0 3px 0 #0a1020; }
+.sc-tafel { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 16px; border: 4px solid #0e1420; background: #fffdf2; overflow: hidden; pointer-events: none; }
+.sc-tafel.bild { font-size: min(13vh, 96px); line-height: 1; }
+.sc-tafel.lesetext { font-size: var(--kfs, 56px); line-height: 1.1; white-space: nowrap; padding-bottom: .08em; }
+/* zu: solange das Wort blitzt (und vor dem ersten Scan) sind die Karten umgedreht */
+.sc-wahl.zu .sc-karte { pointer-events: none; }
+.sc-wahl.zu .sc-tafel { background: repeating-linear-gradient(-45deg, #1c2748 0 14px, #26335c 14px 28px); border-color: #0e1420; }
+.sc-wahl.zu .sc-tafel > span { visibility: hidden; }
+.sc-wahl.zu .sc-tafel::after { content: ""; width: 34px; height: 34px; border-radius: 50%; border: 5px solid rgba(41, 230, 255, .55); position: absolute; }
+.sc-karte.gut { box-shadow: 0 7px 0 #0a1020, 0 0 0 6px var(--gruen), 0 0 40px var(--gruen); }
+.sc-karte.leer { opacity: .28; filter: grayscale(1); }
+
+@media (orientation: portrait) {
+    .sc-oben { flex-direction: column; gap: 18px; padding: 30px 40px 16px; }
+    .sc-kopf { flex: 1 1 0; width: 100%; height: auto; min-height: 0; max-height: 400px; padding: 28px 36px 32px; }
+    .sc-wahl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0 14px 18px; }
+    .sc-karte { height: min(17vh, 210px); }
+    .sc-tafel.bild { font-size: min(10vh, 110px); }
+    .sc-leiste { padding: 8px 14px; gap: 10px; } .sc-leiste i { width: 20px; height: 20px; }
+}
+@media (max-height: 620px) {
+    .sc-oben { padding: 22px 16px 8px; } .sc-kopf { padding: 18px 40px 20px; } .sc-karte { min-height: 84px; height: 24vh; padding: 8px; } .sc-wahl { padding-bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sc-visier.bereit .sc-ziel, .sc-visier.dunkel .sc-strahl, .sc-rausch, .sc-visier.stoer, .sc-visier.da .sc-fund, .sc-kopf.p-bereit ~ .sc-knopf { animation: none; }
+}

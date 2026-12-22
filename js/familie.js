@@ -346,7 +346,8 @@
     /* Ein Gebiet ist geschafft: alle Gutscheine, die auf dieses (oder ein frueheres) Gebiet warten */
     LB.an('gebiet', function (d) {
         var liste = gebiete(), id = d && d.gebiet && d.gebiet.id, nr = liste.indexOf(nach(id, liste));
-        if (id) { F().gebietZeit[id] = LB.jetzt(); }
+        /* Tag, an dem das Gebiet geschafft wurde (Urkunde): eine spaetere Stoerung im selben Gebiet ueberschreibt ihn nicht */
+        if (id && !(d.stoerung && F().gebietZeit[id])) { F().gebietZeit[id] = LB.jetzt(); }
         F().gutscheine.forEach(function (g) {
             var i = liste.indexOf(nach(g.gebiet, liste));
             if (!g.da && g.wann === 'gebiet' && (g.gebiet === id || (i >= 0 && nr >= 0 && i <= nr))) { gsUebergib(g, 'gebiet'); }

@@ -29,7 +29,9 @@ h1, h2, h3, p { margin: 0; }
 .knopf.zu { background: linear-gradient(#3b4257, #262b3a); border-color: #59617a; color: #a9b2c9; }
 .knopf.klein { min-width: 104px; min-height: 80px; } .knopf.klein .ic { font-size: 30px; } .knopf.klein .wort { font-size: 20px; }
 .knopf .preis { position: absolute; right: -8px; top: -10px; font-size: 24px; background: #0d1426; border-radius: 12px; padding: 2px 6px; border: 2px solid var(--neon); }
-.neu { position: absolute; right: -8px; top: -10px; background: var(--rot); color: #fff; font: 700 15px var(--spiel); padding: 3px 9px; border-radius: 12px; border: 2px solid #fff; animation: puls 1s infinite alternate; }
+/* Marke "Neu" / "Extra" / Zahl: nur als direktes Kind eines Knopfs oder einer Karte. Frueher galt die Regel fuer jede Klasse "neu" –
+   ein Spielelement mit dieser Klasse (pg-slot.neu) wurde dadurch zur roten Marke. :where() haelt das Gewicht der Regel wie bisher. */
+:where(.knopf, .karte, .eg-karte, .wahlkarte, .hallenkarte, .al-bild, .wz-karte) > .neu { position: absolute; right: -8px; top: -10px; background: var(--rot); color: #fff; font: 700 15px var(--spiel); padding: 3px 9px; border-radius: 12px; border: 2px solid #fff; animation: puls 1s infinite alternate; }
 @keyframes puls { to { transform: scale(1.15); } }
 .rund { width: 58px; height: 58px; border-radius: 50%; background: #1d2a4d; border: 3px solid #4a66b3; font-size: 26px; line-height: 1; flex: none; }
 .rund:active { transform: scale(.92); }
@@ -98,9 +100,10 @@ h1, h2, h3, p { margin: 0; }
 .farbe.an { box-shadow: 0 0 0 4px #fff, 0 0 16px #fff; }
 
 /* ---------- Bauplan-Wahl und neues Teil ---------- */
-.wahl, .teilneu, .ergebnis { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 18px; position: relative;
+/* .wahl ist der Bildschirm "Was bauen wir?" / "Welcher Einsatz?" – nur direkt im Bildschirm, nicht jedes Element mit dieser Klasse */
+:where(.schirm) > .wahl, .teilneu, .ergebnis { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 18px; position: relative;
     background: radial-gradient(circle at 50% 45%, #2b4aa0, #0d1426 70%); text-align: center; }
-.wahl h2, .teilneu h2, .ergebnis h2 { font: 900 44px var(--lese); color: #fff; text-shadow: 0 0 20px var(--neon); position: relative; }
+:where(.schirm) > .wahl h2, .teilneu h2, .ergebnis h2 { font: 900 44px var(--lese); color: #fff; text-shadow: 0 0 20px var(--neon); position: relative; }
 .wahl-reihe { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
 .wahlkarte { position: relative; width: min(28vw, 250px); min-width: 170px; padding: 12px; border-radius: 24px; background: #e9eef7; color: var(--tinte);
     border: 5px solid #fff; box-shadow: 0 8px 0 #0a1020, 0 0 30px rgba(41, 230, 255, .5); display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -219,7 +222,7 @@ h1, h2, h3, p { margin: 0; }
 .st-balken i { display: block; height: 100%; background: #3a7bd5; border-radius: 5px; }
 .st-hinweise { margin: 6px 0; padding-left: 20px; } .st-hinweise li { margin: 4px 0; }
 .st-liste { background: #fff; border: 1px solid #d5dbe8; border-radius: 10px; padding: 8px 10px; }
-.leer { color: #8a94ab; }
+:where(p).leer { color: #8a94ab; }      /* "Noch keine Daten." im Elternbereich – nicht jedes Spielelement mit der Klasse leer */
 
 /* ---------- Hochformat ---------- */
 @media (orientation: portrait) {
@@ -233,7 +236,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-height: 560px) {
     .knopf { min-height: 70px; } .knopf.los { min-height: 80px; } .knopf .ic { font-size: 30px; } .rd-rob { height: 84px; } .kr-zettel { min-height: 90px; }
 }
-@media (prefers-reduced-motion: reduce) { .strahlen, .neu, .frei.gross, .sp-tipp { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .strahlen, :where(.knopf, .karte, .eg-karte, .wahlkarte, .hallenkarte, .al-bild, .wz-karte) > .neu, .frei.gross, .sp-tipp { animation: none; } }
 
 /* ---------- Rahmen fuer Lese-Runden und Spass-Spiele ---------- */
 .rd-feld { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
@@ -247,8 +250,20 @@ h1, h2, h3, p { margin: 0; }
 .riesig { font-size: 84px; line-height: 1.05; }
 
 /* ---------- Hangar: kleine Knoepfe ---------- */
-.hg-klein { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 0 12px 14px; }
+/* gleich breite Spalten, gleich volle Reihen: hangar.js zaehlt die Knoepfe und gibt die Spaltenzahl vor (--hk-q quer, --hk-h hoch) */
+.hg-klein { display: grid; grid-template-columns: repeat(var(--hk-q, 5), minmax(0, 132px)); gap: 10px 12px; justify-content: center; padding: 0 12px 14px; }
+.hg-klein .knopf.klein { min-width: 0; width: 100%; padding: 8px 4px; }
+.hg-klein .knopf.klein .wort { max-width: 100%; white-space: nowrap; }
+/* viele Knoepfe (zwei Reihen): etwas flacher, damit der Roboter gross bleibt – Tippflaeche bleibt ueber 56 px */
+.hg-klein.viele .knopf.klein { min-height: 70px; } .hg-klein.viele .knopf.klein .ic { font-size: 26px; } .hg-klein.viele .knopf.klein .wort { font-size: 18px; }
 .hg-unten { padding-bottom: 12px; }
+/* Pikos Blase im Hangar: knapp ueber den grossen Knoepfen (hangar.js misst --hg-frei). :where haelt das Gewicht klein – Blasen mit eigenem Platz
+   (Crew, Papa-Funk, Witze: oben) bleiben, wo sie sind. */
+:where(body:has(.hangar)) .fx-blase { bottom: var(--hg-frei, 150px); }
+/* langer Teilname im Bauplan-Kasten (Raketentriebwerk): umbrechen statt ueber den Rand laufen */
+.plan-text { max-width: 100%; min-width: 0; }
+.plan-text b { display: block; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; line-height: 1.15; }
+@media (orientation: portrait) { .hg-klein { grid-template-columns: repeat(var(--hk-h, 5), minmax(0, 132px)); } }
 
 /* ---------- Missions- und Spielhallen-Auswahl ---------- */
 .spielkarte { background: linear-gradient(#3a5196, #263868); color: #fff; border-color: #8fb0ff; min-height: 220px; justify-content: center; }
@@ -318,3 +333,125 @@ html, body, button, input { font-variant-ligatures: none; font-feature-settings:
 
 /* Sprechblase: so breit wie ihr Text (bis 86 % der Seite), nicht auf halbe Breite gequetscht */
 .fx-blase { width: max-content; }
+
+/* Schmuck im Hangar (Jahreszeit, Tagesauftrag): liegt hinter dem Roboter, faengt keine Tipper */
+.hg-deko { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } .hg-deko > * { pointer-events: auto; }
+
+/* ---------- Abschluss nach der Runde: EIN Bildschirm (Roboter, Akku, neue Teile, Karten der Module, Bauplan-Wahl) ---------- */
+.ergebnis { gap: 12px; padding: 14px 18px; justify-content: flex-start; }
+.ergebnis h2 { font-size: 40px; flex: none; }
+.ergebnis > .knopf { flex: none; position: relative; }
+.eg-haupt { position: relative; flex: 1 1 0; min-height: 0; width: 100%; max-width: 1120px; display: flex; align-items: center; justify-content: center; gap: 24px; }
+.eg-links { flex: none; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.eg-rob { height: 46vh; flex: 0 1 auto; min-height: 0; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .5)); }
+.eg-zeile { flex: none; } .eg-zeile .plus { font-size: 26px; }
+.eg-seite { flex: 0 1 auto; min-width: 0; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 10px 10px; }
+.eg-seite:has(.eg-karten:empty):has(.eg-plan:empty) { display: none; }
+.eg-karten { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; } .eg-karten:empty, .eg-plan:empty { display: none; }
+.eg-karte { position: relative; width: 150px; min-height: 150px; padding: 8px; border-radius: 20px; background: #e9eef7; color: var(--tinte); border: 4px solid #fff;
+    box-shadow: 0 6px 0 #0a1020, 0 0 22px rgba(41, 230, 255, .45); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-family: var(--lese); text-align: center; }
+button.eg-karte:active { transform: translateY(4px); box-shadow: 0 2px 0 #0a1020; }
+.eg-karte .eg-bild { width: 96px; height: 96px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 64px; line-height: 1; }
+.eg-karte .eg-bild svg { width: 100%; height: 100%; display: block; }
+.eg-karte .wort { font: 700 17px/1.1 var(--lese); max-width: 100%; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.eg-karte .frei { font-size: 13px; padding: 2px 6px; white-space: nowrap; }
+.eg-karte.an { border-color: var(--gelb); box-shadow: 0 0 0 3px #fff, 0 0 24px var(--gelb); }
+.eg-karte.an::after { content: "✔"; position: absolute; left: -8px; top: -10px; width: 30px; height: 30px; border-radius: 50%; background: var(--gruen); color: #fff; font: 700 18px/28px var(--spiel); border: 2px solid #fff; }
+.eg-plan { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.eg-plan h3 { margin: 0; font: 900 28px var(--lese); color: #fff; text-shadow: 0 0 14px var(--neon); }
+.eg-wahl { display: flex; gap: 14px; justify-content: center; }
+.ergebnis .wahlkarte { width: 172px; min-width: 0; padding: 8px; gap: 2px; border-width: 4px; border-radius: 20px; box-shadow: 0 6px 0 #0a1020, 0 0 22px rgba(41, 230, 255, .45); }
+.ergebnis .wahlkarte svg { width: 104px; height: 104px; }
+.ergebnis .wahlkarte .wort { font-size: 17px; } .ergebnis .wahlkarte .ort { font-size: 13px; } .ergebnis .wahlkarte .frei { font-size: 13px; padding: 2px 6px; white-space: nowrap; }
+.eg-bau { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: rgba(13, 20, 38, .8); border: 3px dashed var(--neon); border-radius: 18px; }
+.eg-bau .plan-bild { width: 84px; height: 84px; flex: none; } .eg-bau .plan-text { text-align: left; } .eg-bau .zellen { justify-content: flex-start; }
+/* viele Karten (Tor geknackt: vier Teile auf einmal): kleiner, damit die Bauplan-Wahl im Bild bleibt */
+.eg-karten:has(.eg-karte:nth-child(4)) .eg-karte { width: 122px; min-height: 124px; padding: 6px; }
+.eg-karten:has(.eg-karte:nth-child(4)) .eg-bild { width: 70px; height: 70px; font-size: 48px; }
+.eg-karten:has(.eg-karte:nth-child(4)) .wort { font-size: 14px; }
+/* Bauplan-Wahl steht aus: die drei Karten leuchten, "Weiter" tritt zurueck (bleibt aber ein Tipp) */
+.ergebnis.offen .eg-wahl .wahlkarte { animation: eg-wahl 1.1s ease-in-out infinite alternate; }
+.ergebnis.offen .eg-wahl .wahlkarte:nth-child(2) { animation-delay: .25s; } .ergebnis.offen .eg-wahl .wahlkarte:nth-child(3) { animation-delay: .5s; }
+@keyframes eg-wahl { to { box-shadow: 0 6px 0 #0a1020, 0 0 34px 6px var(--gelb); border-color: var(--gelb); } }
+.ergebnis.offen > .knopf.los { min-width: 150px; min-height: 84px; filter: saturate(.75) brightness(.92); }
+.ergebnis.offen > .knopf.los .ic { font-size: 32px; } .ergebnis.offen > .knopf.los .wort { font-size: 26px; }
+@media (orientation: portrait) {
+    .eg-haupt { flex-direction: column; gap: 10px; } .eg-links { height: auto; flex: 0 1 auto; min-height: 0; } .eg-rob { height: 30vh; } .eg-seite { width: 100%; flex: 0 0 auto; }
+    .hg-zzz { top: 24%; }
+    .ergebnis .wahlkarte { width: 30vw; max-width: 200px; }
+}
+@media (max-height: 640px) { .ergebnis h2 { font-size: 30px; } .eg-karte { min-height: 120px; } .eg-karte .eg-bild { width: 70px; height: 70px; font-size: 48px; } .ergebnis .wahlkarte svg { width: 72px; height: 72px; } }
+
+/* ---------- Hangar: Fassung, Besuch, Feierabend ---------- */
+.hangar { position: relative; }
+.hg-fassung { position: absolute; right: 8px; bottom: 3px; font: 11px var(--spiel); opacity: .35; pointer-events: none; }
+.hg-neufassung { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); padding: 3px 14px; border-radius: 12px; background: rgba(13, 20, 38, .8); border: 1px solid #3c6f8f;
+    color: #bfe9ff; font: 600 14px var(--spiel); white-space: nowrap; pointer-events: none; opacity: .85; }
+.hg-besuch { position: absolute; left: 18px; bottom: 10px; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 8px 20px; border-radius: 18px; background: var(--gelb); color: #2a1c00;
+    border: 3px solid #fff; box-shadow: 0 5px 0 #0a1020; transform: rotate(-4deg); }
+.hg-besuch .ic { font-size: 30px; line-height: 1; } .hg-besuch .wort { font: 700 26px var(--lese); }
+.hangar.schlaeft { background: radial-gradient(ellipse at 50% 108%, #1d2f6e 0, transparent 55%), linear-gradient(#070b18, #111a36 62%, #0a1022); }
+.hangar.schlaeft .hg-licht { background: radial-gradient(ellipse, rgba(120, 150, 255, .35), transparent 70%); }
+.hangar.schlaeft .hg-robot { filter: brightness(.6) saturate(.7) drop-shadow(0 18px 18px rgba(0, 0, 0, .5)); }
+.hg-mond { position: absolute; left: 11%; top: 5%; font-size: 68px; line-height: 1; filter: drop-shadow(0 0 20px #ffe9a0); pointer-events: none; }
+.hg-dock, .fa-dock { position: absolute; left: 50%; bottom: 2%; height: 98%; aspect-ratio: 400 / 520; max-width: 72vw; transform: translateX(-50%); border: 6px solid #3c4f85; border-bottom-width: 18px;
+    border-radius: 30px 30px 10px 10px; background: rgba(41, 230, 255, .05); box-shadow: inset 0 0 44px rgba(41, 230, 255, .14); pointer-events: none; }
+.hg-dock i, .fa-dock i { position: absolute; bottom: -14px; width: 26px; height: 10px; border-radius: 5px; background: var(--gruen); box-shadow: 0 0 10px var(--gruen); animation: laden 2.4s ease-in-out infinite; }
+.hg-dock i:nth-child(1), .fa-dock i:nth-child(1) { left: 22%; } .hg-dock i:nth-child(2), .fa-dock i:nth-child(2) { left: calc(50% - 13px); animation-delay: .5s; }
+.hg-dock i:nth-child(3), .fa-dock i:nth-child(3) { right: 22%; animation-delay: 1s; }
+@keyframes laden { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.hg-zzz { position: absolute; right: 2%; top: 2%; font: 900 44px var(--lese); color: #cfe0ff; text-shadow: 0 0 12px #7f9cff; pointer-events: none; }
+.hg-zzz span { display: inline-block; animation: zzz 3.2s ease-in-out infinite; }
+.hg-zzz span:nth-child(2) { font-size: .75em; animation-delay: .5s; } .hg-zzz span:nth-child(3) { font-size: .55em; animation-delay: 1s; }
+@keyframes zzz { 0%, 100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-10px); opacity: 1; } }
+.rb-schlaf .rb-kopf { transform: rotate(11deg); }
+.rb-schlaf .rb-koerper { animation: rb-atem 4.4s ease-in-out infinite; }
+.rb-schlaf .g, .rb-schlaf .l { animation: none; opacity: .28; }
+@keyframes rb-atem { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+.knopf.schlaf, .knopf.fa-weiter { background: linear-gradient(#3b4674, #232b4d); border-color: #7f8fc7; color: #dfe7ff; min-width: 190px; min-height: 112px; }
+.knopf.schlaf .ic, .knopf.fa-weiter .ic { font-size: 44px; } .knopf.schlaf .wort, .knopf.fa-weiter .wort { font-size: 28px; }
+
+/* ---------- Feierabend: ruhiger Bildschirm ---------- */
+.feierabend { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 18px; overflow: hidden; text-align: center;
+    background: linear-gradient(#060a18, #101a3a 70%, #0a1024); }
+.fa-sterne { position: absolute; inset: 0; pointer-events: none; opacity: .85; background-image:
+    radial-gradient(2px 2px at 8% 14%, #fff, transparent), radial-gradient(2px 2px at 21% 34%, #cfe0ff, transparent), radial-gradient(3px 3px at 33% 9%, #fff, transparent),
+    radial-gradient(2px 2px at 47% 22%, #fff, transparent), radial-gradient(2px 2px at 58% 7%, #cfe0ff, transparent), radial-gradient(3px 3px at 69% 28%, #fff, transparent),
+    radial-gradient(2px 2px at 91% 38%, #fff, transparent), radial-gradient(2px 2px at 14% 58%, #cfe0ff, transparent), radial-gradient(2px 2px at 86% 62%, #fff, transparent),
+    radial-gradient(2px 2px at 4% 82%, #fff, transparent), radial-gradient(3px 3px at 96% 86%, #cfe0ff, transparent); }
+.fa-mond { position: absolute; right: 11%; top: 7%; font-size: 100px; line-height: 1; filter: drop-shadow(0 0 30px #ffe9a0); animation: fa-mond 4s ease-out both; }
+@keyframes fa-mond { from { transform: translateY(50vh); opacity: 0; } }
+.fa-buehne { position: relative; height: 54vh; width: min(90vw, 70vh); display: flex; align-items: flex-end; justify-content: center; }
+.fa-dock b { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); font-size: 36px; font-weight: 400; line-height: 1; }
+.fa-rob { position: relative; height: 92%; aspect-ratio: 400 / 530; margin-bottom: 3%; filter: brightness(.68) saturate(.75); animation: fa-rein 3.2s ease-out both; }
+.fa-rob svg { width: 100%; height: 100%; display: block; }
+@keyframes fa-rein { from { transform: translateX(-70vw); filter: none; } 80% { filter: none; } }
+.fa-piko { position: absolute; right: 2%; bottom: 34%; width: 20%; animation: fa-rein 3.2s ease-out both; }
+.fa-piko svg { width: 100%; height: auto; display: block; animation: zzz 3.6s ease-in-out infinite; }
+.feierabend h2 { position: relative; z-index: 2; font: 900 58px var(--lese); color: #e8eeff; text-shadow: 0 0 24px #7f9cff; }
+.feierabend .knopf { position: relative; z-index: 2; }
+.fa-dunkel { position: absolute; inset: 0; z-index: 1; background: #000; pointer-events: none; opacity: .3; animation: fa-dunkel 5s ease-in both; }
+@keyframes fa-dunkel { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ergebnis.offen .eg-wahl .wahlkarte, .fa-mond, .fa-rob, .fa-piko, .fa-piko svg, .fa-dunkel, .hg-zzz span, .hg-dock i, .fa-dock i { animation: none; } }
+
+/* ---------- Elternbereich: Hinweiszeile, Kinder, Vorschlag ---------- */
+.el-leiste:empty { display: none; }
+.el-hinweis { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 14px; background: #fff6d6; border-bottom: 1px solid #e6c65a; }
+.el-hinweis.besuch { background: #ffe3c2; border-color: #e0a45a; } .el-hinweis.fassung { background: #dff3ff; border-color: #8cc4e6; }
+.el-kind { justify-content: flex-start; flex-wrap: wrap; } .el-kind .el-klein { flex: 1; } .el-kind.aktiv { background: #eef7ee; } .el-spielt { color: #1c7a37; padding: 0 8px; }
+.el-kindneu, .el-kindweg { font: inherit; padding: 9px 8px; border-radius: 8px; border: 1px solid #b9c3da; min-width: 190px; }
+.el-vorschlag .reihe { margin: 8px 0; }
+
+/* ---------- Kopfzeile der Lese-Runden: in jedem Spiel an derselben Stelle ---------- */
+/* Zurueck, Roboter, Ohr und Fortschritt haengen oben an der Kopfzeile (nicht mehr mittig): so sitzen sie gleich, egal wie hoch
+   der Auftragszettel eines Spiels die Zeile macht. Die Hoehe der Zeile selbst bleibt, wie das Spiel sie braucht. */
+.rd-oben > .rd-rob { align-self: flex-start; }
+.rd-oben > .rd-raus, .rd-oben > .rd-ohr { align-self: flex-start; margin-top: 31px; }
+.rd-oben > .rd-fort { align-self: flex-start; margin-top: 50px; }
+@media (orientation: portrait) { .rd-oben > .rd-raus, .rd-oben > .rd-ohr { margin-top: 19px; } .rd-oben > .rd-fort { margin-top: 38px; } }
+@media (max-height: 560px) { .rd-oben > .rd-raus, .rd-oben > .rd-ohr { margin-top: 13px; } .rd-oben > .rd-fort { margin-top: 32px; } }
+/* Pikos Blase: in jeder Lese-Runde direkt unter der Kopfzeile, gleich breit begrenzt. spiele.js misst die Zeile (--rd-unten).
+   Die zweite Regel ist staerker als die Angaben einzelner Spiele (dort stehen geschaetzte Werte 132 … 150 px). Ausnahme:
+   Detektiv – dort steht der Funkspruch, der gelesen wird, direkt unter der Kopfzeile; die Blase bliebe 12-mal je Runde darauf liegen. */
+.fx-blase.oben { top: calc(var(--rd-unten, 136px) + 6px); }
+body:has(.rd:not(.rd-detektiv)) .fx-blase.oben { bottom: auto; top: calc(var(--rd-unten, 136px) + 6px); max-width: min(92vw, 900px); }

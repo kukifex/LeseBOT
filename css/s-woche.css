@@ -1,0 +1,46 @@
+/* Wochenblick (js/mod/woche.js): eine nuechterne Seite im Elternbereich und dasselbe Blatt zum Drucken. */
+.wo { color: #1b2438; }
+.wo-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.wo .wo-titel { margin: 2px 0 0; padding: 0; border: 0; font-size: 21px; color: #1b2748; }
+.wo p { margin: 6px 0; }
+.wo h3 { margin: 18px 0 6px; padding-bottom: 3px; font-size: 17px; border-bottom: 2px solid #d5dbe8; }
+.wo-rat { margin: 12px 0; font-size: 17px; line-height: 1.45; }
+.wo-rat-text { font-weight: 700; }
+.wo-rat .reihe { margin: 8px 0 2px; }
+
+/* Sieben Tage: ein Kasten je Tag. Je dunkler, desto laenger gespielt (bis 5, 12, 25 Minuten, darueber); die Minuten stehen immer dabei. */
+.wo-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 12px 0; }
+.wo-tag { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 8px 2px; border-radius: 10px; border: 1px solid #b9c9e6; background: #e6eaf2; color: #1b2438; text-align: center; }
+.wo-tag b { font-size: 17px; }
+.wo-tag span { font-size: 12px; opacity: .85; }
+.wo-tag i { margin-top: 3px; font-style: normal; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.wo-s0 { background: #f7f8fb; color: #5a6680; border: 1px dashed #b9c3da; }
+.wo-s0 i { font-size: 12px; font-weight: 400; }
+.wo-s1 { background: #d6e7ff; }
+.wo-s2 { background: #a9cbfa; }
+.wo-s3 { background: #2c6fd6; border-color: #2c6fd6; color: #fff; }
+.wo-s4 { background: #123f8f; border-color: #123f8f; color: #fff; }
+.wo-tag.heute { box-shadow: 0 0 0 2px #1b2748; }
+
+.wo .wo-kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wo-vor { display: block; margin-top: 2px; }
+.wo-tab { margin-top: 12px; }
+.wo-tab td:nth-child(n+2), .wo-tab th:nth-child(n+2) { white-space: nowrap; }
+.wo-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+.wo-art { margin-top: 6px; font-size: 13px; color: #5a6680; }
+.wo .st-chip small { font: 400 12px "Segoe UI", system-ui, -apple-system, sans-serif; opacity: .85; }
+@media (max-width: 720px) { .wo-zwei { grid-template-columns: 1fr; } .wo .wo-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wo-tag i { font-size: 12px; } .wo-tab td:nth-child(n+2) { white-space: normal; } }
+
+/* ---------- Druckblatt (A4 hoch). Der Behaelter haengt direkt in der Seite und ist nur beim Drucken sichtbar. ---------- */
+#wo-druck { display: none; background: #fff; }
+.wo-papier { max-width: 190mm; margin: 0 auto; color: #111; font: 11pt/1.4 "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.wo-papier .el-klein { font-size: 9.5pt; color: #444; }
+.wo-papier .st-tab { font-size: 10.5pt; }
+.wo-papier .wo-rat { font-size: 12pt; }
+@media print {
+    html.wo-druckt, html.wo-druckt body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    html.wo-druckt body > *:not(#wo-druck) { display: none !important; }
+    html.wo-druckt body > #wo-druck { display: block !important; }
+    .wo-papier .el-info, .wo-papier .st-kachel, .wo-papier .wo-tage, .wo-papier tr { break-inside: avoid; page-break-inside: avoid; }
+}

@@ -1,0 +1,269 @@
+/* Welt (js/kampagne.js): Kulissen der fuenf Gebiete hinter jeder Lese-Runde, die Karte als Reise, Krakels kurze Auftritte.
+   <body> traegt gebiet-<id> (werkstatt hoehle nebel himmel stern), dazu "stoerung" und "welt-ruhig" (Effekte aus).
+   Regeln: Kulissen sind ruhig und dunkel (helle Schrift der Spiele bleibt lesbar), hinter Lesetext bewegt sich nichts.
+   Bilder sind eingebettete SVG-Zeichnungen – nichts wird von aussen geladen. */
+
+/* ================= Kulissen der Lese-Runden ================= */
+/* Die Kulisse ist der Hintergrund des Rahmens .rd (zwei Klassen: gilt auch fuer Spiele mit eigenem .rd-<spiel>-Hintergrund). */
+
+/* --- Robo-Werkstatt: Stahlplatten mit Nieten, Rohre unter der Decke, Zahnraeder, Warnstreifen am Boden, warmes Lampenlicht --- */
+body.gebiet-werkstatt .rd { background:
+    repeating-linear-gradient(-45deg, rgba(255, 197, 49, .4) 0 16px, rgba(10, 14, 24, .55) 16px 32px) left bottom / 100% 12px no-repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='56' viewBox='0 0 360 56'><g stroke='%230b101b' stroke-width='3'><rect x='-4' y='5' width='368' height='18' fill='%2348566f'/><rect x='-4' y='33' width='368' height='11' fill='%233b475f'/><rect x='92' y='1' width='13' height='26' rx='2' fill='%235e6d8b'/><rect x='272' y='1' width='13' height='26' rx='2' fill='%235e6d8b'/><rect x='180' y='30' width='10' height='17' rx='2' fill='%234e5c78'/></g><path d='M-4,10 h368' stroke='%238797b6' stroke-width='2' opacity='.55'/><path d='M-4,36.500 h368' stroke='%236e7d9b' stroke-width='1.500' opacity='.5'/></svg>") left top / 360px 56px repeat-x,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23ffffff' opacity='.055'><circle cx='50' cy='50' r='36' stroke-width='16' stroke-dasharray='14.100 14.170'/><circle cx='50' cy='50' r='30' stroke-width='8'/><circle cx='50' cy='50' r='10' stroke-width='6'/></g></svg>") right 4% top 44% / 250px 250px no-repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23ffffff' opacity='.05'><circle cx='50' cy='50' r='36' stroke-width='16' stroke-dasharray='14.100 14.170'/><circle cx='50' cy='50' r='30' stroke-width='8'/><circle cx='50' cy='50' r='10' stroke-width='6'/></g></svg>") left 7% top 72% / 140px 140px no-repeat,
+    radial-gradient(circle, rgba(255, 255, 255, .14) 0 2.5px, transparent 3.5px) -106px -71px / 240px 170px,
+    repeating-linear-gradient(90deg, transparent 0 236px, rgba(0, 0, 0, .26) 236px 240px),
+    repeating-linear-gradient(0deg, transparent 0 166px, rgba(0, 0, 0, .2) 166px 170px),
+    radial-gradient(ellipse 70% 48% at 50% 0, rgba(255, 196, 120, .17), transparent 72%),
+    linear-gradient(#1d2639, #2d3a51 62%, #161d2c); }
+
+/* --- Kristallhoehle: dunkler Fels, Tropfsteine, leuchtende Kristalle in den Ecken --- */
+body.gebiet-hoehle .rd { background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='200' viewBox='0 0 220 200'><g opacity='.62'><g stroke='%230e0a22' stroke-width='3' stroke-linejoin='round'><path d='M30,204 L46,96 L70,70 L92,204Z' fill='%233fd2ee'/><path d='M70,70 L92,204 L62,204Z' fill='%232a9fc0'/><path d='M84,204 L112,120 L132,134 L140,204Z' fill='%23a678f5'/><path d='M-4,204 L8,150 L26,138 L38,204Z' fill='%23a678f5'/><path d='M132,204 L150,160 L166,170 L172,204Z' fill='%233fd2ee'/></g><path d='M50,108 L64,88 L68,150Z' fill='%23ffffff' opacity='.4'/></g></svg>") left bottom / 220px 200px no-repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='200' viewBox='0 0 220 200'><g opacity='.58' transform='translate(220,0) scale(-1,1)'><g stroke='%230e0a22' stroke-width='3' stroke-linejoin='round'><path d='M30,204 L46,110 L70,86 L92,204Z' fill='%23f06be0'/><path d='M70,86 L92,204 L62,204Z' fill='%23b848ac'/><path d='M84,204 L112,128 L132,142 L140,204Z' fill='%233fd2ee'/><path d='M-4,204 L8,160 L26,148 L38,204Z' fill='%233fd2ee'/><path d='M132,204 L150,168 L166,176 L172,204Z' fill='%23a678f5'/></g><path d='M50,120 L64,102 L68,160Z' fill='%23ffffff' opacity='.4'/></g></svg>") right bottom / 190px 172px no-repeat,
+    radial-gradient(circle at 6% 100%, rgba(63, 210, 238, .28), transparent 30%),
+    radial-gradient(circle at 95% 100%, rgba(240, 107, 224, .22), transparent 28%),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='104' viewBox='0 0 400 104'><path d='M0,0 H400 V10 L386,22 L374,74 L360,26 L340,14 L326,40 L312,12 L290,18 L277,94 L262,20 L236,10 L222,52 L206,16 L180,12 L168,64 L156,14 L128,20 L116,40 L104,12 L80,16 L67,86 L52,18 L28,12 L16,46 L6,14 L0,10Z' fill='%230d0920' stroke='%23463a80' stroke-width='2' stroke-linejoin='round'/></svg>") left top / 400px 104px repeat-x,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='54' viewBox='0 0 420 54'><path d='M0,56 V30 L20,22 L44,34 L70,10 L96,30 L130,24 L150,40 L186,18 L210,34 L250,26 L270,6 L292,32 L330,22 L356,38 L390,20 L420,30 V56Z' fill='%230d0920' opacity='.85'/></svg>") left bottom / 420px 54px repeat-x,
+    radial-gradient(circle, rgba(120, 230, 255, .5) 0 1.5px, transparent 2.5px) 40px 30px / 310px 230px,
+    radial-gradient(circle, rgba(220, 150, 255, .4) 0 1.5px, transparent 2.5px) 190px 150px / 370px 270px,
+    radial-gradient(ellipse 36% 24% at 24% 40%, rgba(255, 255, 255, .045), transparent 70%),
+    radial-gradient(ellipse 30% 26% at 76% 62%, rgba(255, 255, 255, .04), transparent 70%),
+    linear-gradient(#181234, #281d4e 60%, #100c24); }
+
+/* --- Nebelpfad: Bambus an beiden Raendern, Laternen, Nebelbaender --- */
+body.gebiet-nebel .rd { background:
+    linear-gradient(transparent, rgba(214, 238, 232, .17)) left bottom / 100% 130px no-repeat,
+    linear-gradient(transparent, rgba(214, 238, 232, .12), transparent) left top 60% / 100% 130px no-repeat,
+    linear-gradient(transparent, rgba(214, 238, 232, .08), transparent) left top 27% / 100% 90px no-repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='140' viewBox='0 0 64 140'><path d='M32,0 V58' stroke='%230b1614' stroke-width='3'/><circle cx='32' cy='96' r='30' fill='%23ffb45a' opacity='.16'/><g stroke='%230b1614' stroke-width='3' stroke-linejoin='round'><rect x='22' y='56' width='20' height='8' rx='2' fill='%23c9a24a'/><path d='M16,64 H48 Q56,94 48,124 H16 Q8,94 16,64Z' fill='%23c24a3a'/><rect x='22' y='124' width='20' height='7' rx='2' fill='%23c9a24a'/></g><path d='M26,70 Q22,94 26,118 M38,70 Q42,94 38,118' fill='none' stroke='%230b1614' stroke-width='2' opacity='.6'/><ellipse cx='32' cy='94' rx='8' ry='20' fill='%23ffd98a' opacity='.6'/></svg>") left 74px top 30% / 64px 140px no-repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='140' viewBox='0 0 64 140'><path d='M32,0 V58' stroke='%230b1614' stroke-width='3'/><circle cx='32' cy='96' r='30' fill='%23ffb45a' opacity='.16'/><g stroke='%230b1614' stroke-width='3' stroke-linejoin='round'><rect x='22' y='56' width='20' height='8' rx='2' fill='%23c9a24a'/><path d='M16,64 H48 Q56,94 48,124 H16 Q8,94 16,64Z' fill='%23c24a3a'/><rect x='22' y='124' width='20' height='7' rx='2' fill='%23c9a24a'/></g><path d='M26,70 Q22,94 26,118 M38,70 Q42,94 38,118' fill='none' stroke='%230b1614' stroke-width='2' opacity='.6'/><ellipse cx='32' cy='94' rx='8' ry='20' fill='%23ffd98a' opacity='.6'/></svg>") right 78px top 47% / 52px 114px no-repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='360' viewBox='0 0 96 360'><g opacity='.78'><g stroke='%230b1614' stroke-width='3'><rect x='12' y='-4' width='21' height='368' fill='%2335684c'/><rect x='48' y='-4' width='13' height='368' fill='%232a553e'/><path d='M10,88 h25 M10,208 h25 M10,328 h25 M46,40 h17 M46,150 h17 M46,270 h17' fill='none'/></g><path d='M18,-4 v368' stroke='%2362a27c' stroke-width='3' opacity='.55'/><g stroke='%230b1614' stroke-width='2' stroke-linejoin='round' fill='%233f7a58'><path d='M33,96 q28,-16 44,2 q-24,8 -44,-2Z'/><path d='M61,158 q20,2 28,22 q-20,-4 -28,-22Z'/><path d='M33,216 q22,-4 34,14 q-22,2 -34,-14Z'/><path d='M61,278 q24,-12 34,-2 q-16,10 -34,2Z'/></g></g></svg>") left top / 96px 360px repeat-y,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='360' viewBox='0 0 96 360'><g opacity='.72' transform='translate(96,0) scale(-1,1)'><g stroke='%230b1614' stroke-width='3'><rect x='12' y='-4' width='19' height='368' fill='%23305f46'/><rect x='46' y='-4' width='12' height='368' fill='%232a553e'/><path d='M10,128 h23 M10,248 h23 M44,70 h16 M44,190 h16 M44,310 h16' fill='none'/></g><path d='M17,-4 v368' stroke='%2362a27c' stroke-width='3' opacity='.5'/><g stroke='%230b1614' stroke-width='2' stroke-linejoin='round' fill='%233f7a58'><path d='M31,136 q28,-16 44,2 q-24,8 -44,-2Z'/><path d='M58,198 q20,2 28,22 q-20,-4 -28,-22Z'/><path d='M31,256 q22,-4 34,14 q-22,2 -34,-14Z'/><path d='M58,318 q24,-12 34,-2 q-16,10 -34,2Z'/></g></g></svg>") right top / 96px 360px repeat-y,
+    radial-gradient(circle at 86% 4%, rgba(240, 240, 200, .14), transparent 24%),
+    linear-gradient(#142327, #23413f 58%, #10191c); }
+
+/* --- Himmelstation: Wolken unten, Streben, Sonne oben rechts --- */
+body.gebiet-himmel .rd { background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='130' viewBox='0 0 560 130'><g fill='%23ffffff'><g opacity='.17'><circle cx='40' cy='96' r='52'/><circle cx='130' cy='76' r='58'/><circle cx='230' cy='100' r='50'/><circle cx='330' cy='82' r='56'/><circle cx='430' cy='104' r='46'/><circle cx='510' cy='84' r='54'/><rect y='100' width='560' height='30'/></g><g opacity='.2'><circle cx='90' cy='128' r='44'/><circle cx='190' cy='134' r='40'/><circle cx='290' cy='126' r='44'/><circle cx='390' cy='134' r='40'/><circle cx='480' cy='128' r='42'/><circle cx='-6' cy='134' r='40'/><circle cx='566' cy='134' r='40'/></g></g></svg>") left bottom / 560px 130px repeat-x,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='62' viewBox='0 0 220 62'><g fill='none' stroke='%230a1730' stroke-width='7' opacity='.55'><path d='M0,6 H220 M0,56 H220 M0,6 L110,56 L220,6 M110,6 V56'/></g></svg>") left top / 220px 62px repeat-x,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='180' viewBox='0 0 46 180'><g fill='none' stroke='%230a1730' stroke-width='6' opacity='.42'><path d='M6,0 V180 M40,0 V180 M6,0 L40,90 L6,180 M40,0 L6,90 L40,180'/></g></svg>") left 4px top / 46px 180px repeat-y,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='180' viewBox='0 0 46 180'><g fill='none' stroke='%230a1730' stroke-width='6' opacity='.42'><path d='M6,0 V180 M40,0 V180 M6,0 L40,90 L6,180 M40,0 L6,90 L40,180'/></g></svg>") right 4px top / 46px 180px repeat-y,
+    radial-gradient(circle at 87% 21%, rgba(255, 240, 180, .72) 0 26px, rgba(255, 228, 140, .26) 40px, transparent 300px),
+    radial-gradient(ellipse 26% 5% at 28% 46%, rgba(255, 255, 255, .07), transparent 70%),
+    radial-gradient(ellipse 20% 4% at 66% 58%, rgba(255, 255, 255, .06), transparent 70%),
+    linear-gradient(#0f2347, #1b4679 52%, #2b679b 88%, #3a7aac); }
+
+/* --- Sternentor: Sterne, Nebel, Ringsegmente des Tors --- */
+body.gebiet-stern .rd { background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><g fill='none'><circle cx='200' cy='200' r='170' stroke='%238fd6ff' stroke-width='24' stroke-dasharray='88 18.800' opacity='.14'/><circle cx='200' cy='200' r='140' stroke='%23ffd27a' stroke-width='6' stroke-dasharray='30 13.980' opacity='.17'/><circle cx='200' cy='200' r='122' stroke='%238fd6ff' stroke-width='2' opacity='.16'/></g></svg>") right -170px bottom -190px / 600px 600px no-repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><g fill='none'><circle cx='200' cy='200' r='170' stroke='%238fd6ff' stroke-width='24' stroke-dasharray='88 18.800' opacity='.1'/><circle cx='200' cy='200' r='140' stroke='%23ffd27a' stroke-width='6' stroke-dasharray='30 13.980' opacity='.12'/></g></svg>") left -150px top 70px / 330px 330px no-repeat,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'><g fill='%23ffffff'><circle cx='22' cy='30' r='1.800' opacity='.8'/><circle cx='96' cy='12' r='1.200' opacity='.5'/><circle cx='150' cy='64' r='2.200' opacity='.9'/><circle cx='232' cy='28' r='1.300' opacity='.6'/><circle cx='292' cy='86' r='1.700' opacity='.7'/><circle cx='60' cy='116' r='1.200' opacity='.5'/><circle cx='200' cy='138' r='1.500' opacity='.6'/><circle cx='118' cy='182' r='2' opacity='.8'/><circle cx='270' cy='204' r='1.200' opacity='.5'/><circle cx='30' cy='228' r='1.600' opacity='.7'/><circle cx='170' cy='262' r='1.200' opacity='.5'/><circle cx='236' cy='292' r='1.900' opacity='.8'/><circle cx='84' cy='300' r='1.300' opacity='.6'/></g><circle cx='150' cy='64' r='5' fill='%239fe8ff' opacity='.16'/><circle cx='118' cy='182' r='5' fill='%23ffd9a0' opacity='.16'/></svg>") left top / 320px 320px,
+    radial-gradient(ellipse 52% 38% at 20% 72%, rgba(190, 70, 220, .2), transparent 70%),
+    radial-gradient(ellipse 48% 42% at 82% 26%, rgba(40, 200, 220, .15), transparent 70%),
+    linear-gradient(#070919, #16114c 55%, #090720); }
+
+/* Licht des Gebiets am Rand: so traegt auch ein Spiel mit eigener, deckender Szene die Farbe des Gebiets. Faengt keinen Tipp. */
+.rd::after { content: ""; position: absolute; inset: 0; pointer-events: none; display: none; }
+body[class*="gebiet-"] .rd::after { display: block; }
+body.gebiet-werkstatt .rd::after { box-shadow: inset 0 0 70px rgba(255, 170, 80, .16); }
+body.gebiet-hoehle .rd::after { box-shadow: inset 0 0 80px rgba(150, 90, 255, .3), inset 0 -30px 60px -30px rgba(63, 210, 238, .3); }
+body.gebiet-nebel .rd::after { box-shadow: inset 0 0 80px rgba(110, 200, 170, .24), inset 0 -40px 60px -30px rgba(214, 238, 232, .3); }
+body.gebiet-himmel .rd::after { box-shadow: inset 0 0 80px rgba(120, 190, 255, .32), inset 0 -40px 60px -30px rgba(255, 255, 255, .28); }
+body.gebiet-stern .rd::after { box-shadow: inset 0 0 90px rgba(190, 70, 220, .26), inset 0 0 30px rgba(8, 6, 30, .6); }
+
+/* ================= Krakel schaut vorbei ================= */
+/* .kw liegt genau ueber dem Spielfeld (Lage setzt das Skript), ueber dem Spiel und unter Pikos Blase (z 40). Nie ein Tipp-Ziel. */
+.kw { position: fixed; z-index: 30; overflow: hidden; pointer-events: none; }
+.kw * { pointer-events: none; }
+.kw-fig { position: absolute; left: 0; top: 0; width: 104px; height: 113px; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .45)); }
+.kw-in { width: 100%; height: 100%; } .kw-in svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.kw-ding { position: absolute; left: 0; top: 0; font-size: 34px; line-height: 1; opacity: 0; }
+
+/* Auftritt: quer durchs Feld, knapp unter der Stelle, an der Pikos Blase steht */
+.kw-auftritt .kw-fig { top: clamp(118px, 24%, 176px); transform: translateX(-150px); animation: kw-flitz 2s linear both; }
+.kw-auftritt .kw-in { animation: kw-hops .24s ease-in-out infinite alternate; }
+.kw-auftritt .kw-ding { top: calc(clamp(118px, 24%, 176px) + 74px); left: calc(var(--kw-b) * .42 + 40px); animation: kw-fall 2s linear both; }
+@keyframes kw-flitz {
+    0% { transform: translateX(-150px) rotate(8deg); animation-timing-function: ease-out; }
+    34% { transform: translateX(calc(var(--kw-b) * .42)) rotate(0deg); }
+    40% { transform: translateX(calc(var(--kw-b) * .42)) rotate(-8deg); }
+    58% { transform: translateX(calc(var(--kw-b) * .42)) rotate(6deg); animation-timing-function: ease-in; }
+    100% { transform: translateX(calc(var(--kw-b) + 30px)) rotate(12deg); }
+}
+@keyframes kw-hops { to { transform: translateY(-11px); } }
+@keyframes kw-fall {
+    0%, 37% { opacity: 0; transform: translate(0, 0); }
+    40% { opacity: 1; transform: translate(0, 0); animation-timing-function: ease-in; }
+    68% { opacity: 1; transform: translate(8px, 120px) rotate(170deg); animation-timing-function: ease-out; }
+    80% { opacity: 1; transform: translate(14px, 96px) rotate(230deg); animation-timing-function: ease-in; }
+    92% { opacity: 1; transform: translate(18px, 122px) rotate(290deg); }
+    100% { opacity: 0; transform: translate(20px, 122px) rotate(300deg); }
+}
+/* Hoehle: von rechts nach links */
+.kw-auftritt.kw-hoehle .kw-fig { animation-name: kw-flitz-r; }
+.kw-auftritt.kw-hoehle .kw-ding { left: calc(var(--kw-b) * .55 + 20px); }
+@keyframes kw-flitz-r {
+    0% { transform: translateX(calc(var(--kw-b) + 30px)) rotate(-8deg); animation-timing-function: ease-out; }
+    34% { transform: translateX(calc(var(--kw-b) * .55)) rotate(0deg); }
+    40% { transform: translateX(calc(var(--kw-b) * .55)) rotate(8deg); }
+    58% { transform: translateX(calc(var(--kw-b) * .55)) rotate(-6deg); animation-timing-function: ease-in; }
+    100% { transform: translateX(-150px) rotate(-12deg); }
+}
+/* Nebelpfad: schleicht herein, schaut sich um, flitzt davon */
+.kw-auftritt.kw-nebel .kw-fig { animation-name: kw-schleich; }
+.kw-auftritt.kw-nebel .kw-in { animation-duration: .42s; }
+.kw-auftritt.kw-nebel .kw-ding { left: calc(var(--kw-b) * .2 + 34px); animation-delay: .25s; }
+@keyframes kw-schleich {
+    0% { transform: translateX(-150px); animation-timing-function: ease-in-out; }
+    50% { transform: translateX(calc(var(--kw-b) * .2)); }
+    58% { transform: translateX(calc(var(--kw-b) * .2)) rotate(-9deg); }
+    68% { transform: translateX(calc(var(--kw-b) * .2)) rotate(9deg); animation-timing-function: ease-in; }
+    100% { transform: translateX(calc(var(--kw-b) + 30px)) rotate(14deg); }
+}
+/* Himmelstation: der Wind traegt ihn purzelnd davon, der Hut fliegt hinterher */
+.kw-auftritt.kw-himmel .kw-fig { animation-name: kw-wehen; }
+.kw-auftritt.kw-himmel .kw-in { animation: kw-purzel 2s linear both; }
+.kw-auftritt.kw-himmel .kw-ding { left: calc(var(--kw-b) * .3); animation-name: kw-hut; }
+@keyframes kw-wehen {
+    0% { transform: translate(-150px, 30px); }
+    30% { transform: translate(calc(var(--kw-b) * .3), -24px); }
+    60% { transform: translate(calc(var(--kw-b) * .62), 26px); }
+    100% { transform: translate(calc(var(--kw-b) + 30px), -30px); }
+}
+@keyframes kw-purzel { to { transform: rotate(540deg); } }
+@keyframes kw-hut {
+    0%, 28% { opacity: 0; transform: translate(0, -20px); }
+    32% { opacity: 1; transform: translate(0, -20px); }
+    70% { opacity: 1; transform: translate(calc(var(--kw-b) * .2), -70px) rotate(-200deg); }
+    100% { opacity: 0; transform: translate(calc(var(--kw-b) * .34), 10px) rotate(-420deg); }
+}
+/* Sternentor: schwebt schwerelos vorbei */
+.kw-auftritt.kw-stern .kw-fig { animation-name: kw-schweb; }
+.kw-auftritt.kw-stern .kw-in { animation: kw-dreh 2s ease-in-out both; }
+.kw-auftritt.kw-stern .kw-ding { left: calc(var(--kw-b) * .5); animation-name: kw-stern; }
+@keyframes kw-schweb {
+    0% { transform: translate(calc(var(--kw-b) + 30px), 50px); }
+    100% { transform: translate(-150px, -40px); }
+}
+@keyframes kw-dreh { from { transform: rotate(20deg); } to { transform: rotate(-200deg); } }
+@keyframes kw-stern {
+    0%, 40% { opacity: 0; transform: translate(0, 10px) scale(.4); }
+    46% { opacity: 1; transform: translate(0, 10px) scale(1.1); }
+    100% { opacity: 0; transform: translate(40px, -50px) scale(.8) rotate(160deg); }
+}
+/* Krakel im Team: kommt herein, winkt, bringt das Werkzeug, geht wieder */
+.kw-auftritt.kw-freund .kw-fig { animation-name: kw-gruss; }
+.kw-auftritt.kw-freund .kw-in { animation: kw-wink .3s ease-in-out infinite alternate; }
+.kw-auftritt.kw-freund .kw-ding { left: calc(var(--kw-b) * .12 + 84px); animation-name: kw-gabe; }
+@keyframes kw-gruss {
+    0% { transform: translateX(-150px); animation-timing-function: ease-out; }
+    28%, 74% { transform: translateX(calc(var(--kw-b) * .12)); animation-timing-function: ease-in; }
+    100% { transform: translateX(-150px); }
+}
+@keyframes kw-wink { from { transform: rotate(-9deg); } to { transform: rotate(9deg) translateY(-6px); } }
+@keyframes kw-gabe {
+    0%, 30% { opacity: 0; transform: translate(-20px, 20px) scale(.5); }
+    40%, 80% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(0, -24px) scale(1.2); }
+}
+
+/* Hereinschauen: eine gute Sekunde von einer Kante */
+.kw-guck .kw-fig { animation: kw-guck-l 1.3s ease-in-out both; }
+.kw-guck.kw-links .kw-fig { left: -104px; top: var(--kw-p); }
+.kw-guck.kw-rechts .kw-fig { left: auto; right: -104px; top: var(--kw-p); animation-name: kw-guck-r; }
+.kw-guck.kw-unten .kw-fig { top: auto; bottom: -113px; left: var(--kw-p); animation-name: kw-guck-u; }
+@keyframes kw-guck-l { 0%, 100% { transform: translateX(0) rotate(0deg); } 28%, 74% { transform: translateX(72px) rotate(14deg); } }
+@keyframes kw-guck-r { 0%, 100% { transform: translateX(0) rotate(0deg); } 28%, 74% { transform: translateX(-72px) rotate(-14deg); } }
+@keyframes kw-guck-u { 0%, 100% { transform: translateY(0); } 28%, 74% { transform: translateY(-84px); } }
+.kw-guck.kw-freund .kw-in { animation: kw-wink .3s ease-in-out infinite alternate; }
+
+/* Ohne Bewegung: Krakel steht kurz da (das Skript nimmt ihn wieder weg) */
+@media (prefers-reduced-motion: reduce) {
+    .kw-fig, .kw-in, .kw-ding { animation: none !important; }
+    .kw-auftritt .kw-fig { transform: translateX(calc(var(--kw-b) * .42)); }
+    .kw-auftritt .kw-ding { opacity: 1; transform: translate(8px, 60px); }
+    .kw-guck.kw-links .kw-fig { transform: translateX(72px) rotate(14deg); }
+    .kw-guck.kw-rechts .kw-fig { transform: translateX(-72px) rotate(-14deg); }
+    .kw-guck.kw-unten .kw-fig { transform: translateY(-84px); }
+}
+
+/* ================= Karte: die Reise ================= */
+.karte-s.wl { overflow: hidden; background: linear-gradient(#090b22, #14265a 46%, #1d4470 78%, #17303f); }
+.wl-himmel { position: absolute; inset: 0; pointer-events: none;
+    background:
+        url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'><g fill='%23ffffff'><circle cx='22' cy='30' r='1.800' opacity='.8'/><circle cx='96' cy='12' r='1.200' opacity='.5'/><circle cx='150' cy='64' r='2.200' opacity='.9'/><circle cx='232' cy='28' r='1.300' opacity='.6'/><circle cx='292' cy='86' r='1.700' opacity='.7'/><circle cx='60' cy='116' r='1.200' opacity='.5'/><circle cx='200' cy='138' r='1.500' opacity='.6'/><circle cx='118' cy='182' r='2' opacity='.6'/><circle cx='270' cy='204' r='1.200' opacity='.4'/><circle cx='30' cy='228' r='1.600' opacity='.4'/><circle cx='170' cy='262' r='1.200' opacity='.3'/><circle cx='236' cy='292' r='1.900' opacity='.3'/></g></svg>") left top / 320px 320px repeat-x,
+        radial-gradient(ellipse 40% 30% at 84% 12%, rgba(190, 70, 220, .22), transparent 70%),
+        radial-gradient(ellipse 60% 26% at 50% 104%, rgba(20, 40, 50, .9), transparent 70%); }
+.wl-himmel::after { content: ""; position: absolute; left: 0; right: 0; top: 34%; height: 130px; opacity: .5;
+    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='130' viewBox='0 0 560 130'><g fill='%23ffffff' opacity='.2'><circle cx='90' cy='70' r='34'/><circle cx='136' cy='56' r='42'/><circle cx='188' cy='74' r='32'/><rect x='70' y='76' width='140' height='28' rx='14'/><circle cx='390' cy='50' r='26'/><circle cx='426' cy='40' r='32'/><circle cx='466' cy='54' r='24'/><rect x='374' y='54' width='110' height='22' rx='11'/></g></svg>") left top / 560px 130px repeat-x;
+    animation: wl-zieh 80s linear infinite; }
+@keyframes wl-zieh { to { background-position: 560px 0; } }
+.karte-s.wl .ka-oben, .karte-s.wl .ka-unten { position: relative; }
+
+.wl-karte { flex: 1; min-height: 0; position: relative; margin: 0 8px; }
+.wl-pfad { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.wl-pfad polyline { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.wl-pfad .grund { stroke: rgba(8, 12, 30, .72); stroke-width: 22px; }
+.wl-pfad .tupfen { stroke: #5a70ad; stroke-width: 7px; stroke-dasharray: 1 17; }
+.wl-pfad .glut { stroke: rgba(255, 197, 49, .3); stroke-width: 24px; }
+.wl-pfad .licht { stroke: #ffc531; stroke-width: 9px; }
+.wl-pfad .hoch { display: none; }
+
+.wl-ort, .wl-tor { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 0; height: 0; }
+.wl-bild { position: absolute; left: -75px; top: -54px; width: 150px; height: 108px; border-radius: 22px; overflow: hidden; background: #0d1426;
+    border: 4px solid #4a5f9c; box-shadow: 0 6px 0 #070b1a, 0 10px 18px rgba(0, 0, 0, .45); filter: grayscale(.55) brightness(.78); }
+.wl-bild svg { width: 100%; height: 100%; display: block; }
+.wl-ort b { position: absolute; left: 0; top: 60px; transform: translateX(-50%); white-space: nowrap; padding: 3px 11px; border-radius: 13px;
+    background: rgba(9, 13, 30, .86); border: 2px solid #35508f; color: #b9c4de; font: 700 19px/1.15 var(--lese); }
+.wl-ort.fertig .wl-bild { filter: none; border-color: var(--gruen); box-shadow: 0 6px 0 #070b1a, 0 0 20px rgba(61, 220, 106, .5); }
+.wl-ort.fertig b { color: #fff; border-color: var(--gruen); }
+.wl-ort.hier { z-index: 2; }
+.wl-ort.hier .wl-bild { filter: none; border-color: var(--gelb); box-shadow: 0 6px 0 #070b1a, 0 0 0 4px rgba(255, 197, 49, .35), 0 0 30px rgba(255, 197, 49, .7); }
+.wl-ort.hier b { color: #2a1c00; background: var(--gelb); border-color: #fff0b0; }
+.wl-haken { position: absolute; left: 50px; top: -68px; width: 34px; height: 34px; border-radius: 50%; background: var(--gruen); border: 3px solid #fff; color: #03300f;
+    font: 900 20px/28px var(--spiel); text-align: center; box-shadow: 0 3px 0 #070b1a; }
+.wl-ort .ka-punkte { position: absolute; left: 0; top: 93px; transform: translateX(-50%); width: 200px; padding: 4px 6px; border-radius: 12px; background: rgba(9, 13, 30, .8); }
+.wl-rob { position: absolute; left: -118px; top: -46px; width: 78px; aspect-ratio: 400 / 530; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .55)); }
+.wl-rob svg, .wl-krakel svg, .wl-bogen svg { width: 100%; height: 100%; display: block; }
+
+/* Tor des Gebiets mit Krakel davor */
+.wl-tor { z-index: 3; }
+.wl-bogen { position: absolute; left: -52px; top: -38px; width: 56px; height: 60px; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .5)); }
+.wl-krakel { position: absolute; left: -4px; top: -30px; width: 52px; height: 56px; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .5)); }
+.wl-tor.da .wl-bogen { filter: drop-shadow(0 0 10px var(--gelb)); }
+.wl-tor.da .wl-krakel { left: -8px; top: -62px; width: 80px; height: 87px; animation: puls .5s infinite alternate; }
+.wl-tor.vor { transform: translate(-80px, -48px); }        /* am Eingang der naechsten Station: ihre linke obere Ecke */
+.wl-tor.bei { transform: translate(112px, -6px); }         /* Stoerung: kleines Tor gleich neben der Station */
+
+/* Stoerung: die reparierte Welt leuchtet, die gestoerte Station blinkt */
+.wl-ort.stoer .wl-bild { border-color: var(--orange); box-shadow: 0 6px 0 #070b1a, 0 0 0 4px rgba(255, 138, 30, .4), 0 0 30px rgba(255, 90, 60, .8); animation: wl-stoer .7s ease-in-out infinite alternate; }
+.wl-ort.stoer b { background: var(--orange); color: #2a1200; border-color: #ffd9a8; }
+.wl-warn { position: absolute; left: -26px; top: -96px; width: 52px; height: 52px; border-radius: 50%; background: #2a1200; border: 3px solid var(--orange); box-shadow: 0 0 18px var(--orange);
+    display: flex; align-items: center; justify-content: center; font-size: 28px; line-height: 1; animation: wl-blink .7s ease-in-out infinite alternate; }
+@keyframes wl-stoer { to { border-color: var(--rot); box-shadow: 0 6px 0 #070b1a, 0 0 0 7px rgba(255, 90, 60, .45), 0 0 44px rgba(255, 90, 60, 1); } }
+@keyframes wl-blink { to { transform: scale(1.16); background: var(--rot); box-shadow: 0 0 30px var(--rot); } }
+
+@media (orientation: portrait) {
+    .wl-pfad .quer { display: none; } .wl-pfad .hoch { display: inline; }
+    .wl-ort, .wl-tor { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); }
+    .wl-bild { left: -85px; top: -61px; width: 170px; height: 122px; }
+    .wl-ort b { top: 68px; font-size: 21px; } .wl-ort .ka-punkte { top: 104px; }
+    .wl-haken { left: 60px; top: -75px; } .wl-warn { top: -104px; }
+    .wl-rob { left: -134px; top: -52px; width: 86px; }
+    .wl-tor.vor { transform: translate(-90px, -54px); } .wl-tor.bei { transform: translate(124px, -6px); }
+    .karte-s.wl .ka-oben h2 { font-size: 34px; }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+    .wl-bild { left: -58px; top: -42px; width: 116px; height: 84px; } .wl-ort b { top: 46px; font-size: 17px; } .wl-ort .ka-punkte { top: 74px; }
+    .wl-rob { left: -96px; top: -40px; width: 62px; } .wl-haken { left: 36px; top: -56px; } .wl-warn { top: -84px; }
+    .wl-tor.vor { transform: translate(-62px, -38px); } .wl-tor.bei { transform: translate(92px, -6px); }
+}
+
+/* Feier nach einer behobenen Stoerung: kleiner als die grosse Gebietsfeier */
+.sieg.sg-stoer .sg-reihe { height: 36vh; }
+
+/* Effekte aus oder wenig Bewegung gewuenscht: nichts zieht, nichts blinkt – der Zustand bleibt erkennbar */
+body.welt-ruhig .wl-himmel::after, body.welt-ruhig .wl-ort.stoer .wl-bild, body.welt-ruhig .wl-warn, body.welt-ruhig .wl-tor.da .wl-krakel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .wl-himmel::after, .wl-ort.stoer .wl-bild, .wl-warn, .wl-tor.da .wl-krakel { animation: none; } }
