@@ -1,6 +1,6 @@
 /* Service Worker: legt alle Dateien der App auf dem Geraet ab, damit sie ohne Internet laeuft.
    Bei jeder neuen Fassung VERSION hochzaehlen (gleich wie LB.VERSION in js/kern.js) – sonst bleibt das iPad auf dem alten Stand. */
-var VERSION = '0.3.0';
+var VERSION = '0.3.1';
 var CACHE = 'lesebot-' + VERSION;
 var DATEIEN = [
     './',
@@ -46,14 +46,14 @@ var DATEIEN = [
     'font/Andika-Bold.woff2',
     'font/Andika-Regular.woff2',
     'font/OFL.txt',
-    'img/app-120.png',
-    'img/app-152.png',
-    'img/app-167.png',
-    'img/app-180.png',
-    'img/app-192.png',
-    'img/app-32.png',
-    'img/app-512-rand.png',
-    'img/app-512.png',
+    'img/symbol-120.png',
+    'img/symbol-152.png',
+    'img/symbol-167.png',
+    'img/symbol-180.png',
+    'img/symbol-192.png',
+    'img/symbol-32.png',
+    'img/symbol-512-rand.png',
+    'img/symbol-512.png',
     'index.html',
     'js/app.js',
     'js/belohnung.js',
