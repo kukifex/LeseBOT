@@ -28,6 +28,8 @@
 <script src="js/teile/ruecken.js"></script>
 <script>
     document.getElementById('r').innerHTML = LB.robot.svg(LB.robot.standard(), { klasse: 'x' });
+    /* ?rand=1: kleiner, mit Rand ringsum – fuer Symbole, die das Geraet rund oder abgerundet zuschneidet (maskable) */
+    if (/[?&]rand=1/.test(location.search)) { var r = document.getElementById('r'); r.style.width = '100vmin'; r.style.transform = 'translate(-50%, -33%)'; }
 </script>
 </body>
 </html>

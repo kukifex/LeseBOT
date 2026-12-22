@@ -60,11 +60,25 @@
 
     /* Sprache: deutsche Stimme des Geraets. Fehlt sie, bleibt es still (Text steht immer auch da). */
     var stimme = null;
+    /* Alle deutschen Stimmen des Geraets, die besten zuerst: geladene Stimmen in hoeherer Qualitaet (im Namen steht
+       Premium / Enhanced / Erweitert / Neural / Natural) vor den einfachen; Stimmen auf dem Geraet vor Netz-Stimmen. */
+    function stimmen() {
+        if (!window.speechSynthesis) { return []; }
+        var v = (window.speechSynthesis.getVoices() || []).filter(function (x) { return /^de/i.test(x.lang); });
+        function rang(x) {
+            var n = x.name || '', r = 0;
+            if (/premium/i.test(n)) { r += 40; } else if (/enhanced|erweitert|neural|natural/i.test(n)) { r += 30; }
+            if (/siri/i.test(n)) { r += 10; }
+            if (/^de-DE/i.test(x.lang)) { r += 5; }
+            if (x.localService) { r += 3; }
+            if (/compact|eloquence/i.test(n)) { r -= 10; }
+            return r;
+        }
+        return v.sort(function (a, b) { return rang(b) - rang(a); });
+    }
     function sucheStimme() {
-        if (!window.speechSynthesis) { return; }
-        var v = window.speechSynthesis.getVoices() || [];
-        var de = v.filter(function (x) { return /^de/i.test(x.lang); });
-        stimme = de.filter(function (x) { return x.localService; })[0] || de[0] || null;
+        var alle = stimmen(), wahl = LB.stand && LB.stand.einstellungen.stimme;
+        stimme = (wahl && alle.filter(function (x) { return x.voiceURI === wahl || x.name === wahl; })[0]) || alle[0] || null;
     }
     if (window.speechSynthesis) {
         sucheStimme();
@@ -73,11 +87,13 @@
     function sprich(text) {
         if (!ein('sprache') || !window.speechSynthesis || !text) { return; }
         try {
-            if (!stimme) { sucheStimme(); }
+            sucheStimme();                                  /* jedes Mal: die Wahl im Elternbereich gilt sofort */
             if (!stimme) { return; }
             window.speechSynthesis.cancel();
-            var u = new SpeechSynthesisUtterance(text);
-            u.voice = stimme; u.lang = stimme.lang; u.rate = 0.95; u.pitch = 1.25;
+            var u = new SpeechSynthesisUtterance(text), E = (LB.stand && LB.stand.einstellungen) || {};
+            u.voice = stimme; u.lang = stimme.lang;
+            u.rate = E.stimmTempo || 0.95;                  /* 0.8 langsam … 1.1 flott */
+            u.pitch = E.stimmHoehe || 1.0;                  /* 1.0 natuerlich, 1.25 Roboter */
             window.speechSynthesis.speak(u);
         } catch (e) { /* still */ }
     }
@@ -155,6 +171,7 @@
         return b;
     }
 
-    LB.ton = { spiel: spiel, sprich: sprich, still: still, lob: lob, audio: audio, hatStimme: function () { sucheStimme(); return !!stimme; } };
+    LB.ton = { spiel: spiel, sprich: sprich, still: still, lob: lob, audio: audio, hatStimme: function () { sucheStimme(); return !!stimme; },
+        stimmen: stimmen, stimmeJetzt: function () { sucheStimme(); return stimme; } };
     LB.fx = { funken: funken, funkenAn: funkenAn, konfetti: konfetti, ruettel: ruettel, sag: sag };
 })();

@@ -76,6 +76,26 @@
         function schalter(key, text) {
             return '<label class="el-zeile"><span>' + text + '</span><input type="checkbox" data-set="' + key + '"' + (S.einstellungen[key] ? ' checked' : '') + '></label>';
         }
+        /* Stimme: alle deutschen Stimmen, die das Geraet anbietet (beste zuerst), mit Hoerprobe */
+        function stimmeHtml() {
+            var alle = LB.ton.stimmen(), jetzt = LB.ton.stimmeJetzt(), E = S.einstellungen;
+            if (!alle.length) { return '<p class="el-klein">Auf diesem Gerät wurde keine deutsche Stimme gefunden – Piko bleibt stumm, die Texte stehen trotzdem da.</p>'; }
+            function auswahl(key, werte) {
+                return '<select data-set="' + key + '" data-komma="1">' + werte.map(function (w) {
+                    return '<option value="' + w[0] + '"' + (Number(E[key] || w[2]) === w[0] ? ' selected' : '') + '>' + w[1] + '</option>';
+                }).join('') + '</select>';
+            }
+            return '<h3>Pikos Stimme</h3>' +
+                '<label class="el-zeile"><span>Stimme (' + alle.length + ' deutsche auf diesem Gerät; oben stehen die besseren)</span><select data-set="stimme">' +
+                '<option value="">automatisch: ' + LB.esc(alle[0].name) + '</option>' + alle.map(function (v) {
+                    return '<option value="' + LB.esc(v.voiceURI) + '"' + (E.stimme === v.voiceURI ? ' selected' : '') + '>' + LB.esc(v.name) + (v.localService ? '' : ' (braucht Internet)') + '</option>';
+                }).join('') + '</select></label>' +
+                '<label class="el-zeile"><span>Sprechtempo</span>' + auswahl('stimmTempo', [[0.8, 'langsam', 0.95], [0.95, 'normal', 0.95], [1.1, 'flott', 0.95]]) + '</label>' +
+                '<label class="el-zeile"><span>Stimmlage</span>' + auswahl('stimmHoehe', [[0.85, 'tief', 1], [1, 'natürlich', 1], [1.25, 'hell (Roboter)', 1]]) + '</label>' +
+                '<div class="reihe"><button class="el-knopf" data-probe="1">Probe hören</button></div>' +
+                '<p class="el-klein">Jetzt spricht: ' + LB.esc(jetzt ? jetzt.name : '–') + '. Bessere Stimmen lassen sich in den Einstellungen des iPads laden (dort nach „Stimmen“ suchen); danach erscheinen sie hier in der Liste. ' +
+                'Am natürlichsten klingt echtes Lob: Reiter „Stimmen“.</p>';
+        }
         function malEinstellungen() {
             inhalt().innerHTML =
                 '<label class="el-zeile"><span>Name des Kindes (bleibt auf diesem Gerät, wird nie übertragen)</span><input type="text" data-name="1" maxlength="20" value="' + LB.esc(S.name) + '"></label>' +
@@ -90,7 +110,7 @@
                 '<label class="el-zeile"><span>Akkus je Lese-Runde (ein Akku = eine Runde Spaß-Spiel)</span>' + wahl('akkuJeRunde', [[1, '1'], [2, '2']], true) + '</label>' +
                 '<label class="el-zeile"><span>Höchstens gespeicherte Akkus</span>' + wahl('akkuMax', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], true) + '</label>' +
                 '<h3>Ton und Bild</h3>' + schalter('ton', 'Geräusche') + schalter('sprache', 'Piko spricht (Stimme des Geräts)') + schalter('effekte', 'Funken, Konfetti, Rütteln') +
-                '<p class="el-klein">Stimme auf diesem Gerät: ' + (LB.ton.hatStimme() ? 'deutsche Stimme gefunden' : 'keine deutsche Stimme gefunden – Piko bleibt stumm, die Texte stehen trotzdem da') + '</p>';
+                stimmeHtml();
         }
 
         /* ---------- Auswertung ---------- */
@@ -154,6 +174,7 @@
             if (k.dataset.fokus) { fokusModus = !fokusModus; return malBuchstaben(); }
             if (k.dataset.alle) { S.grapheme.bekannt = LB.inhalt.alleZeichen(); LB.speicher.sichern(); return malBuchstaben(); }
             if (k.dataset.keine) { S.grapheme.bekannt = []; LB.speicher.sichern(); return malBuchstaben(); }
+            if (k.dataset.probe) { return LB.ton.sprich('Hallo! Ich bin Piko. Dein Roboter wartet auf dich!'); }
             if (k.dataset.zeit) { zeitraum = parseInt(k.dataset.zeit, 10); return malAuswertung(); }
             if (k.dataset.fokusvorschlag) {
                 S.grapheme.fokus = k.dataset.fokusvorschlag.split(',').filter(function (g) { return S.grapheme.bekannt.indexOf(g) >= 0; });
@@ -187,7 +208,7 @@
         function aenderung(e) {
             var t = e.target;
             if (t.dataset.set) {
-                var v = t.type === 'checkbox' ? t.checked : (t.dataset.zahl ? parseInt(t.value, 10) : t.value);
+                var v = t.type === 'checkbox' ? t.checked : (t.dataset.komma ? parseFloat(t.value) : (t.dataset.zahl ? parseInt(t.value, 10) : t.value));
                 S.einstellungen[t.dataset.set] = v;
                 if (S.akku > S.einstellungen.akkuMax) { S.akku = S.einstellungen.akkuMax; }
                 LB.speicher.ereignis('einstellung', { was: t.dataset.set, wert: v });

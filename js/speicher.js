@@ -21,6 +21,8 @@
                 akkuJeRunde: 1,         /* Akkus je Lese-Runde */
                 akkuMax: 3,
                 schrift: 1,             /* 0 klein, 1 normal, 2 gross */
+                stimme: '',             /* gewaehlte Stimme (voiceURI), leer = die beste des Geraets */
+                stimmTempo: 0.95, stimmHoehe: 1,
                 wiederholNach: 12,      /* Sekunden ohne Tippen, dann sagt Piko die Anleitung noch einmal (0 = aus) */
                 hilfeNach: 30           /* Sekunden ohne Tippen, dann zeigt Piko die Loesung (0 = aus) */
             },
