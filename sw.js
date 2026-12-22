@@ -1,6 +1,6 @@
 /* Service Worker: legt alle Dateien der App auf dem Geraet ab, damit sie ohne Internet laeuft.
    Bei jeder neuen Fassung VERSION hochzaehlen (gleich wie LB.VERSION in js/kern.js) – sonst bleibt das iPad auf dem alten Stand. */
-var VERSION = '0.3.2';
+var VERSION = '0.3.3';
 var CACHE = 'lesebot-' + VERSION;
 var DATEIEN = [
     './',
@@ -66,6 +66,7 @@ var DATEIEN = [
     'js/kern.js',
     'js/lernen.js',
     'js/mod/crew.js',
+    'js/mod/desktop.js',
     'js/mod/intro.js',
     'js/mod/musik.js',
     'js/mod/saison.js',
