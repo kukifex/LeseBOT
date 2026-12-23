@@ -119,7 +119,7 @@
                     sackNr = (sackNr + 1) % SACK.length; s = SACK[sackNr];
                     inhalt.innerHTML = '<span class="lb-sg-a">' + (s.art === 'krakel' && LB.figur ? LB.figur.krakel() : s.a) + '</span><span class="lb-sg-b">' + s.b + '</span>';
                     t.classList.add('offen', 'sack', 'sg-' + s.art);
-                    hilfe = R.fehl(a, null, s.t);
+                    hilfe = R.fehl(a, null, LB.figur ? LB.figur.text(s.t) : s.t);
                     LB.fx.funkenAn(LB.q('.lb-bogen', t), s.z, 8); LB.fx.ruettel(LB.q('.lb-schild', t));
                     R.spaeter(function () { heim(); LB.ton.spiel('klick'); }, 1500);
                     R.spaeter(function () {

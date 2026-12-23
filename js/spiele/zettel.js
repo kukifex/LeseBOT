@@ -310,12 +310,12 @@
                     LB.fx.sag('Schau mal, eine Karte leuchtet!', { dauer: 2200 });
                 }
             }
-            var R = LB.runde.neu(B, { spiel: 'zettel', neu: neu, hilfe: zeigeTipp, intro: INTRO });
+            var R = LB.runde.neu(B, { spiel: 'zettel', fest: true, neu: neu, hilfe: zeigeTipp, intro: INTRO });
             /* Oben im Feld ist ein Streifen ohne Text (Leine mit den fertigen Zetteln): dort erscheint Pikos Sprechblase */
             R.mitte.innerHTML = '<div class="zt-kopf"><span>📝</span></div>';
             R.feld.innerHTML = '<div class="zt-tisch"><div class="zt-band"><div class="zt-leine"></div><div class="zt-stapel"></div></div>' +
                 '<div class="zt-flaeche"><div class="zt-links"><div class="zt-foto"><div class="zt-bild" aria-hidden="true"></div></div>' +
-                '<div class="zt-krakel">' + LB.figur.krakel() + '<div class="zt-kblase"></div></div></div>' +
+                '<div class="zt-krakel">' + LB.figur.krakel('', 'Krakel') + '<div class="zt-kblase"></div></div></div>' +
                 '<div class="zt-rechts"><div class="zt-zettel lesetafel"><div class="zt-satz"></div><span class="zt-pfote" aria-hidden="true">🐾</span>' +
                 '<span class="zt-stempel" aria-hidden="true">🐾</span></div><div class="zt-karten"></div></div></div></div>';
             var bildEl = LB.q('.zt-bild', B), satzEl = LB.q('.zt-satz', B), zettel = LB.q('.zt-zettel', B), kartenEl = LB.q('.zt-karten', B);

@@ -99,6 +99,7 @@
             sprueche: ['Hihi! Ich bin jetzt im Team!', 'Ich habe nichts geklaut. Heute.', 'Krakel macht Quatsch. Aber guten!', 'Zeigst du mir das Schild noch mal?', 'Schrauben? Welche Schrauben? Hihi!']
         }
     ];
+    LISTE = LISTE.concat(LB.fernwelt.CREW);          /* Kapitel 2 und 3 */
     var geheilt = false, letzterSpruch = {};
 
     function hol(name) { return LISTE.filter(function (m) { return m.name === name; })[0] || null; }
@@ -120,7 +121,7 @@
     function svg(name, klasse) {
         var m = hol(name);
         if (!m) { return ''; }
-        if (m.krakel) { return LB.figur.krakel(((klasse || '') + ' kr-freund').trim()); }     /* im Team schaut er freundlich (Miene aus kampagne.js) */
+        if (m.krakel) { return LB.figur.krakel(((klasse || '') + ' kr-freund').trim(), name); }     /* im Team schaut er freundlich (Miene aus kampagne.js) */
         heile();
         return R().svg(m.cfg, { klasse: klasse || 'cw-still' });
     }
@@ -135,13 +136,20 @@
         (k.crew || []).forEach(function (n) { if (hol(n) && aus.indexOf(n) < 0) { aus.push(n); } });
         return aus;
     }
+    /* Im Hangar und beim Kombi-Mech ist Platz fuer vier Roboter und einen Gauner: die Neuesten, oder mit runde = 1, 2 … reihum andere */
+    function auswahl(d, runde) {
+        var ro = d.filter(function (n) { return !hol(n).krakel; }), kr = d.filter(function (n) { return hol(n).krakel; }), i, aus = [], ab = ro.length > 4 && runde ? runde * 3 : Math.max(0, ro.length - 4);
+        for (i = 0; i < Math.min(4, ro.length); i++) { aus.push(ro[(ab + i) % ro.length]); }
+        if (kr.length) { aus.push(runde ? kr[runde % kr.length] : kr[kr.length - 1]); }
+        return aus;
+    }
     /* Ein Spruch in Pikos Sprechblase, mit Namen davor und dem Gesicht der Figur; nie zweimal derselbe hintereinander */
     function sagt(name, opt) {
         var m = hol(name), t = opt && opt.text, b, p;
         if (!m) { return null; }
         if (!t) { do { t = LB.wahl(m.sprueche); } while (m.sprueche.length > 1 && t === letzterSpruch[name]); }
         letzterSpruch[name] = t;
-        b = LB.fx.sag(name + ': ' + t, { dauer: 3400 });
+        b = LB.fx.sag(name + ': ' + t, { dauer: 3400, sprich: false }); LB.ton.sprich(t);         /* die Figur sagt nur ihren Satz, der Name steht da */
         p = b && b.querySelector('.piko');
         if (p) { b.classList.add('cw-blase'); p.innerHTML = kopfSvg(name); }
         if (b && opt && opt.oben) { b.classList.add('cw-oben'); }       /* Bildschirm "Team": oben, damit die Namen frei bleiben */
@@ -223,9 +231,9 @@
         hgZahl += 1;
         if (hgZahl % 3 === 2 && dabei().length && !(LB.heute && LB.heute.muede && LB.heute.muede())) {
             setTimeout(function () {
-                var n, el;
+                var n, el, da = LB.qa('.cw-hg [data-name]').map(function (x) { return x.dataset.name; });
                 if (LB.app.aktuell() !== 'hangar' || document.querySelector('.fx-blase')) { return; }
-                n = LB.wahl(dabei()); el = document.querySelector('.cw-hg [data-name="' + n + '"]');
+                n = LB.wahl(da.length ? da : dabei()); el = document.querySelector('.cw-hg [data-name="' + n + '"]');
                 if (el && !ruhig()) { el.classList.add('cw-ruft'); }
                 sagt(n);
             }, 1100);
@@ -237,9 +245,9 @@
        ==================================================================================================== */
     if (LB.hangar && LB.hangar.deko) {
         LB.hangar.deko(function () {
-            var d = dabei(), links = [], rechts = [], kr = false, st = modusJetzt(), s;
+            var d = auswahl(dabei(), hgZahl), links = [], rechts = [], kr = '', st = modusJetzt(), s;
             d.forEach(function (n) {
-                if (hol(n).krakel) { kr = true; return; }
+                if (hol(n).krakel) { kr = n; return; }
                 (links.length <= rechts.length ? links : rechts).push(n);
             });
             if (!d.length && !st) { return ''; }
@@ -248,7 +256,7 @@
             }
             /* links steht der Naechste am Roboter zuletzt in der Reihe, rechts zuerst */
             s = '<div class="cw-hg"><div class="cw-seite cw-li">' + links.slice().reverse().map(function (n, i, l) { return fig(n, i < l.length - 1); }).join('') +
-                (kr ? fig('Krakel') : '') + '</div><div class="cw-platz"></div><div class="cw-seite cw-re">' +
+                (kr ? fig(kr) : '') + '</div><div class="cw-platz"></div><div class="cw-seite cw-re">' +
                 rechts.map(function (n, i) { return fig(n, i > 0); }).join('') + '</div>' +
                 (st ? '<div class="cw-modus" style="--c3:' + LB.esc(LB.stand.robot.farben.c3 || '#29e6ff') + '"><i>⚡</i><span>' + LB.esc(modusName(st)) + '</span></div>' : '') + '</div>';
             return s;
@@ -264,7 +272,7 @@
             return '<button class="cw-mit' + (m.krakel ? ' cw-kr' : '') + '" data-name="' + LB.esc(n) + '" style="--cf:' + m.farbe + '"><span class="cw-fig">' + svg(n, 'cw-still') +
                 '</span><span class="cw-name lesetext">' + LB.esc(n) + '</span></button>';
         }
-        B.innerHTML = '<div class="cw-s' + (still ? ' cw-ruhig' : '') + '"><div class="cw-oben"><button class="rund cw-raus" aria-label="Zurück">✕</button><h2>Team</h2></div>' +
+        B.innerHTML = '<div class="cw-s' + (still ? ' cw-ruhig' : '') + (d.length > 10 ? ' cw-viele cw-voll' : (d.length > 5 ? ' cw-viele' : '')) + '"><div class="cw-oben"><button class="rund cw-raus" aria-label="Zurück">✕</button><h2>Team</h2></div>' +
             '<div class="cw-reihe">' + d.slice(0, halb).map(mit).join('') +
             '<button class="cw-mit cw-ich" data-ich="1" style="--cf:' + LB.esc(S.robot.farben.c1 || '#e53935') + '"><span class="cw-fig">' + R().svg(S.robot, { klasse: 'rb-idle' }) +
             '</span><span class="cw-name lesetext">' + LB.esc(S.robot.name || 'Ich') + '</span></button>' + d.slice(halb).map(mit).join('') + '</div>' +
@@ -339,7 +347,7 @@
         if (visier) { visier.setAttribute('class', 'vw-visier'); }
 
         function spaeter(fn, ms) { timer.push(setTimeout(function () { if (LB.app.aktuell() === 'verwandlung') { fn(); } }, ms)); }
-        function ansage() { LB.ton.sprich(R().STILE[st] + '-Modus! Alle zehn Teile passen zusammen!'); }
+        function ansage() { LB.ton.sprich(R().STILE[st] + '-Modus! | Alle zehn Teile passen zusammen!'); }
         function ende(vonHand) {
             if (fertig) { return; }
             fertig = true; timer.forEach(clearTimeout); timer = [];
@@ -397,21 +405,23 @@
         return k.feierArt === 'stoerung' || typeof f === 'object' || (typeof f === 'string' && /st(ö|oe)r|wartung/i.test(f));
     }
     function feierZu(k) { k.feier = null; k.feierArt = null; }
-    function krakelBild(freund) { return LB.figur.krakel(freund ? 'kr-freund' : 'kr-frech'); }     /* Mienen aus kampagne.js; unbekannte Klassen schaden nicht */
+    function krakelBild(freund, wer) { return LB.figur.krakel(freund ? 'kr-freund' : 'kr-frech', wer); }     /* Mienen aus kampagne.js; unbekannte Klassen schaden nicht */
 
     LB.app.registriere('sieg', function (B) {
         var k = K(), S = LB.stand, G = LB.kampagne.GEBIETE, kurz = stoerMarke(k), g = null;
-        var namen, neuer, robos, plan, teile = [], krKopf, box, s = '', T, still = ruhig(), timer = [], fertig = false, wurzel, buehne, figur, ich, beob = null, text, m, ortHtml, titelHtml;
+        var wer, namen, neuer, robos, plan, teile = [], krKopf, box, s = '', T, still = ruhig(), timer = [], fertig = false, wurzel, buehne, figur, ich, beob = null, text, m, ortHtml, titelHtml;
         if (typeof k.feier === 'string') { g = G.filter(function (x) { return x.id === k.feier; })[0] || null; }
         if (!g && !kurz) { feierZu(k); return LB.app.weiter(); }
 
         neuer = !kurz && g ? g.crew[0] : null;
         namen = dabei();
         if (neuer && hol(neuer) && namen.indexOf(neuer) < 0) { namen.push(neuer); }       /* die Feier zeigt den Neuen auf jeden Fall */
-        robos = namen.filter(function (n) { return !hol(n).krakel; }).slice(0, 4);
+        wer = LB.kampagne.gaunerVon(g);                                                      /* wer in diesem Kapitel Unsinn macht */
+        if (neuer && hol(neuer)) { namen = namen.filter(function (n) { return n !== neuer; }).concat([neuer]); }
+        robos = auswahl(namen).filter(function (n) { return !hol(n).krakel; });
         plan = PLAN[robos.length];
         robos.forEach(function (n, i) { teile.push({ name: n, rolle: plan[i], dock: DOCK[plan[i]] }); });
-        krKopf = namen.indexOf('Krakel') >= 0;
+        krKopf = kurz && namen.indexOf(wer) >= 0 ? wer : (namen.filter(function (n) { return hol(n).krakel; }).pop() || '');       /* einer sitzt oben auf dem Kopf */
 
         /* Rahmen um die ganze Figur (in den Einheiten seines Roboters) */
         box = { l: -204, r: 204, o: -262, u: 268 };
@@ -436,22 +446,22 @@
         });
         s += '<div class="km-teil km-ich" style="' + ort(-200, -260, 400) + 'z-index:4"><div class="km-flug">' + R().svg(S.robot, { klasse: 'rb-idle' }) + '</div></div>';
         if (krKopf) {
-            s += '<div class="km-teil sg-crew km-kr km-kopf' + (neuer === 'Krakel' ? ' km-neuer' : '') + '" data-name="Krakel" style="' + ort(-KR_KOPF.b / 2, KR_KOPF.fuss - KR_KOPF.h, KR_KOPF.b) +
-                'z-index:5;--d:' + (kurz ? 0 : 500 + teile.length * 550) + 'ms;--vx:0%;--vy:-260%"><div class="km-flug">' + krakelBild(true) + '</div></div>';
+            s += '<div class="km-teil sg-crew km-kr km-kopf' + (neuer === krKopf ? ' km-neuer' : '') + '" data-name="' + krKopf + '" style="' + ort(-KR_KOPF.b / 2, KR_KOPF.fuss - KR_KOPF.h, KR_KOPF.b) +
+                'z-index:5;--d:' + (kurz ? 0 : 500 + teile.length * 550) + 'ms;--vx:0%;--vy:-260%"><div class="km-flug">' + krakelBild(true, krKopf) + '</div></div>';
         }
 
         m = neuer ? hol(neuer) : null;
-        text = kurz ? 'Alles läuft wieder. ' + (krKopf ? 'Krakel hat mitgeholfen!' : 'Das Team hat mitgeholfen!')
-            : (neuer === 'Krakel' ? 'Krakel hat jetzt ein Schild mit seinem Namen. Er gehört zum Team!' : neuer + ' kommt ins Team! Krakel flitzt davon.');
+        text = kurz ? 'Alles läuft wieder. ' + (krKopf ? krKopf + ' hat mitgeholfen!' : 'Das Team hat mitgeholfen!')
+            : (neuer === wer ? neuer + ' ist jetzt nett. ' + LB.figur.GAUNER[neuer].er + ' gehört zum Team!' : neuer + ' kommt ins Team! ' + wer + ' flitzt davon.');
         /* Die Namen aus kampagne.js bleiben, damit alles, was sich an die alte Feier haengt, weiter passt: Wurzel .sieg (.sg-stoer bei
            der kurzen Feier), die erste Ueberschrift <h2> sagt, was gefeiert wird ("… geschafft!" / "Störung behoben!"), jedes
            Team-Mitglied ist ein .sg-crew, Knoepfe [data-urkunde] und [data-w]. Die Reihenfolge im Bild macht das Raster (s-crew.css). */
         ortHtml = kurz ? '<div class="km-ort"><span class="ic">🔧</span>' + (g ? ' ' + LB.esc(g.n) : '') + '</div>'
-            : '<h2 class="km-ort">' + (neuer === 'Krakel' ? 'Neo-Luma leuchtet wieder!' : '<span class="ic">' + g.bild + '</span> ' + LB.esc(g.n) + ' geschafft!') + '</h2>';
+            : '<h2 class="km-ort">' + (neuer === wer ? LB.kampagne.KAPITEL[g.kapitel].ende : '<span class="ic">' + g.bild + '</span> ' + LB.esc(g.n) + ' geschafft!') + '</h2>';
         titelHtml = kurz ? '<h2 class="km-titel">Störung behoben!</h2>' : '<div class="km-titel">KOMBI-MECH!</div>';
         B.innerHTML = '<div class="sieg km' + (kurz ? ' sg-stoer km-kurz km-lang' : '') + '" style="--T:' + T + 'ms;--c3:' + LB.esc(S.robot.farben.c3 || '#29e6ff') + '"><div class="strahlen"></div>' +
             (kurz ? titelHtml + ortHtml : ortHtml + titelHtml) +
-            '<div class="km-buehne"><div class="km-figur">' + s + '</div>' + (!kurz && !krKopf ? '<div class="km-flitz">' + krakelBild(false) + '</div>' : '') + '</div>' +
+            '<div class="km-buehne"><div class="km-figur">' + s + '</div>' + (!kurz && neuer !== wer ? '<div class="km-flitz">' + krakelBild(false, wer) + '</div>' : '') + '</div>' +
             (m ? '<div class="km-neu" style="--cf:' + m.farbe + '"><div class="km-portrait">' + kopfSvg(neuer) + '</div><div class="km-nt"><b class="km-name lesetext">' + LB.esc(neuer) +
                 '</b><span class="km-spruch">' + LB.esc(m.hallo) + '</span></div></div>' : '<div class="km-neu km-leer"></div>') +
             '<p class="km-text">' + LB.esc(text) + '</p>' +
@@ -472,7 +482,7 @@
 
         function spaeter(fn, ms) { timer.push(setTimeout(function () { if (LB.app.aktuell() === 'sieg') { fn(); } }, ms)); }
         function jubelPose() { ich.classList.remove('rb-idle'); ich.classList.add('rb-jubel'); }
-        function ansage() { if (m) { LB.ton.sprich(text + ' ' + neuer + ': ' + m.hallo); } else { LB.ton.sprich(kurz ? 'Störung behoben! ' + text : text); } }
+        function ansage() { if (m) { LB.ton.sprich(text + ' ' + m.hallo); } else { LB.ton.sprich(kurz ? 'Störung behoben! ' + text : text); } }
         function ende(vonHand) {
             if (fertig) { return; }
             fertig = true; timer.forEach(clearTimeout); timer = [];
@@ -489,7 +499,7 @@
             });
             spaeter(function () { LB.ton.spiel('bumm'); }, Math.max(0, T - 60));
             spaeter(function () { jubelPose(); LB.ton.spiel('jubel'); LB.fx.konfetti(); }, T + 200);
-            if (!kurz && !krKopf) { spaeter(function () { LB.ton.spiel('puff'); }, T + 520); }
+            if (!kurz && neuer !== wer) { spaeter(function () { LB.ton.spiel('puff'); }, T + 520); }
             spaeter(ansage, T + 1000);
             if (!kurz) { spaeter(function () { LB.ton.spiel('kapsel'); LB.fx.konfetti(); }, T + 1500); }
             spaeter(function () { ende(); }, T + 2400);
@@ -511,7 +521,7 @@
     });
 
     LB.crew = {
-        liste: LISTE, svg: svg, kopfSvg: kopfSvg, dabei: dabei, sagt: sagt, hol: hol,
+        liste: LISTE, auswahl: auswahl, svg: svg, kopfSvg: kopfSvg, dabei: dabei, sagt: sagt, hol: hol,
         stilVon: stilVon, modusName: modusName, modi: gefunden, offenerModus: offenerModus, modusJetzt: modusJetzt, cfgFuer: cfgFuer,
         DOCK: DOCK, PLAN: PLAN, ZEIT: VW
     };

@@ -34,7 +34,7 @@
             '<path class="to-x to-tr to-t1" d="M-52,-50 q-10,15 0,21 q10,-6 0,-21Z"/>' +
             '<path class="to-x to-tr to-t2" d="M55,-46 q-10,15 0,21 q10,-6 0,-21Z"/>' +
             '<path class="to-x to-tr to-t3" d="M-62,-20 q-8,12 0,17 q8,-5 0,-17Z"/>';
-        return LB.figur.krakel().replace('</svg>', extra + '</svg>');
+        return LB.figur.gauner().replace('</svg>', extra + '</svg>');
     }
 
     LB.spiele.reg({

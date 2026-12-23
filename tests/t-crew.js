@@ -128,20 +128,21 @@
 
         /* 1. Die Crew */
         robos = CR.liste.filter(function (m) { return !!m.cfg; });
-        log('vier Crew-Roboter und Krakel', robos.length === 4 && CR.liste.length === 5 && !!CR.hol('Krakel') && CR.hol('Krakel').krakel === true);
+        log('zwölf Crew-Roboter und drei Gauner', robos.length === 12 && CR.liste.length === 15 && !!CR.hol('Krakel') && CR.hol('Krakel').krakel === true);
         robos.forEach(function (m) {
             R().REIHE.forEach(function (p) {
                 [].concat(m.cfg.teile[p]).forEach(function (id) { var t = R().teil(id); zahl++; if (!t || t.platz !== p) { fehl.push(m.name + ':' + id); } });
             });
         });
-        log(zahl + ' Teile der Crew geprüft, alle gibt es' + (fehl.length ? ' – fehlt: ' + fehl.join(', ') : ''), fehl.length === 0 && zahl === 52);
+        log(zahl + ' Teile der Crew geprüft, alle gibt es' + (fehl.length ? ' – fehlt: ' + fehl.join(', ') : ''), fehl.length === 0 && zahl === 156);
         R().REIHE.forEach(function (p) {
             var ids = robos.map(function (m) { return [].concat(m.cfg.teile[p])[0]; });
-            if (ids.filter(function (x, j) { return ids.indexOf(x) === j; }).length !== 4) { gleich.push(p); }
+            var n0 = p === 'kopf' || p === 'torso' ? 12 : 4; ids = ids.slice(0, n0);            /* Kopf und Koerper machen den Umriss: bei allen zwoelf anders */
+            if (ids.filter(function (x, j) { return ids.indexOf(x) === j; }).length !== n0) { gleich.push(p); }
         });
-        log('jeder der zehn Plätze ist bei allen vier ein anderes Teil' + (gleich.length ? ' – gleich: ' + gleich.join(', ') : ''), gleich.length === 0);
+        log('jeder der zehn Plätze ist bei den ersten vier ein anderes Teil, Kopf und Körper bei allen zwölf' + (gleich.length ? ' – gleich: ' + gleich.join(', ') : ''), gleich.length === 0);
         log('keiner ist der Standardroboter in anderer Farbe', robos.every(function (m) { var s = R().standard(); return R().REIHE.every(function (p) { return [].concat(m.cfg.teile[p])[0] !== [].concat(s.teile[p])[0]; }); }));
-        log('vier verschiedene Hauptfarben', robos.map(function (m) { return m.cfg.farben.c1; }).filter(function (x, j, l) { return l.indexOf(x) === j; }).length === 4);
+        log('zwölf verschiedene Hauptfarben', robos.map(function (m) { return m.cfg.farben.c1; }).filter(function (x, j, l) { return l.indexOf(x) === j; }).length === 12);
         log('Stile wie bestellt (Kora hightech/rettung, Volt elementar/gigant, Nox ninja, Terra baustelle/dino)', [['Kora', 'hightech rettung'], ['Volt', 'elementar gigant'], ['Nox', 'ninja'], ['Terra', 'baustelle dino']].every(function (x) {
             return R().REIHE.every(function (p) { return [].concat(CR.hol(x[0]).cfg.teile[p]).every(function (id) { return x[1].split(' ').indexOf(R().teil(id).st) >= 0; }); });
         }));

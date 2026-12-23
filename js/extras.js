@@ -493,7 +493,7 @@
             alle.filter(function (x) { return x.ziel && X.besitz.indexOf(x.id) < 0; }).forEach(function (x) {
                 var f = LB.show.fort(x), k = LB.el('button', { class: 'karte ex-karte ex-ziel ex-k-' + A.art, 'aria-label': x.n, 'data-ziel': x.id },
                     bild(x) + '<span class="ex-stand">' + f.bild + ' ' + f.ist + ' / ' + f.soll + '</span><span class="ex-balken"><i style="width:' + Math.round(100 * f.ist / f.soll) + '%"></i></span>');
-                k.addEventListener('click', function () { LB.ton.spiel('ziel'); LB.fx.ruettel(k); LB.fx.sag(LB.show.erreicht(x) ? 'Geschafft! Nach dem nächsten Einsatz ist es da!' : LB.show.hinweis(x), { dauer: 2600 }); });
+                k.addEventListener('click', function () { LB.ton.spiel('ziel'); LB.fx.ruettel(k); if (LB.show.erreicht(x)) { LB.fx.sag('Geschafft! Nach dem nächsten Einsatz ist es da!', { dauer: 2600 }); } else { LB.fx.sag(LB.show.hinweis(x), { dauer: 2600, sprich: false }); LB.ton.sprich(LB.show.gesprochen(x)); } });
                 el.appendChild(k);
             });
         });
@@ -857,7 +857,7 @@
                 var n = setzeName(text);
                 zahl.name += 1; o.remove(); wurzel.classList.remove('tippt'); malSchild();
                 LB.ton.spiel('einrasten'); LB.fx.funkenAn(schild, null, 12);
-                if (n) { nr = 1; malFig(POSEN[1]); LB.fx.sag('Hallo, ' + n + '!', { dauer: 2200 }); }
+                if (n) { nr = 1; malFig(POSEN[1]); LB.fx.sag('Hallo, ' + n + '!', { dauer: 2200, sprich: false }); LB.ton.sprich('Hallo!');       /* der Name steht da; Pikos Stimme kennt ihn nicht */ }
             });
             wurzel.appendChild(o); wurzel.classList.add('tippt'); mal();
         }

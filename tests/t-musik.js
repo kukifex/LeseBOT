@@ -9,8 +9,8 @@
 (function () {
     'use strict';
     var LB = window.LB, RATE = 44100, ALLE = ['hangar', 'werkstatt', 'hoehle', 'nebel', 'himmel', 'stern', 'spass', 'tor', 'sieg', 'nacht',
-        'hangar-funk', 'hangar-strand', 'hangar-pixel', 'spass-rock', 'spass-pixel', 'spass-huepf', 'spass-dach', 'lese-sofa', 'lese-wueste', 'lese-wellen', 'lese-uhrwerk', 'tor-jagd'];
-    var GEBIETE = ['werkstatt', 'hoehle', 'nebel', 'himmel', 'stern'], schritte = [], durch = false;
+        'hangar-funk', 'hangar-strand', 'hangar-pixel', 'spass-rock', 'spass-pixel', 'spass-huepf', 'spass-dach', 'lese-sofa', 'lese-wueste', 'lese-wellen', 'lese-uhrwerk', 'tor-jagd'].concat(LB.fernwelt.GEBIETE.map(function (g) { return g.id; }));
+    var GEBIETE = LB.kampagne.GEBIETE.map(function (g) { return g.id; }), schritte = [], durch = false;
     if (!LB.musik) { document.write('<script src="js/mod/musik.js"><\/script>'); }      /* solange die Datei noch nicht in dev.html steht */
 
     function log(t, ok) {
@@ -80,7 +80,7 @@
         log('Lese-Runde je Gebiet: ' + erg.join(' '), ok);
         log('in der Lese-Runde: Pegel ' + z.pegel + ' (halb von ' + W.basis + '), Melodie ' + (z.melodie ? 'an' : 'aus'), nah(z.pegel, W.basis * W.lesen) && !z.melodie && z.lesen);
         /* Nach dem fuenften Gebiet nennt die Geschichte reihum ein Gebiet (Stoerung): die Musik folgt ihr wie die Kulisse */
-        K.gebiet = 5; var altSt = K.stoerungen, sollOk = true, verschieden = {}, altFn = LB.kampagne.aktuell; erg = [];
+        K.gebiet = GEBIETE.length; var altSt = K.stoerungen, sollOk = true, verschieden = {}, altFn = LB.kampagne.aktuell; erg = [];
         [0, 1, 2, 3, 4, 5].forEach(function (i) {
             var g, j;
             K.stoerungen = i; schirm('hangar'); j = schirm('kran', 'lesen'); g = LB.kampagne.aktuell();

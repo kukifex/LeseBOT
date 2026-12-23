@@ -1,0 +1,38 @@
+/* Kapitel 2 und 3 (js/fernwelt.js): Kulissen der Lese-Runden, Farben am Tor, Kartenseiten.
+   Kulisse = die Zeichnung des Gebiets (--kulisse setzt kampagne.js am <body>), dunkel ueberzogen: helle Schrift bleibt gut lesbar. */
+body.gebiet-fern .rd { background: linear-gradient(rgba(9, 13, 32, .74), rgba(9, 13, 32, .6) 60%, rgba(9, 13, 32, .5)), var(--kulisse) center bottom / cover no-repeat, #12183a; }
+body.gebiet-fern .rd::after { box-shadow: inset 0 0 80px var(--rand, rgba(120, 190, 255, .3)); }
+body.gebiet-eis { --rand: rgba(140, 220, 255, .38); } body.gebiet-dschungel { --rand: rgba(110, 220, 110, .3); } body.gebiet-tiefsee { --rand: rgba(40, 200, 230, .34); }
+body.gebiet-wueste { --rand: rgba(255, 200, 110, .34); } body.gebiet-vulkan { --rand: rgba(255, 100, 40, .38); } body.gebiet-burg { --rand: rgba(150, 190, 255, .3); }
+body.gebiet-pirat { --rand: rgba(90, 210, 255, .32); } body.gebiet-spuk { --rand: rgba(160, 110, 255, .38); } body.gebiet-pokal { --rand: rgba(255, 210, 70, .32); } body.gebiet-drache { --rand: rgba(255, 90, 90, .34); }
+
+/* Tor */
+.to-g-eis { --t1: #8fd0f2; --t2: #3f7fae; --glow: rgba(160, 230, 255, .55); }
+.to-g-dschungel { --t1: #5f9a4a; --t2: #2c5a30; --glow: rgba(150, 240, 110, .45); }
+.to-g-tiefsee { --t1: #2f8fa8; --t2: #114a66; --glow: rgba(60, 220, 240, .45); }
+.to-g-wueste { --t1: #d2a04a; --t2: #7d5520; --glow: rgba(255, 210, 120, .5); }
+.to-g-vulkan { --t1: #9a3a30; --t2: #4a1620; --glow: rgba(255, 110, 40, .6); }
+.to-g-burg { --t1: #8a6a44; --t2: #4d3720; --glow: rgba(255, 220, 150, .42); }
+.to-g-pirat { --t1: #a5673c; --t2: #5a331a; --glow: rgba(80, 210, 255, .45); }
+.to-g-spuk { --t1: #5d4b96; --t2: #2a2050; --glow: rgba(125, 255, 176, .42); }
+.to-g-pokal { --t1: #d6a21e; --t2: #6f4a08; --glow: rgba(255, 225, 90, .55); }
+.to-g-drache { --t1: #b03a34; --t2: #561420; --glow: rgba(255, 180, 70, .55); }
+
+/* Karte: jedes Kapitel ein eigener Himmel, Blaettern zwischen den Seiten, Fund auf halbem Weg */
+.karte-s.wl.wl-k2 { background: linear-gradient(#0a0520, #2a1260 46%, #54308f 80%, #1c1238); }
+.karte-s.wl.wl-k3 { background: linear-gradient(#1c0a10, #4a1c3a 46%, #8a4a3a 80%, #2a1420); }
+.wl-blatt { position: absolute; bottom: 6px; z-index: 6; width: 74px; height: 74px; font-size: 32px; }
+.wl-vorige { left: 6px; } .wl-naechste { right: 6px; }
+.ka-punkte i.fund { position: relative; }
+.ka-punkte i.fund::after { content: "🎁"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -56%); font-size: 21px; font-style: normal; line-height: 1; }
+.wl-ort .ka-punkte { width: 232px; gap: 3px; }
+
+/* Bildschirm "Team" mit vielen Leuten: Reihen, die umbrechen */
+.cw-viele .cw-reihe { flex-wrap: wrap; align-content: center; gap: 6px 2px; }
+.cw-viele .cw-mit { flex: 0 1 14%; height: 48%; } .cw-viele .cw-mit.cw-ich { height: 48%; flex-basis: 16%; } .cw-viele .cw-mit.cw-kr { height: 40%; flex-basis: 12%; }
+.cw-voll .cw-mit, .cw-voll .cw-mit.cw-ich { flex-basis: 11.6%; height: 47%; } .cw-voll .cw-mit.cw-kr { flex-basis: 11.6%; height: 36%; }
+.cw-viele .cw-name { padding: 0 9px; border-width: 3px; font-size: calc(24px * var(--lesefaktor)); }
+@media (orientation: portrait) {
+    .cw-viele .cw-mit, .cw-viele .cw-mit.cw-ich { flex-basis: 24%; height: 31%; } .cw-viele .cw-mit.cw-kr { flex-basis: 24%; height: 24%; }
+    .cw-voll .cw-mit, .cw-voll .cw-mit.cw-ich { flex-basis: 23.5%; height: 23%; } .cw-voll .cw-mit.cw-kr { flex-basis: 23.5%; height: 19%; }
+}

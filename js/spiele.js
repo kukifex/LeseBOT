@@ -150,11 +150,18 @@
            (das Ohr sagt sie jederzeit). Die Uhren fuer Wiederholen und Hilfe laufen erst, wenn die Ansage vorbei ist (ab): Denkzeit ist
            die Zeit, in der niemand redet. */
         R.start = function () {
-            var satz = '';
+            var satz = '', intro = opt.intro || '', schon = !!S.gesehen[opt.spiel], neu = intro, wer;
             function ab() { ruhe = LB.jetzt() + 3000; }
             opt.neu(R);
             try { satz = (LB.kampagne && LB.kampagne.spruch && LB.kampagne.spruch()) || ''; } catch (e) { satz = ''; }
-            if (opt.intro && !S.gesehen[opt.spiel]) { S.gesehen[opt.spiel] = 1; R.spaeter(function () { LB.fx.sag(opt.intro, { dauer: 4200 }); ab(); }, 500); }
+            /* Treibt inzwischen ein anderer Gauner sein Unwesen (Kapitel 2, 3), gilt die Einleitung ihm; wer das Spiel schon kennt, hoert davon nur den ersten Satz */
+            if (intro && !opt.fest && LB.figur && LB.figur.text) { neu = LB.figur.text(intro); }
+            if (neu !== intro) {
+                wer = opt.spiel + '-' + LB.kampagne.gauner();
+                if (schon && !S.gesehen[wer]) { satz = /^[^.!?]*[.!?]/.exec(neu)[0]; }
+                S.gesehen[wer] = 1;
+            }
+            if (intro && !schon) { S.gesehen[opt.spiel] = 1; R.spaeter(function () { LB.fx.sag(neu, { dauer: 4200 }); ab(); }, 500); }
             else if (satz && anleitung) {
                 beruehrt = false;
                 R.spaeter(function () { LB.fx.sag(satz, { dauer: 3200 }); }, 500);
@@ -377,7 +384,7 @@
             if (k.dataset.zu) {
                 var s = hol(k.dataset.zu), t = s.braucht ? LB.robot.teil(s.braucht) : null;
                 LB.fx.ruettel(k); LB.ton.spiel('ziel');
-                return LB.fx.sag(t ? 'Dafür brauchst du: ' + t.n : 'Das kommt später!');
+                return LB.fx.sag(t ? 'Dafür brauchst du: | ' + t.n : 'Das kommt später!');
             }
             if (k.dataset.id) {
                 var sp = hol(k.dataset.id);

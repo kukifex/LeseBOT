@@ -92,11 +92,11 @@
 
     /* ---------- Sprache 1: Pikos eingebaute Stimme ----------
        Fertig gesprochene Saetze und Woerter in stimme/s*.bin (MP3 hintereinander), Verzeichnis in stimme/index.js: LB.clips = { b: Dateien, k: Schluessel, n: Laengen }.
-       Erzeugt von tools/stimme/ (computererzeugt mit Supertonic 3). Ein Text wird nach . ! ? : in Saetze geteilt; fehlt einer davon, spricht das Geraet den ganzen Text.
+       Erzeugt von tools/stimme/ (computererzeugt mit Supertonic 3). Ein Text wird nach . ! ? : in Saetze geteilt, dazu an jedem | ('Ich bin | Misa!', der Strich wird nie gezeigt); fehlt einer davon, spricht das Geraet den ganzen Text.
        einstellungen.stimme: '' = eingebaute Stimme, 'geraet' = beste Stimme des Geraets, sonst voiceURI einer Stimme des Geraets. */
     var verz = null, buendel = {}, fertigeTeile = {}, fertigeReihe = [], sprechLauf = 0, quellen = [], redetBis = 0, ohneClip = [];
     function schluessel(t) { return t.toLowerCase().replace(/[-–—]/g, ' ').replace(/[^a-zäöüß0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
-    function saetze(t) { return String(t).replace(/([.!?:…])\s+/g, '$1\n').split('\n').map(schluessel).filter(Boolean); }
+    function saetze(t) { return String(t).replace(/([.!?:…])\s+/g, '$1\n').replace(/\|/g, '\n').split('\n').map(schluessel).filter(Boolean); }
     function verzeichnis() {
         var C = LB.clips;
         if (!C) { return null; }
@@ -196,6 +196,7 @@
         sprichGeraet(text);
     }
     function sprichGeraet(text) {
+        text = String(text).replace(/\s*\|\s*/g, ' ');
         var warte = Date.now() - abgebrochen < 120 ? 120 : 0;       /* direkt nach einem Abbruch verschluckt das iPad den Anfang des naechsten Satzes */
         if (!window.speechSynthesis) { return; }
         if (warte) { var lauf = sprechLauf; return setTimeout(function () { if (lauf === sprechLauf) { sprichJetzt(text); } }, warte); }
@@ -277,11 +278,12 @@
     /* Sprechblase von Piko: Text sichtbar, auf Wunsch gesprochen */
     function sag(text, opt) {
         opt = opt || {};
-        var alt = document.querySelector('.fx-blase'); if (alt) { alt.remove(); }
+        var wer, alt = document.querySelector('.fx-blase'); if (alt) { alt.remove(); }
         var b = LB.el('div', { class: 'fx-blase' + (opt.gross ? ' gross' : '') }, '<span class="piko">🤖</span><span class="txt"></span>');
-        b.querySelector('.txt').textContent = text;
+        b.querySelector('.txt').textContent = String(text).replace(/\s*\|\s*/g, ' ');
         if (LB.figur) { b.querySelector('.piko').innerHTML = LB.figur.piko(); }
-        if (LB.figur && /Krakel/.test(text)) { b.insertBefore(LB.el('span', { class: 'krk' }, LB.figur.krakel('kr-frech')), b.querySelector('.txt')); }     /* wer ist gemeint? */
+        wer = LB.figur && /Krakel|Kritzel|Knurps/.exec(text);
+        if (wer) { b.insertBefore(LB.el('span', { class: 'krk' }, LB.figur.krakel(((LB.stand.kampagne || {}).crew || []).indexOf(wer[0]) >= 0 ? 'kr-freund' : 'kr-frech', wer[0])), b.querySelector('.txt')); }     /* wer ist gemeint? */
         if (document.querySelector('.rd')) { b.classList.add('oben'); }   /* in Lese-Runden direkt unter der Kopfzeile, nie ueber dem Spielfeld-Text unten */
         document.body.appendChild(b);
         if (opt.sprich !== false) { sprich(text); }

@@ -35,6 +35,7 @@
 
     /* Ein Name als { teile: [Silben-Texte], ende } */
     function text(n) { return n.teile.join('') + (n.ende || ''); }
+    function roh(n) { return n.teile.join('-') + (n.ende ? '+' + n.ende : ''); }           /* 'mi-sa+n': so steht er im Vorrat der Stimme */
     function zufallsName(vorrat, laenge, ende, fest, rnd) {
         var t, teile, i, x, wo;
         for (t = 0; t < 60; t++) {
@@ -68,11 +69,59 @@
         if (ziel.ende) { enden().forEach(function (e) { if (e !== ziel.ende) { dazu(ziel.teile, e); } }); }
         return aus;
     }
+    /* Pikos eingebaute Stimme kennt einen festen Vorrat an Namen (LB.clips.namen). Was gesprochen wird, kommt daraus: das Ziel immer,
+       bei 'stimme' auch die beiden anderen. Mit der Stimme des Geraets (oder ohne Vorrat) gibt es jeden Namen. */
+    var vorratAus = null, vorratListe = [];
+    function gesprochen() {
+        var C = LB.clips;
+        if (!C || !C.namen || !LB.ton.eingebaut()) { return null; }
+        if (vorratAus !== C) {
+            vorratAus = C;
+            vorratListe = C.namen.split('|').map(function (r) { var t = r.split('+'); return { teile: t[0].split('-'), ende: t[1] || '' }; });
+        }
+        return vorratListe.filter(function (x) { return geht(text(x)); });
+    }
+    function abstand(a, b) {           /* 1 = eine Silbe oder das Ende ist anders */
+        if (a.teile.length !== b.teile.length) { return 9; }
+        return a.teile.reduce(function (n, s, i) { return n + (s === b.teile[i] ? 0 : (s.slice(0, -1) === b.teile[i].slice(0, -1) || s.slice(-1) === b.teile[i].slice(-1) ? 1 : 2)); }, 0) + (a.ende === b.ende ? 0 : 1);
+    }
+    function bauGesprochen(P, S, stufe, anzahl, gesperrt, alle, rnd) {
+        var L, fest, ziel, k, da = {}, andere = [], i, n = stufe >= 3 ? 3 : 2, w = rnd || LB.rnd;
+        L = P.filter(function (x) { return stufe === 4 ? !!x.ende : (!x.ende && x.teile.length === n); });
+        if (L.length < 8) { L = P.filter(function (x) { return !x.ende && x.teile.length === 2; }); }
+        for (i = 0; i < 14 && !ziel; i++) {
+            fest = LB.lernen.zieh(S.map(function (s) { return { id: 'nm-' + s.text, text: s.text, g: s.g }; }), gesperrt, rnd);
+            k = fest && L.filter(function (x) { return x.teile.indexOf(fest.text) >= 0 && !zuletzt[text(x)]; });
+            ziel = k && k.length ? LB.wahl(k, rnd) : null;
+        }
+        if (!ziel) { return null; }
+        da[text(ziel)] = 1;
+        if (alle) {                    /* alle drei sprechen: Nachbarn aus dem Vorrat, je Stufe naeher */
+            L = LB.misch(L.filter(function (x) { return !da[text(x)]; }), rnd).map(function (x) { return { x: x, d: abstand(x, ziel) + (stufe === 1 ? w() * 6 : 0) }; });
+            L.sort(function (a, b) { return a.d - b.d; });
+            andere = L.slice(0, anzahl - 1).map(function (x) { return x.x; });
+        } else {
+            andere = nahe(ziel, S, rnd).slice(0, stufe >= 2 ? anzahl - 1 : 1);
+            andere.forEach(function (x) { da[text(x)] = 1; });
+            LB.misch(L, rnd).forEach(function (x) { if (andere.length < anzahl - 1 && !da[text(x)]) { da[text(x)] = 1; andere.push(x); } });
+        }
+        if (andere.length < anzahl - 1) { return null; }
+        zuletzt[text(ziel)] = 1;
+        return fertig(ziel, andere, fest, rnd);
+    }
+    var zuletzt = {};                  /* Ziele dieser Sitzung: kein Name zweimal */
+    function fertig(ziel, andere, fest, rnd) {
+        return {
+            ziel: gross(text(ziel)), silbe: fest.text, item: fest.id,
+            namen: LB.misch([{ t: gross(text(ziel)), r: roh(ziel), ok: true }].concat(andere.map(function (a) { return { t: gross(text(a)), r: roh(a), ok: false }; })), rnd)
+        };
+    }
     /* Eine Aufgabe: { ziel: 'Milo', silbe: 'mi', namen: [{ t, ok }] } oder null */
-    function bau(stufe, anzahl, gesperrt, rnd) {
-        var S = silben(), fest, ziel, andere = [], n = stufe >= 3 ? 3 : 2, E = stufe >= 4 ? enden() : [], ende = E.length ? E : null, da = {}, x, i, t;
+    function bau(stufe, anzahl, gesperrt, rnd, alle) {
+        var P = gesprochen(), gut, S = silben(), fest, ziel, andere = [], n = stufe >= 3 ? 3 : 2, E = stufe >= 4 ? enden() : [], ende = E.length ? E : null, da = {}, x, i, t;
         if (stufe === 4) { n = (rnd || LB.rnd)() < 0.5 ? 2 : 3; }
         if (S.length < 6) { return null; }
+        if (P) { gut = bauGesprochen(P, S, stufe, anzahl, gesperrt, alle, rnd); if (gut) { return gut; } zuletzt = {}; }
         for (i = 0; i < 12 && !ziel; i++) {
             fest = LB.lernen.zieh(S.map(function (s) { return { id: 'nm-' + s.text, text: s.text, g: s.g }; }), gesperrt, rnd);
             ziel = zufallsName(S, n, ende, fest, rnd);
@@ -88,10 +137,7 @@
             if (t && !da[t]) { da[t] = 1; andere.push(x); }
         }
         if (andere.length < anzahl - 1) { return null; }
-        return {
-            ziel: gross(text(ziel)), silbe: fest.text, item: fest.id,
-            namen: LB.misch([{ t: gross(text(ziel)), ok: true }].concat(andere.map(function (a) { return { t: gross(text(a)), ok: false }; })), rnd)
-        };
+        return fertig(ziel, andere, fest, rnd);
     }
 
     /* ---------- Stufe ---------- */
@@ -128,7 +174,7 @@
     LB.spiele.reg({
         id: 'namen', art: 'lesen', n: 'Roboter-Appell', bild: '📛', ab: 1,
         bereit: function () { return silben().length >= 6 && !!bau(1, 4, {}); },
-        intern: { silben: silben, bau: bau, nahe: nahe, geht: geht, NICHT: NICHT, stand: stand, merke: merke, jetzt: function () { return blick ? blick() : null; } },
+        intern: { silben: silben, gesprochen: gesprochen, bau: bau, nahe: nahe, geht: geht, NICHT: NICHT, stand: stand, merke: merke, jetzt: function () { return blick ? blick() : null; } },
         start: function (B) {
             if (silben().length < 6) {
                 B.innerHTML = '<div class="hinweis"><div class="gross">🔤</div><p>Es sind noch zu wenige Buchstaben freigegeben.</p>' +
@@ -147,7 +193,7 @@
                 if (R.nr === 0 && st > 1) { st -= 1; }                       /* leicht anfangen */
                 art = !stimmeDa() ? 'schild' : (R.nr % 2 === 1 ? 'stimme' : 'ruf');
                 n = art === 'stimme' ? 3 : 4;
-                auf = bau(st, n, gesperrt) || bau(1, n, {});
+                auf = bau(st, n, gesperrt, null, art === 'stimme') || bau(1, n, {}, null, art === 'stimme');
                 if (!auf) { return R.ende(); }
                 gesperrt[auf.item] = 1; zu = false; wahl = -1;
                 a = LB.lernen.eigene({
@@ -216,11 +262,11 @@
                     k.classList.add('da');
                     k.querySelector('.nm-schild').className = 'nm-schild lesetext'; k.querySelector('.nm-schild').textContent = auf.ziel;
                     k.querySelector('svg').setAttribute('class', 'rb rb-jubel');
-                    merke(R.geschafft(a, k, { zeichen: ['📛', '✨', '⭐'], lob: 'Hier! Ich bin ' + auf.ziel + '!', pause: 2300 }));
+                    merke(R.geschafft(a, k, { zeichen: ['📛', '✨', '⭐'], lob: 'Hier! Ich bin | ' + auf.ziel + '!', pause: 2300 }));
                     return;
                 }
                 k.classList.add('nein');
-                hilfe = R.fehl(a, k, art === 'stimme' ? 'Nein, ich heiße anders!' : 'Nein! Ich bin ' + name + '!', ['❓', '💨']);
+                hilfe = R.fehl(a, k, art === 'stimme' ? 'Nein, ich heiße anders!' : 'Nein! Ich bin | ' + name + '!', ['❓', '💨']);
                 R.spaeter(function () {
                     k.classList.remove('nein', 'an'); k.classList.add('aus'); k.disabled = true; zu = false; wahl = -1; nimm.classList.add('leer');
                     if (hilfe) { zeigeHilfe(); } else if (art === 'ruf') { wennStill(0); }

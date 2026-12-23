@@ -3,6 +3,7 @@
 (function () {
     'use strict';
     var LB = window.LB;
+    function gebietName(id) { var g = LB.kampagne && LB.kampagne.GEBIETE.filter(function (x) { return x.id === id; })[0]; return g ? g.n : id; }
     var TAG = 86400000;
 
     function median(a) {
@@ -414,7 +415,7 @@
             [G.tage, 'Spieltage'], [G.sitzungen, 'Sitzungen'], [min(ges) + ' min', 'Spielzeit'], [G.tage ? min(ges / G.tage) + ' min' : '–', 'je Spieltag'],
             [G.lesemomente, 'Lesemomente'], [pz(quote(G.selbst, G.lesemomente)), 'beim ersten Griff'], [G.rundenLesen, 'Lese-Runden'], [G.rundenSpass, 'Spaß-Runden'],
             [(r.stand ? r.stand.besitz + ' / ' + r.stand.vonTeilen : G.teile), 'Teile'], [G.umbauten, 'Umbauten'],
-            [r.stand ? (r.stand.gebiet + ' / 5') : '–', 'Gebiete geschafft'], [r.stand ? r.stand.lesbareWoerter : '–', 'lesbare Wörter'],
+            [r.stand ? (r.stand.gebiet + ' / ' + (LB.kampagne ? LB.kampagne.GEBIETE.length : 15)) : '–', 'Gebiete geschafft'], [r.stand ? r.stand.lesbareWoerter : '–', 'lesbare Wörter'],
             [r.bau ? r.bau.effektiv + ' / 4' : '–', 'Wortbau-Stufe'], [r.faellig ? r.faellig.heute : '–', 'heute fällig']
         ].map(function (k) { return '<div class="st-kachel"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
 
@@ -542,7 +543,7 @@
         s += '<h3>Baukasten: Plätze</h3>' + tab(['Platz', 'Umbauten'], rang(r.plaetze, PN));
         s += '<h3>Gewählte Baupläne nach Stil</h3>' + tab(['Stil', 'gewählt'], rang(r.bauplaene, LB.robot.STILE));
         s += '<h3>Angetippte gesperrte Teile nach Stil (was er haben will)</h3>' + tab(['Stil', 'angetippt'], rang(r.wuensche, LB.robot.STILE));
-        s += '<h3>Geschichte</h3>' + tab(['Tag', 'Gebiet geschafft'], r.gebiete.map(function (x) { return [datum(x.t), LB.esc(x.gebiet)]; }));
+        s += '<h3>Geschichte</h3>' + tab(['Tag', 'Gebiet geschafft'], r.gebiete.map(function (x) { return [datum(x.t), LB.esc(gebietName(x.gebiet))]; }));
         s += '<h3>Stufenwechsel</h3>' + tab(['Tag', 'Spiel', 'von', 'nach'], r.stufenwechsel.map(function (x) { return [datum(x.t), LB.esc(spielName(x.spiel)), stufenName(x.von), stufenName(x.nach)]; }));
         s += moduleHtml(r);
         s += '<h3>Weitere Ereignisse</h3>' + tab(['Ereignis', 'Anzahl'], rang(r.sonst));

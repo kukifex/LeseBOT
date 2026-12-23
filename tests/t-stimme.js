@@ -26,7 +26,8 @@
         gruppe('Tagesauftrag', LB.spiele.lesespiele().map(function (g) { return 'Tagesauftrag: Schaff heute einen Einsatz bei ' + g.n + '!'; }), 2);
         gruppe('Lob und Ansagen', ['Super!', 'Perfekt!', 'Fast!', 'Noch mal!', 'Mission geschafft!', 'Neues Teil! Tipp es an.', 'Ein Extra!', 'Hallo! Ich bin Piko. Dein Roboter wartet auf dich!', 'Dein Roboter lädt jetzt auf. Bis morgen!']);
         /* Verhalten */
-        pruef('ein erfundener Name bleibt beim Gerät', !LB.ton.teileFuer('Hallo, Mimolu!'));
+        pruef('was es nicht gibt, bleibt beim Gerät', !LB.ton.teileFuer('Hallo, Xaverbert!'));
+        pruef('Strich trennt: „Ich bin | Mama“ ist zwei Clips', (LB.ton.teileFuer('Ich bin | Mama!') || []).length === 2);
         pruef('ohne Gerätestimme gilt: es gibt eine Stimme', LB.ton.hatStimme() === true);
         S.einstellungen.stimme = 'geraet'; pruef('Eltern wählen die Gerätestimme: eingebaute aus', !LB.ton.eingebaut()); S.einstellungen.stimme = '';
         LB.ton.sprich('Uhr'); pruef('gilt sofort als „redet“', LB.ton.redet()); LB.ton.still(); pruef('still() beendet es', !LB.ton.redet());

@@ -353,7 +353,7 @@
                 if (LB.jetzt() - ruhe > 28000) { ruhe = LB.jetzt(); LB.fx.sag('Womit fängt es an? Tippe es an. Oder tippe: Weiß ich nicht.', { dauer: 3600 }); }
             }, 1000);
             neu(); zu = true;
-            spaeter(function () { LB.fx.sag('Krakel stört den Funk! Schau das Bild an. Womit fängt es an?', { dauer: 4200 }); zu = false; seit = ruhe = LB.jetzt(); }, 500);
+            spaeter(function () { LB.fx.sag(LB.figur.text('Krakel stört den Funk! Schau das Bild an. Womit fängt es an?'), { dauer: 4200 }); zu = false; seit = ruhe = LB.jetzt(); }, 500);
             /* fuer Tests: das gerade gefragte Zeichen */
             LB.check.jetzt = function () { return tot ? null : { q: q, wort: wort, zu: zu, n: P.n(), P: P }; };
             return function () { tot = true; clearInterval(wache); uhren.forEach(clearTimeout); if (nachEnde) { nachEnde(); } };

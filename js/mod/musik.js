@@ -318,9 +318,122 @@
                 m: 'A4 . C5 E5 . D5 C5 .|A5 - E5 . C5 . E5 .|F5 . A5 F5 . E5 C5 .|E5 - G#5 . B5 - - .|' +
                    'C6 . B5 A5 . E5 A5 .|F5 . A5 D6 . C6 A5 .|A5 . G5 F5 . C5 F5 .|E5 - B4 - G#4 - E5 .' },
             perc: { b: 'x.......x.x.....', t: '..o.o.o...o.o.o.', s: '............x.xo' }
+        },
+        /* ===== Kapitel 2 und 3 (fernwelt.js): je Gebiet ein Stueck, gleiche id ===== */
+        /* Eis-Planet: Eiskristalle, klingelnd. D-Dur, 84 */
+        eis: {
+            tonart: 'D-Dur', leiter: 'D E F# G A B C#', bpm: 82, takt: 16, teiler: 4, laut: 1.1,
+            akk: 'D|A|Bm|G|D|A|G|D', echo: { zeit: 3, rueck: 0.36, nass: 0.4 },
+            pad: { form: 'sine', laut: 0.045, an: 0.5, tief: 54 },
+            bass: { form: 'warm', laut: 0.12, kurz: 0.8, tief: 38, m: '1.....5...1.....' },
+            arp: { form: 'sine', laut: 0.03, okt: 2, kurz: 0.8, glocke: true, nach: 0.4, m: '0.1.2...1.2.0...' },
+            lead: { form: 'sine', laut: 0.085, kurz: 1, an: 0.004, glocke: true, nach: 0.5,
+                m: 'F#5 . A5 . D6 . A5 .|E5 . A5 . C#6 . . .|D6 . B5 . F#5 . B5 .|G5 . B5 . D6 . . .|' +
+                   'A5 . F#5 . D5 . F#5 .|E5 . C#5 . A4 . E5 .|G5 . B5 A5 G5 . D5 .|F#5 . D5 . . . A4 .' },
+            perc: { r: '....o.......o...', h: 'o...o...o...o...' }
+        },
+        /* Dino-Dschungel: Trommeln, tapsig. G-Dur, 102 */
+        dschungel: {
+            tonart: 'G-Dur', leiter: 'G A B C D E F#', bpm: 102, takt: 16, teiler: 4, laut: 1.1,
+            akk: 'G|G|C|G|Em|C|D|G',
+            pad: { form: 'triangle', laut: 0.03, an: 0.1, tief: 55 },
+            bass: { form: 'warm', laut: 0.16, kurz: 0.6, tief: 43, m: '1..1..5.1..1..3.' },
+            lead: { form: 'triangle', laut: 0.1, kurz: 0.7, an: 0.01, bieg: 1,
+                m: 'D5 . B4 D5 G5 . D5 .|B4 . D5 . G4 . . .|E5 . C5 E5 G5 . E5 .|D5 . B4 . D5 . . .|' +
+                   'G5 . E5 G5 B5 . G5 .|E5 . G5 E5 C5 . E5 .|F#5 . A5 F#5 D5 . F#5 .|G5 . D5 B4 G4 . . .' },
+            perc: { b: 'x..x..x...x.....', t: '......o.x.o.x.oo', w: '..o...o...o...o.' }
+        },
+        /* Tiefsee-Stadt: schwebend, wie unter Wasser. e-Moll im Zwoelfachtel, 60 */
+        tiefsee: {
+            tonart: 'e-Moll', leiter: 'E F# G A B C D', bpm: 63, takt: 12, teiler: 3, laut: 1.1,
+            akk: 'Em|C|G|D|Em|C|Am|B5', echo: { zeit: 3, rueck: 0.4, nass: 0.4 },
+            pad: { form: 'sine', laut: 0.06, an: 0.8, ab: 0.6, tief: 52 },
+            bass: { form: 'warm', laut: 0.12, kurz: 0.95, tief: 40, m: '1-----5-----' },
+            arp: { form: 'sine', laut: 0.035, okt: 1, kurz: 0.9, m: '0.1.2.2.1.0.' },
+            lead: { form: 'sine', laut: 0.09, kurz: 0.95, an: 0.04, bieg: 1,
+                m: 'B5 - - G5 - - E5 - - - - -|G5 - - E5 - - C5 - - E5 - -|D5 - - G5 - - B5 - - - - -|A5 - - F#5 - - D5 - - - - -|' +
+                   'E5 - - G5 - - B5 - - G5 - -|C6 - - B5 - - G5 - - E5 - -|A5 - - C6 - - A5 - - E5 - -|F#5 - - - - - B4 - - - - -' },
+            perc: { b: 'o...........' }
+        },
+        /* Wuesten-Planet: Karawane mit Schellen. d-Moll harmonisch, 96 */
+        wueste: {
+            tonart: 'd-Moll', leiter: 'D E F G A Bb C#', bpm: 94, takt: 16, teiler: 4, laut: 1.1,
+            akk: 'D5|D5|Gm|D5|Bb|Gm|A|D5',
+            pad: { form: 'triangle', laut: 0.035, an: 0.3, tief: 50 },
+            bass: { form: 'warm', laut: 0.15, kurz: 0.7, tief: 38, m: '1..1..1.5..5..1.' },
+            lead: { form: 'triangle', laut: 0.1, kurz: 0.85, an: 0.02, bieg: 1,
+                m: 'D5 . E5 F5 E5 D5 C#5 D5|A5 - . F5 A5 - . .|Bb5 . A5 G5 . F5 G5 .|A5 - F5 . D5 - . .|' +
+                   'F5 . D5 F5 Bb5 . A5 G5|G5 . Bb5 A5 G5 F5 E5 .|E5 . C#5 E5 A5 . G5 E5|F5 E5 D5 . D5 - . .' },
+            perc: { b: 'x.....x.x.......', w: '....o..o....o..o', r: 'o.o.o.o.o.o.o.o.' }
+        },
+        /* Feuer-Vulkan: brodelnd, mutig. c-Moll, 118 */
+        vulkan: {
+            tonart: 'c-Moll', leiter: 'C D Eb F G Ab Bb', bpm: 118, takt: 16, teiler: 4, laut: 1.1,
+            akk: 'Cm|Cm|Ab|Bb|Cm|Fm|Ab|G5',
+            pad: { form: 'warm', laut: 0.03, an: 0.05, tief: 48 },
+            bass: { form: 'warm', laut: 0.16, kurz: 0.6, tief: 36, m: '1.1...1.1.1.5.8.' },
+            lead: { form: 'square', laut: 0.045, kurz: 0.75, an: 0.008,
+                m: 'G5 . Eb5 . C5 . Eb5 F5|G5 - . Bb5 G5 - . .|Ab5 . G5 Eb5 C5 . Eb5 .|F5 . D5 F5 Bb5 - . .|' +
+                   'C6 . Bb5 G5 Eb5 . G5 .|F5 . Ab5 G5 F5 . C5 .|Eb5 . Ab5 . C6 . Bb5 Ab5|G5 - D5 . G4 - . .' },
+            perc: { k: 'x.....x.x.......', t: '............x.oo', h: '..o...o...o...o.' }
+        },
+        /* Ritterburg: Hoftanz mit Floete. F-Dur, 112 */
+        burg: {
+            tonart: 'F-Dur', leiter: 'F G A Bb C D E', bpm: 110, takt: 12, teiler: 4, laut: 1.1,
+            akk: 'F|C|Dm|Bb|F|C|Bb|F',
+            pad: { form: 'triangle', laut: 0.03, an: 0.05, tief: 53 },
+            bass: { form: 'warm', laut: 0.14, kurz: 0.7, tief: 41, m: '1...5...5...' },
+            lead: { form: 'triangle', laut: 0.1, kurz: 0.8, an: 0.015,
+                m: 'A5 . F5 G5 A5 .|G5 . E5 . C5 .|F5 G5 A5 . D5 .|D5 . F5 . Bb4 .|' +
+                   'C5 . F5 G5 A5 .|G5 A5 Bb5 . G5 .|D5 F5 Bb5 . D5 .|F5 - . . C5 .' },
+            perc: { t: 'x.......o...', r: '....o...o.o.' }
+        },
+        /* Pirateninsel: schunkelndes Seemannslied. G-Dur im Zwoelfachtel, 96 */
+        pirat: {
+            tonart: 'G-Dur', leiter: 'G A B C D E F#', bpm: 98, takt: 12, teiler: 3, laut: 1.1,
+            akk: 'G|G|C|G|Em|C|D|G',
+            pad: { form: 'triangle', laut: 0.03, an: 0.08, tief: 55 },
+            bass: { form: 'warm', laut: 0.15, kurz: 0.7, tief: 43, m: '1..5..1..5..' },
+            lead: { form: 'square', laut: 0.045, kurz: 0.75, an: 0.01,
+                m: 'D5 . . G5 . A5 B5 . G5 D5 . .|B5 . A5 G5 . D5 G5 - - . . .|C5 . . E5 . G5 E5 . C5 E5 . .|D5 . B4 D5 . G5 D5 - - . . .|' +
+                   'E5 . . G5 . B5 G5 . E5 B4 . .|C5 . E5 G5 . E5 C5 - - . . .|D5 . . F#5 . A5 F#5 . D5 A5 . .|G5 . D5 B4 . D5 G4 - - . . .' },
+            perc: { b: 'x.....x.....', w: '...o.....o..', h: '..o..o..o..o' }
+        },
+        /* Spukschloss: schleichend, eher lustig als gruselig. a-Moll, 100 */
+        spuk: {
+            tonart: 'a-Moll', leiter: 'A B C D E F G#', bpm: 90, takt: 16, teiler: 4, laut: 1.1,
+            akk: 'Am|E|Am|E|Dm|Am|E|Am', echo: { zeit: 2, rueck: 0.25, nass: 0.25 },
+            pad: { form: 'sine', laut: 0.035, an: 0.3, tief: 52 },
+            bass: { form: 'warm', laut: 0.15, kurz: 0.4, tief: 40, m: '1...5...1...5...' },
+            lead: { form: 'triangle', laut: 0.1, kurz: 0.5, an: 0.01, bieg: 1,
+                m: 'A4 . C5 . E5 . C5 .|G#4 . B4 . E5 - . .|A5 . E5 . C5 . E5 .|E5 . D5 B4 G#4 - . .|' +
+                   'D5 . F5 . A5 . F5 .|E5 . C5 . A4 . C5 .|B4 . D5 . G#5 . E5 .|A5 . E5 C5 A4 - . .' },
+            perc: { w: '....x.......x..x', c: '..............o.', t: 'x.......x.......' }
+        },
+        /* Super-Arena: federnder Einmarsch. Bb-Dur, 120 */
+        pokal: {
+            tonart: 'Bb-Dur', leiter: 'Bb C D Eb F G A', bpm: 122, takt: 16, teiler: 4, laut: 1.1,
+            akk: 'Bb|F|Gm|Eb|Bb|F|Eb F|Bb',
+            pad: { form: 'triangle', laut: 0.03, an: 0.04, tief: 53 },
+            bass: { form: 'warm', laut: 0.15, kurz: 0.6, tief: 41, m: '1.1.5.1.1.1.5.8.' },
+            lead: { form: 'square', laut: 0.045, kurz: 0.7, an: 0.006,
+                m: 'F5 . F5 Bb5 . D6 . Bb5|A5 . F5 . C5 . F5 .|G5 . Bb5 . D6 . Bb5 .|G5 . Eb5 G5 Bb5 - . .|' +
+                   'D5 . F5 . Bb5 . A5 Bb5|C6 . A5 . F5 . A5 .|G5 . Bb5 . A5 . C6 .|Bb5 - F5 . Bb4 - . .' },
+            perc: { k: 'x...x...x...x...', s: '....x.......x.xx', h: '..o...o...o...o.' }
+        },
+        /* Drachenberg: feierlich mit Gong und tiefen Trommeln. e-Moll-Pentatonik, 88 */
+        drache: {
+            tonart: 'e-Moll pentatonisch', leiter: 'E G A B D', bpm: 86, takt: 16, teiler: 4, laut: 1.1,
+            akk: 'E5|E5|G5|A5|E5|G5|D5|E5', echo: { zeit: 2, rueck: 0.28, nass: 0.3 },
+            pad: { form: 'triangle', laut: 0.045, an: 0.4, tief: 52 },
+            bass: { form: 'warm', laut: 0.15, kurz: 0.8, tief: 40, m: '1.....1.5...1...' },
+            lead: { form: 'triangle', laut: 0.11, kurz: 0.95, an: 0.03, bieg: 2,
+                m: 'E5 - G5 - B5 - - A5|G5 - E5 - B4 - - .|D5 - G5 - B5 - D6 -|A5 - - G5 E5 - - .|' +
+                   'B5 - D6 - B5 - G5 -|D5 - G5 A5 B5 - - .|A5 - G5 - D5 - A4 -|E5 - - - . . B4 -' },
+            perc: { b: 'x.....x.....x...|x.....x...x.x.o.', w: '..........x.....', d: '................*3|............o...' }
         }
     };
-    var GEBIETE = ['werkstatt', 'hoehle', 'nebel', 'himmel', 'stern'];
+    var GEBIETE = ['werkstatt', 'hoehle', 'nebel', 'himmel', 'stern'].concat(LB.fernwelt.GEBIETE.map(function (g) { return g.id; }));
     /* Je Stimmung ein Topf. Bei jedem neuen Betreten und nach etwa einer Minute kommt das naechste Stueck daraus.
        lesen: abwechselnd das Stueck des Gebiets und eines aus diesem Topf */
     var TOEPFE = {

@@ -18,7 +18,7 @@
     async function test() {
         var S = LB.stand, V = LB.extras.VORRAT, i, id, folge = [], n, k, svg, x, zufall, ziele;
         LB.app.ohneZwischen = true;
-        pruef('Vorrat: 13 Kunststücke, 12 Effekte, 13 Hintergründe', LB.show.TRICKS.length === 13 && LB.show.EFFEKTE.length === 12 && LB.show.HINTER.length === 13);
+        pruef('Vorrat: 13 Kunststücke, 12 Effekte, 23 Hintergründe', LB.show.TRICKS.length === 13 && LB.show.EFFEKTE.length === 12 && LB.show.HINTER.length === 23);
         pruef('alle Nummern einmalig', new Set(V.map(function (v) { return v.id; })).size === V.length);
         n = V.filter(function (v) { return v.art === 'hintergrund' || v.art === 'effekt'; }).filter(function (v) {
             var d = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">' + (v.szene ? v.szene() : v.hinten + v.vorn) + '</svg>', 'image/svg+xml');
@@ -42,7 +42,7 @@
         S.zaehler.leseRunden = 0; S.teilRunde = 0; for (i = 0; i < 400; i++) { S.zaehler.leseRunden = 1; id = LB.extras.naechstes(); x = id && LB.extras.nach(id); if (x && x.ziel) { zufall.push(id); } }
         pruef('Erfolge kommen nie per Zufall (' + ziele.length + ' Stück)', !zufall.length && ziele.length >= 16, zufall.slice(0, 3).join());
         for (i = 0; i < 300 && LB.extras.naechstes(); i++) { LB.extras.gib(LB.extras.naechstes()); }
-        S.zaehler.leseRunden = 100; S.zaehler.lesemomente = 1000; S.teileGebaut = 25; S.kampagne.gebiet = 5;
+        S.zaehler.leseRunden = 100; S.zaehler.lesemomente = 1000; S.teileGebaut = 25; S.kampagne.gebiet = 15;
         LB.inhalt.WOERTER.slice(0, 100).forEach(function (w) { X().album[w.id] = { n: 1, erst: 1 }; });
         for (i = 0; i < 300 && LB.extras.naechstes(); i++) { LB.extras.gib(LB.extras.naechstes()); }
         pruef('am Ende ist alles erreichbar (' + X().besitz.length + ')', X().besitz.length === V.length);

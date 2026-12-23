@@ -1,8 +1,9 @@
-/* Geschichte und Welt: zwei Figuren (Piko, Krakel), fuenf Gebiete, Karte als Reise, Tor am Ende jedes Gebiets, Siegesfeier.
+/* Geschichte und Welt: Figuren (Piko und die Gauner Krakel, Kritzel, Knurps), 15 Gebiete in drei Kapiteln, Karte als Reise, Tor am Ende jedes Gebiets, Siegesfeier.
+   Kapitel 1 steht hier, Kapitel 2 und 3 (Daten, Zeichnungen, neue Team-Mitglieder) in fernwelt.js. Am Ende eines Kapitels kommt sein Gauner ins Team.
    Jede geschaffte Lese-Runde ist ein Einsatz im aktuellen Gebiet. Sind alle Einsaetze geschafft, wartet Krakel am Tor
    (Lese-Spiel 'tor'). Danach: Feier, eine Kapsel, der Hintergrund des Gebiets, naechstes Gebiet. Niemand wird ausgesperrt: die Spiele bleiben immer spielbar.
-   Nach dem fuenften Gebiet geht es mit Stoerungen weiter: reihum ein Gebiet, vier Einsaetze, kleines Tor, eine Kapsel –
-   Krakel gehoert dann zum Team und "hilft".
+   Nach dem letzten Gebiet geht es mit Stoerungen weiter: reihum ein Gebiet, vier Einsaetze, kleines Tor, eine Kapsel –
+   der Gauner des Gebiets gehoert dann zum Team und "hilft". Lange Gebiete (Kapitel 2 und 3) haben in der Mitte einen Fund: eine Kapsel.
    Welt (Stilblatt css/s-welt.css): Bei jedem Bildschirmwechsel bekommt <body> die Klasse gebiet-<id> (dazu "stoerung" und
    "welt-ruhig" = Effekte aus). Daran haengen die Kulissen der Lese-Runden. Gleichzeitig tauscht LB.runde.PANNEN die Pannen des
    Gebiets ein, Krakel tritt in Lese-Runden kurz auf (Schicht .kw, faengt nie einen Tipp), und Piko erzaehlt, was Krakel angestellt hat. */
@@ -35,10 +36,23 @@
         'kr-freund': '<rect class="d n" x="-29" y="-26" width="60" height="26" rx="6"/><path class="l" d="M-25,-8 Q-14,-25 -3,-8"/><path class="l" d="M8,-10 Q16,-22 24,-10"/>' +
             FLICK + '<path class="w" d="M-20,13 Q2,38 24,12 Q2,21 -20,13Z"/><circle class="r n" cx="-31" cy="9" r="5" opacity=".55"/><circle class="r n" cx="33" cy="7" r="5" opacity=".55"/>'
     };
-    function krakel(klasse) {
-        var extra = '';
+    /* Die Verwandtschaft: gleiche Figur, andere Farben und Sachen */
+    var GAUNER = {
+        Krakel: { f: ['#8e24aa', '#7dff5a', '#ff6bf0'], er: 'Er', dazu: '' },
+        Kritzel: {
+            f: ['#00a99d', '#ffe23c', '#ff6bf0'], er: 'Sie',
+            dazu: '<path class="b" d="M0,-46 L-23,-61 L-21,-33Z M0,-46 L23,-61 L21,-33Z"/><circle class="g" cx="0" cy="-46" r="7"/><path class="k" d="M-28,-23 l-8,-5 M-24,-28 l-6,-9"/>'
+        },
+        Knurps: {
+            f: ['#ef6c00', '#4db6ff', '#7dff5a'], er: 'Er',
+            dazu: '<path class="d" d="M-26,-42 Q-26,-68 2,-68 Q30,-68 30,-42Z"/><path class="b" d="M-27,-51 H31 V-43 H-28Z"/><path class="d" d="M-45,-44 H47 V-36 H-45Z"/>' +
+                '<path class="w" d="M1,6 Q-12,-3 -25,7 Q-37,16 -45,6 Q-40,28 -19,23 Q-6,21 1,12 Q8,21 21,21 Q40,25 46,4 Q38,14 28,5 Q14,-3 1,6Z"/>'
+        }
+    };
+    function krakel(klasse, wer) {
+        var extra = '', G = GAUNER[wer] || GAUNER.Krakel;
         String(klasse || '').split(/\s+/).forEach(function (k) { if (MIENE.hasOwnProperty(k)) { extra += MIENE[k]; } });
-        return '<svg class="rb fig ' + (klasse || '') + '" viewBox="-60 -70 120 130" style="--c1:#8e24aa;--c2:#7dff5a;--c3:#ff6bf0" aria-hidden="true">' +
+        return '<svg class="rb fig ' + (klasse || '') + '" viewBox="-60 -70 120 130" style="--c1:' + G.f[0] + ';--c2:' + G.f[1] + ';--c3:' + G.f[2] + '" aria-hidden="true">' +
             '<path class="k" d="M-10,-40 Q-30,-66 -16,-68 Q-4,-66 -22,-54"/><path class="k" d="M12,-40 Q22,-60 34,-52"/><circle class="b" cx="34" cy="-52" r="5"/>' +
             '<path class="a" d="M-40,-30 L-34,-42 L30,-44 L44,-26 L40,26 L24,40 L-28,38 L-44,20Z"/>' +
             '<path class="s" d="M44,-26 L40,26 L24,40 L-28,38 L-30,30 L20,30 L34,20Z"/>' +
@@ -47,9 +61,16 @@
             '<path class="w" d="M-24,12 L26,10 L22,26 L-20,28Z"/><path class="k" d="M-12,12 L-11,27 M0,11 L1,27 M12,11 L12,26"/>' +
             '<path class="m" d="M-44,0 L-58,-8 L-56,8 L-46,12Z"/><path class="m" d="M42,2 L58,-4 L56,12 L42,14Z"/>' +
             '<rect class="d" x="-22" y="38" width="12" height="16" rx="3"/><rect class="d" x="10" y="40" width="12" height="14" rx="3"/>' +
-            '<path class="b" d="M-30,54 L-6,54 L-8,60 L-30,60Z"/><path class="b" d="M6,54 L28,54 L30,60 L6,60Z"/>' + extra + '</svg>';
+            '<path class="b" d="M-30,54 L-6,54 L-8,60 L-30,60Z"/><path class="b" d="M6,54 L28,54 L30,60 L6,60Z"/>' + extra + G.dazu + '</svg>';
     }
-    LB.figur = { piko: piko, krakel: krakel, MIENEN: Object.keys(MIENE) };
+    LB.figur = {
+        piko: piko, GAUNER: GAUNER, MIENEN: Object.keys(MIENE),
+        /* ohne Angaben (so rufen die Spiele): der Gauner des Gebiets, in dem das Kind gerade ist */
+        krakel: function (klasse, wer) { return krakel(klasse, wer || (klasse ? '' : gaunerVon(aktuell()))); },
+        /* 'Krakel hat …' am Anfang eines Satzes wird 'Kritzel hat …', wenn gerade Kritzel dran ist */
+        text: function (t) { return t.replace(/^Krakel\b/, gaunerVon(aktuell())); },
+        gauner: function (klasse) { return krakel(klasse, gaunerVon(aktuell())); }       /* wer in diesem Gebiet Unsinn macht */
+    };
 
     /* ---------- Gebiete ---------- */
     var GEBIETE = [
@@ -59,9 +80,13 @@
         { id: 'himmel', n: 'Himmelstation', bild: '🛰️', missionen: 9, tor: 'Krakel hat die Funkmasten verdreht!', crew: ['Terra', '#43a047'], ort: 'auf der Himmelstation' },
         { id: 'stern', n: 'Sternentor', bild: '🌟', missionen: 10, tor: 'Krakel steht vor dem Sternentor!', crew: ['Krakel', '#8e24aa'], ort: 'am Sternentor' }
     ];
+    var F = LB.fernwelt, KAPITEL = F.KAPITEL, JE = 5;          /* JE = Gebiete je Kapitel (eine Kartenseite) */
+    GEBIETE.forEach(function (g) { g.kapitel = 0; });
+    GEBIETE = GEBIETE.concat(F.GEBIETE);
+    function gaunerVon(g) { return KAPITEL[(g && g.kapitel) || 0].gauner; }
 
-    /* Was jedes Gebiet eigen hat: Pannen (Liste des Rahmens, LB.runde.PANNEN), Pikos Saetze zum Einsatzbeginn (sprueche; hilft = nach dem
-       fuenften Gebiet, Krakel ist Mitspieler), das Ding, das Krakel beim Auftritt fallen laesst, und der Satz am Tor einer Stoerung.
+    /* Was jedes Gebiet eigen hat: Pannen (Liste des Rahmens, LB.runde.PANNEN), Pikos Saetze zum Einsatzbeginn (sprueche; hilft = bei
+       Stoerungen, der Gauner ist Mitspieler), das Ding, das Krakel beim Auftritt fallen laesst, und der Satz am Tor einer Stoerung.
        Alles gesprochene Saetze von Piko – nichts davon muss das Kind lesen. */
     var WELT = {
         werkstatt: {
@@ -135,12 +160,13 @@
             hilft: ['Störung am Sternentor! Krakel fegt den Sternenstaub weg.', 'Krakel wollte die Sterne zählen. Jetzt sind sie durcheinander!', 'Krakel poliert den Ring. Er glänzt schon!', 'Krakel fängt die schwebenden Socken ein.']
         }
     };
+    Object.keys(F.WELT).forEach(function (id) { WELT[id] = F.WELT[id]; });
     Object.keys(WELT).forEach(function (id) { WELT[id].pannen.forEach(function (p) { p.gebiet = id; }); });
 
-    /* Stoerungen (nach dem fuenften Gebiet): gleiche Felder wie ein Gebiet, damit Karte, Tor-Spiel und Zuhoerer nichts merken muessen */
+    /* Stoerungen (nach dem letzten Gebiet): gleiche Felder wie ein Gebiet, damit Karte, Tor-Spiel und Zuhoerer nichts merken muessen */
     var STOER_MISSIONEN = 4;
     var STOERUNGEN = GEBIETE.map(function (g) {
-        return { id: g.id, n: g.n, bild: g.bild, missionen: STOER_MISSIONEN, tor: WELT[g.id].stoerTor, crew: ['Krakel', '#8e24aa'], ort: g.ort, stoerung: true };
+        return { id: g.id, n: g.n, bild: g.bild, missionen: STOER_MISSIONEN, tor: WELT[g.id].stoerTor, kapitel: g.kapitel, crew: [gaunerVon(g), GAUNER[gaunerVon(g)].f[0]], ort: g.ort, stoerung: true };
     });
 
     function K() {
@@ -149,7 +175,7 @@
         if (!(S.kampagne.stoerungen >= 0)) { S.kampagne.stoerungen = 0; }
         return S.kampagne;
     }
-    function fertig() { return K().gebiet >= GEBIETE.length; }                /* alle fuenf Gebiete geschafft: Krakel ist im Team */
+    function fertig() { return K().gebiet >= GEBIETE.length; }                /* alle Gebiete geschafft: alle Gauner sind im Team */
     function aktuell() { var k = K(); return GEBIETE[k.gebiet] || STOERUNGEN[k.stoerungen % STOERUNGEN.length]; }
     function torOffen() { var g = aktuell(); return !!g && K().mission >= g.missionen; }
 
@@ -161,6 +187,7 @@
             k.mission += 1;
             d = { gebiet: g.id, nr: k.mission, von: g.missionen, spiel: spiel };
             if (g.stoerung) { d.stoerung = true; }
+            if (g.fund && k.mission === g.fund) { d.fund = true; LB.belohnung.kapsel('fund'); }          /* halber Weg: eine Kapsel */
             LB.speicher.ereignis('mission', d);
         }
     }
@@ -194,19 +221,22 @@
         P.length = 0;
         Array.prototype.push.apply(P, rest.concat(g && WELT[g.id] ? WELT[g.id].pannen : []));
     }
+    var kulisseFuer = '';
     function kulisse() {
         if (!LB.stand || !document.body) { return; }
         var g = aktuell(), c = document.body.classList;
         GEBIETE.forEach(function (x) { c.toggle('gebiet-' + x.id, !!g && x.id === g.id); });
         c.toggle('stoerung', !!(g && g.stoerung));
         c.toggle('welt-ruhig', effekteAus());
+        c.toggle('gebiet-fern', !!(g && g.kapitel));
+        if (g && g.kapitel && kulisseFuer !== g.id) { kulisseFuer = g.id; document.body.style.setProperty('--kulisse', F.adresse(g.id)); }      /* eine Zeichnung fuer Karte, Kulisse und Hangar */
         pannenSetzen(g);
     }
 
     /* ---------- Pikos Saetze zum Einsatzbeginn ---------- */
     var letzterSpruch = '', rundenNr = 0, vomRahmen = false;
     function spruchNeu() {
-        var g = aktuell(), w = g && WELT[g.id], l = w ? (fertig() ? w.hilft : w.sprueche) : [], t = '';
+        var g = aktuell(), w = g && WELT[g.id], l = w ? (g.stoerung ? w.hilft : w.sprueche) : [], t = '';
         if (!l.length) { return ''; }
         do { t = LB.wahl(l); } while (l.length > 1 && t === letzterSpruch);
         letzterSpruch = t;
@@ -245,21 +275,23 @@
     }
     function gastZeig(art, opt) {
         opt = opt || {};
-        var f = feld(), g = aktuell(), r, el, freund = fertig(), kante = '', miene, ding;
+        var f = feld(), g = aktuell(), r, el, freund = !!(g && g.stoerung), wer = gaunerVon(g), kante = '', miene, ding, gang;
         if (!f || !g || effekteAus() || krakelDa() || LB.q('#buehne .ergebnis')) { return null; }
+        gang = WELT[g.id].gang || g.id;
         r = f.getBoundingClientRect();
         if (r.width < 240 || r.height < 200) { return null; }
         if (gast.el) { gast.el.remove(); gast.el = null; }
         if (art === 'guck') {
             kante = opt.kante || LB.wahl(['links', 'rechts', 'unten']);
+            if (g.kapitel && !freund && !opt.bleib && LB.rnd() < 0.3) { wer = KAPITEL[LB.ganz(g.kapitel)].gauner; freund = true; }        /* einer von denen, die schon helfen */
             miene = freund ? 'kr-freund' : LB.wahl(['kr-schleich', 'kr-frech', 'kr-schleich']);
         } else {
             art = 'auftritt';
-            miene = freund ? 'kr-freund' : (g.id === 'nebel' ? 'kr-schleich' : (g.id === 'himmel' ? 'kr-schreck' : 'kr-frech'));
+            miene = freund ? 'kr-freund' : (gang === 'nebel' ? 'kr-schleich' : (gang === 'himmel' ? 'kr-schreck' : 'kr-frech'));
         }
         ding = freund ? '🔧' : ((WELT[g.id] && WELT[g.id].ding) || '🔩');
-        el = LB.el('div', { class: 'kw kw-' + art + ' kw-' + g.id + (freund ? ' kw-freund' : '') + (kante ? ' kw-' + kante : ''), 'aria-hidden': 'true' },
-            '<div class="kw-fig"><div class="kw-in">' + krakel(miene) + '</div></div>' + (art === 'auftritt' ? '<span class="kw-ding">' + ding + '</span>' : ''));
+        el = LB.el('div', { class: 'kw kw-' + art + ' kw-' + gang + (freund ? ' kw-freund' : '') + (kante ? ' kw-' + kante : ''), 'aria-hidden': 'true' },
+            '<div class="kw-fig"><div class="kw-in">' + krakel(miene, wer) + '</div></div>' + (art === 'auftritt' ? '<span class="kw-ding">' + ding + '</span>' : ''));
         el.style.cssText = 'position:fixed;z-index:30;overflow:hidden;pointer-events:none';     /* gilt auch, wenn das Stilblatt fehlt: nie ein Tipp-Ziel */
         gastLage(el, r);
         el.style.setProperty('--kw-p', (opt.platz != null ? opt.platz : 22 + LB.ganz(48)) + '%');     /* Stelle an der Kante */
@@ -310,7 +342,7 @@
     });
 
     /* ---------- Karte: die Reise ---------- */
-    /* kleine gezeichnete Szenen der fuenf Stationen (160 x 120) */
+    /* kleine gezeichnete Szenen der fuenf Stationen (160 x 120); Kapitel 2 und 3: F.svg */
     var U = ' stroke="#0e1420" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
     var SZENE = {
         werkstatt: '<rect width="160" height="120" fill="#27344f"/><rect y="94" width="160" height="26" fill="#3c4b70"/>' +
@@ -349,7 +381,7 @@
             '<circle cx="80" cy="56" r="36" fill="none" stroke="#0e1420" stroke-width="15"/><circle cx="80" cy="56" r="36" fill="none" stroke="#d8bd6c" stroke-width="9" stroke-dasharray="19.6 3"/>' +
             '<path d="M80,42 L84,52 L95,53 L87,60 L89,71 L80,65 L71,71 L73,60 L65,53 L76,52Z" fill="#ffe27a"' + U + '/>'
     };
-    function szene(id) { return '<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + (SZENE[id] || '') + '</svg>'; }
+    function szene(id) { return !SZENE[id] ? F.svg(id) : '<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + (SZENE[id] || '') + '</svg>'; }
 
     /* Lage der Stationen in Prozent der Kartenflaeche: quer steigt der Weg von links unten nach rechts oben, hoch im Zickzack von
        unten nach oben. Das Tor eines Gebiets steht am Eingang der naechsten Station (Stilblatt rueckt es an deren Ecke),
@@ -359,13 +391,14 @@
         hoch: { orte: [[26, 84], [72, 68], [27, 52], [72, 35], [40, 15]], ziel: [80, 13] }
     };
     function punkte(l) { return l.map(function (p) { return (Math.round(p[0] * 10) / 10) + ',' + (Math.round(p[1] * 10) / 10); }).join(' '); }
-    function wegHtml(k, g) {
+    function wegHtml(k, g, seite) {
+        var hier = k.gebiet - seite * JE;                /* Station auf dieser Kartenseite */
         function eins(form, klasse) {
             var w = WEG[form], ganz = w.orte.concat([w.ziel]), licht, a, b, f;
-            if (fertig()) { licht = ganz; } else {
+            if (fertig() || hier >= JE) { licht = ganz; } else {
                 /* der Weg leuchtet bis zur Station, an der er steht, und mit jedem Einsatz ein Stueck weiter auf das Tor zu */
-                a = w.orte[k.gebiet]; b = ganz[k.gebiet + 1]; f = Math.min(1, k.mission / g.missionen) * (k.gebiet + 1 < w.orte.length ? 0.6 : 0.8);
-                licht = w.orte.slice(0, k.gebiet + 1).concat(f > 0 ? [[a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]] : []);
+                a = w.orte[hier]; b = ganz[hier + 1]; f = Math.min(1, k.mission / g.missionen) * (hier + 1 < w.orte.length ? 0.6 : 0.8);
+                licht = w.orte.slice(0, hier + 1).concat(f > 0 ? [[a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]] : []);
             }
             return '<g class="' + klasse + '"><polyline class="grund" points="' + punkte(ganz) + '"/><polyline class="tupfen" points="' + punkte(ganz) + '"/>' +
                 (licht.length > 1 ? '<polyline class="glut" points="' + punkte(licht) + '"/><polyline class="licht" points="' + punkte(licht) + '"/>' : '') + '</g>';
@@ -375,30 +408,37 @@
     function lage(form, i) { return WEG[form].orte[i] || WEG[form].ziel; }
     function lageStil(i) { var q = lage('quer', i), h = lage('hoch', i); return ' style="--x:' + q[0] + ';--y:' + q[1] + ';--px:' + h[0] + ';--py:' + h[1] + '"'; }
 
-    LB.app.registriere('karte', function (B) {
-        var k = K(), offen = torOffen(), g = aktuell(), alles = fertig(), hier = GEBIETE.map(function (x) { return x.id; }).indexOf(g.id), s = '', j;
-        var orte = GEBIETE.map(function (x, i) {
-            var geschafft = alles || i < k.gebiet, da = i === hier, p = '';
-            if (da) { for (j = 0; j < g.missionen; j++) { p += '<i class="' + (j < k.mission ? 'voll' : '') + '"></i>'; } }
+    LB.app.registriere('karte', function (B, daten) {
+        /* Eine Seite je Kapitel. Offen sind die Seiten bis zu der, auf der er gerade ist; Pfeile blaettern zurueck und vor. */
+        var bis = fertig() ? KAPITEL.length - 1 : aktuell().kapitel, dran = aktuell().kapitel;
+        var seite = daten && daten.seite >= 0 ? Math.min(daten.seite, bis) : dran, ab = seite * JE;
+        var k = K(), offen = torOffen(), g = aktuell(), alles = fertig(), hier = GEBIETE.map(function (x) { return x.id; }).indexOf(g.id) - ab, s = '', j;
+        var orte = GEBIETE.slice(ab, ab + JE).map(function (x, i) {
+            var geschafft = alles || ab + i < k.gebiet, da = i === hier, p = '';
+            if (da) { for (j = 0; j < g.missionen; j++) { p += '<i class="' + (j < k.mission ? 'voll' : '') + (g.fund === j + 1 && j >= k.mission ? ' fund' : '') + '"></i>'; } }
             return '<div class="wl-ort wl-' + x.id + (geschafft ? ' fertig' : '') + (da ? ' hier' : '') + (da && g.stoerung ? ' stoer' : '') + '"' + lageStil(i) + '>' +
                 '<div class="wl-bild">' + szene(x.id) + '</div>' +
                 (geschafft && !(da && g.stoerung) ? '<div class="wl-haken">✔</div>' : '') + (da && g.stoerung ? '<div class="wl-warn"><span>⚠️</span></div>' : '') +
                 '<b>' + LB.esc(x.n) + '</b>' + (da ? '<div class="ka-punkte">' + p + '</div><div class="wl-rob">' + LB.robot.svg(LB.stand.robot, { klasse: 'rb-idle' }) + '</div>' : '') + '</div>';
         }).join('');
         /* Krakel wartet am naechsten Tor; bei einer Stoerung steht das kleine Tor gleich neben der Station, Krakel hilft mit */
-        s = '<div class="wl-tor' + (offen ? ' da' : '') + (g.stoerung ? ' bei' : (hier + 1 < GEBIETE.length ? ' vor' : ' ende')) + '"' + lageStil(g.stoerung ? hier : hier + 1) + '>' +
+        s = '<div class="wl-tor' + (offen ? ' da' : '') + (g.stoerung ? ' bei' : (hier + 1 < JE ? ' vor' : ' ende')) + '"' + lageStil(g.stoerung ? hier : hier + 1) + '>' +
             '<div class="wl-bogen"><svg viewBox="0 0 60 64" aria-hidden="true"><path d="M5,62 V28 Q30,-8 55,28 V62Z" fill="#7a5a36"' + U + '/><path d="M30,8 V62 M5,36 H55" fill="none"' + U + '/>' +
             '<rect x="21" y="34" width="18" height="15" rx="3" fill="#ffc531"' + U + '/><path d="M25,34 v-5 q5,-7 10,0 v5" fill="none"' + U + '/></svg></div>' +
-            '<div class="wl-krakel">' + krakel(g.stoerung ? 'kr-freund' : 'kr-frech') + '</div></div>';
-        B.innerHTML = '<div class="karte-s wl' + (alles ? ' wl-heil' : '') + '"><div class="wl-himmel"></div><div class="ka-oben"><button class="rund ka-raus" aria-label="Zurück">✕</button><h2>' +
-            LB.esc(g.stoerung ? 'Störung ' + g.ort + '!' : g.n) + '</h2></div><div class="wl-karte">' + wegHtml(k, g) + orte + s + '</div><div class="ka-unten">' +
+            '<div class="wl-krakel">' + krakel(g.stoerung ? 'kr-freund' : 'kr-frech', gaunerVon(g)) + '</div></div>';
+        if (seite !== dran) { s = ''; }
+        s += (seite > 0 ? '<button class="rund wl-blatt wl-vorige" data-seite="' + (seite - 1) + '" aria-label="Karte davor">◀</button>' : '') +
+            (seite < bis ? '<button class="rund wl-blatt wl-naechste" data-seite="' + (seite + 1) + '" aria-label="Karte danach">▶</button>' : '');
+        B.innerHTML = '<div class="karte-s wl wl-k' + (seite + 1) + (alles ? ' wl-heil' : '') + '"><div class="wl-himmel"></div><div class="ka-oben"><button class="rund ka-raus" aria-label="Zurück">✕</button><h2>' +
+            LB.esc(seite !== dran ? KAPITEL[seite].n : (g.stoerung ? 'Störung ' + g.ort + '!' : g.n)) + '</h2></div><div class="wl-karte">' + wegHtml(k, g, seite) + orte + s + '</div><div class="ka-unten">' +
             (offen ? '<button class="knopf los" data-tor="1"><span class="ic">🚪</span><span class="wort">Zum Tor</span></button>'
                 : '<button class="knopf los" data-los="1"><span class="ic">▶</span><span class="wort">Los</span></button>') + '</div></div>';
-        if (offen && !(LB.heute && LB.heute.muede())) { setTimeout(function () { if (LB.app.aktuell() === 'karte') { LB.fx.sag(g.tor + ' Knack das Schloss!', { dauer: 4200 }); } }, 500); }
+        if (offen && seite === dran && !(LB.heute && LB.heute.muede())) { setTimeout(function () { if (LB.app.aktuell() === 'karte') { LB.fx.sag(g.tor + ' Knack das Schloss!', { dauer: 4200 }); } }, 500); }
         B.addEventListener('click', function (e) {
             var b = e.target.closest('button'); if (!b) { return; }
             LB.ton.spiel('klick');
             if (b.classList.contains('ka-raus')) { return LB.app.zeige('hangar'); }
+            if (b.dataset.seite) { return LB.app.zeige('karte', { seite: parseInt(b.dataset.seite, 10) }); }
             if (b.dataset.los) { return LB.app.zeige('mission'); }
             if (b.dataset.tor) {
                 /* Feierabend gilt auch am Tor (wie bei "Los" → mission): der Roboter schlaeft, das Tor wartet bis morgen */
@@ -415,20 +455,20 @@
 
     /* ---------- Siegesfeier nach einem Gebiet, kurze Feier nach einer Stoerung ---------- */
     LB.app.registriere('sieg', function (B) {
-        var k = K(), g = GEBIETE.filter(function (x) { return x.id === k.feier; })[0], S = LB.stand, stoer = k.feierArt === 'stoerung', ende = k.gebiet >= GEBIETE.length;
+        var k = K(), g = GEBIETE.filter(function (x) { return x.id === k.feier; })[0], S = LB.stand, stoer = k.feierArt === 'stoerung', wer = gaunerVon(g), ende = !!g && g.crew[0] === wer;
         function zu() { k.feier = null; k.feierArt = null; }
         if (!g) { zu(); return LB.app.weiter(); }
         var crew = (k.crew || []).map(function (n) {
             var x = GEBIETE.filter(function (y) { return y.crew[0] === n; })[0];
-            if (n === 'Krakel' || !x) { return '<div class="sg-crew">' + krakel('kr-freund') + '<b>Krakel</b></div>'; }
+            if (GAUNER[n] || !x) { return '<div class="sg-crew">' + krakel('kr-freund', n) + '<b>' + LB.esc(n) + '</b></div>'; }
             var c = LB.robot.standard(); c.farben = { c1: x.crew[1], c2: '#eceff4', c3: '#29e6ff' };
             return '<div class="sg-crew">' + LB.robot.svg(c, { klasse: 'rb-jubel' }) + '<b>' + LB.esc(n) + '</b></div>';
         }).join('');
-        if (stoer) { crew = '<div class="sg-crew">' + krakel('kr-freund') + '<b>Krakel</b></div>'; }
-        B.innerHTML = '<div class="sieg' + (stoer ? ' sg-stoer' : '') + '"><div class="strahlen"></div><h2>' + (stoer ? 'Störung behoben!' : (ende ? 'Neo-Luma leuchtet wieder!' : LB.esc(g.n) + ' geschafft!')) + '</h2>' +
+        if (stoer) { crew = '<div class="sg-crew">' + krakel('kr-freund', wer) + '<b>' + wer + '</b></div>'; }
+        B.innerHTML = '<div class="sieg' + (stoer ? ' sg-stoer' : '') + '"><div class="strahlen"></div><h2>' + (stoer ? 'Störung behoben!' : (ende ? KAPITEL[g.kapitel].ende : LB.esc(g.n) + ' geschafft!')) + '</h2>' +
             '<div class="sg-reihe"><div class="sg-ich">' + LB.robot.svg(S.robot, { klasse: 'rb-jubel' }) + '</div>' + crew + '</div>' +
-            '<p class="sg-text">' + (stoer ? LB.esc(g.n) + ': alles läuft wieder. Krakel hat mitgeholfen!'
-                : (ende ? 'Krakel bekommt ein Schild mit seinem Namen. Er gehört jetzt zum Team!' :LB.esc(g.crew[0]) + ' kommt ins Team! Krakel flitzt davon.')) + '</p>' +
+            '<p class="sg-text">' + (stoer ? LB.esc(g.n) + ': alles läuft wieder. ' + wer + ' hat mitgeholfen!'
+                : (ende ? wer + ' ist jetzt nett. ' + GAUNER[wer].er + ' gehört zum Team!' : LB.esc(g.crew[0]) + ' kommt ins Team! ' + wer + ' flitzt davon.')) + '</p>' +
             '<div class="reihe">' + (!stoer && LB.drucken && LB.drucken.urkunde ? '<button class="knopf" data-urkunde="1"><span class="ic">📜</span><span class="wort">Urkunde</span></button>' : '') +
             '<button class="knopf los" data-w="1"><span class="ic">▶</span><span class="wort">Weiter</span></button></div></div>';
         LB.ton.spiel(stoer ? 'kapsel' : 'jubel'); LB.fx.konfetti();
@@ -440,11 +480,18 @@
         });
     });
 
+    /* Ein neues Kapitel beginnt: drei Bilder erzaehlen, wohin es geht und wer dort Unsinn macht (Bildschirm 'kapitel' in mod/intro.js), einmal je Kapitel */
+    LB.app.vorHangar(function () {
+        var k = K(), g = aktuell(), nr = g && !g.stoerung ? g.kapitel : 0;
+        return nr && !(k.kapitel >= nr) ? { schirm: 'kapitel', daten: { nr: nr } } : null;
+    });
+
     LB.hangar.knopf({ bild: '🗺️', wort: 'Karte', klick: function () { LB.app.zeige('karte'); }, marke: function () { return torOffen() ? '!' : ''; } });
 
     LB.kampagne = {
+        KAPITEL: KAPITEL, gauner: function () { return gaunerVon(aktuell()); }, gaunerVon: gaunerVon,
         GEBIETE: GEBIETE, STOERUNGEN: STOERUNGEN, WELT: WELT, aktuell: aktuell, torOffen: torOffen, rundeFertig: rundeFertig, gebietFertig: gebietFertig, stand: K,
-        fertig: fertig,                 /* alle fuenf Gebiete geschafft (Krakel ist im Team, es laufen Stoerungen) */
+        fertig: fertig,                 /* alle Gebiete geschafft (es laufen Stoerungen) */
         kulisse: kulisse,               /* Klasse am <body> und Pannen-Liste jetzt nach dem Stand setzen (sonst bei jedem Bildschirmwechsel) */
         spruch: spruch,                 /* fuer den Rahmen: Pikos Satz zu Beginn dieser Lese-Runde oder '' */
         gast: gastZeig                  /* Krakel jetzt zeigen: 'auftritt' | 'guck', opt { kante, platz, bleib } – liefert das Element oder null */

@@ -122,6 +122,9 @@
         }]
     ];
 
+    /* die zehn Gebiete von Kapitel 2 und 3: ihre Kulisse als Belohnung (fernwelt.js) */
+    LB.fernwelt.GEBIETE.forEach(function (g, i) { HINTER.push([g.id, g.n, function () { return LB.fernwelt.svg(g.id).replace(/^<svg[^>]*>|<\/svg>$/g, ''); }, { z: ['gebiet', 6 + i] }]); });
+
     /* ---------- Kunststuecke: [id, Name, Bild, Dauer in ms, Ton] – die Bewegung steht in css/s-show.css ---------- */
     var TRICKS = [
         ['winke', 'Doppel-Winker', '👋', 1800, 'stern'], ['salto', 'Salto', '🤸', 1500, 'turbo', { z: ['momente', 50] }], ['kreisel', 'Kreisel', '🌀', 1700, 'turbo'], ['moonwalk', 'Moonwalk', '🕺', 2600, 'zelle'],
@@ -132,14 +135,16 @@
 
     /* ---------- Erfolge: was wird gezaehlt? ---------- */
     var ZIEL = {
-        runden: { bild: '🚀', t: function (r) { return 'Noch ' + r + (r === 1 ? ' Einsatz!' : ' Einsätze!'); }, ist: function () { return LB.stand.zaehler.leseRunden; } },
-        momente: { bild: '⚡', t: function (r) { return 'Noch ' + r + ' Energiezellen!'; }, ist: function () { return LB.stand.zaehler.lesemomente; } },
-        teile: { bild: '🔧', t: function (r) { return 'Bau noch ' + r + (r === 1 ? ' Teil!' : ' Teile!'); }, ist: function () { return LB.stand.teileGebaut || 0; } },
-        album: { bild: '📖', t: function (r) { return 'Noch ' + r + (r === 1 ? ' Fund' : ' Funde') + ' fürs Album!'; }, ist: function () { return LB.extras.anzahl(); } },
+        runden: { bild: '🚀', t: function (r) { return r === 1 ? 'Nur noch ein Einsatz!' : 'Noch ' + r + ' Einsätze!'; }, ist: function () { return LB.stand.zaehler.leseRunden; }, viele: 'Noch viele Einsätze!' },
+        momente: { bild: '⚡', t: function (r) { return r === 1 ? 'Nur noch eine Energiezelle!' : 'Noch ' + r + ' Energiezellen!'; }, ist: function () { return LB.stand.zaehler.lesemomente; }, viele: 'Noch viele Energiezellen!' },
+        teile: { bild: '🔧', t: function (r) { return r === 1 ? 'Bau noch ein Teil!' : 'Bau noch ' + r + ' Teile!'; }, ist: function () { return LB.stand.teileGebaut || 0; }, viele: 'Bau noch viele Teile!' },
+        album: { bild: '📖', t: function (r) { return r === 1 ? 'Nur noch ein Fund fürs Album!' : 'Noch ' + r + ' Funde fürs Album!'; }, ist: function () { return LB.extras.anzahl(); }, viele: 'Noch viele Funde fürs Album!' },
         gebiet: { bild: '🗺️', t: function (r, x) { return 'Schaffe das Gebiet ' + x.n + '!'; }, ist: function () { var k = LB.kampagne && LB.kampagne.stand(); return k ? k.gebiet : 0; } }
     };
     function fort(x) { var Z = ZIEL[x.ziel[0]]; return { bild: Z.bild, ist: Math.min(Z.ist(), x.ziel[1]), soll: x.ziel[1] }; }
     function erreicht(x) { return !!x.ziel && ZIEL[x.ziel[0]].ist() >= x.ziel[1]; }
+    /* gesprochen wird die Zahl nur bis 20 (jede ein eigener Satz der eingebauten Stimme), darueber "viele"; gezeigt wird immer die Zahl */
+    function gesprochen(x) { var Z = ZIEL[x.ziel[0]], r = x.ziel[1] - Z.ist(); return r > 20 && Z.viele ? Z.viele : Z.t(r, x); }
     function hinweis(x) { return ZIEL[x.ziel[0]].t(x.ziel[1] - ZIEL[x.ziel[0]].ist(), x); }
 
     var X = LB.extras;
@@ -200,5 +205,5 @@
         }, 17000);
     });
 
-    LB.show = { EFFEKTE: EFFEKTE, HINTER: HINTER, TRICKS: TRICKS, ZIEL: ZIEL, fort: fort, erreicht: erreicht, hinweis: hinweis, szene: szene, hinterHtml: hinterHtml, bewege: bewege, kann: kann, naechster: naechster };
+    LB.show = { EFFEKTE: EFFEKTE, HINTER: HINTER, TRICKS: TRICKS, ZIEL: ZIEL, fort: fort, erreicht: erreicht, hinweis: hinweis, gesprochen: gesprochen, szene: szene, hinterHtml: hinterHtml, bewege: bewege, kann: kann, naechster: naechster };
 })();

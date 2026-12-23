@@ -1016,14 +1016,14 @@
     }
     function gebietVon(g) { return typeof g === 'string' ? nach(g, gebiete()) : g; }
     function urkundeHtml(g) {
-        var S = LB.stand, name = (S.name || '').trim(), crew = g.crew && g.crew[0], zeit = F().gebietZeit[g.id] || LB.jetzt();
+        var S = LB.stand, name = (S.name || '').trim(), crew = g.crew && g.crew[0], gauner = LB.kampagne.gaunerVon(g), zeit = F().gebietZeit[g.id] || LB.jetzt();
         return '<div class="fam-seite fam-urkunde"><div class="fam-u-rahmen">' +
             '<div class="fam-u-kopf">⭐ Team Neo-Luma ⭐</div><h1>Urkunde</h1>' +
             '<div class="fam-u-rob">' + robotSvg('rb-jubel') + '</div>' +
             '<div class="fam-u-fuer">für</div><div class="fam-u-name' + (name ? '' : ' leer') + '">' + LB.esc(name) + '</div>' +
             '<p class="fam-u-text">Du hast mit deinem Roboter das Gebiet</p>' +
             '<div class="fam-u-gebiet">' + (g.bild || '') + ' ' + LB.esc(g.n) + '</div>' +
-            '<p class="fam-u-text">gerettet. ' + (crew === 'Krakel' ? 'Krakel gehört jetzt zum Team!' : 'Krakel ist davongeflitzt!' + (crew ? '<br>Neu im Team: ' + LB.esc(crew) : '')) + '</p>' +
+            '<p class="fam-u-text">gerettet. ' + (crew === gauner ? crew + ' gehört jetzt zum Team!' : gauner + ' ist davongeflitzt!' + (crew ? '<br>Neu im Team: ' + LB.esc(crew) : '')) + '</p>' +
             '<div class="fam-u-fuss"><div><b>' + datum(zeit) + '</b><span>Datum</span></div><div class="fam-u-piko">' + (LB.figur ? LB.figur.piko() : '') + '</div>' +
             '<div><b class="fam-u-sign">Piko</b><span>Einsatzleiter</span></div></div></div></div>';
     }

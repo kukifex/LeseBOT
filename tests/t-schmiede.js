@@ -58,7 +58,9 @@
         var da = w.silben.every(function (s) { return texte.indexOf(s) >= 0; });
         var zeilen = qa('.sm-platz').map(function (p) { return Math.round(p.getBoundingClientRect().top); }).filter(function (t, i, l) { return l.indexOf(t) === i; }).length;
         if (zeilen !== 1) { ok = false; T(nr + ': Werkbank bricht um (' + zeilen + ' Zeilen)', false); }
+        q('.sm-stange').style.transition = 'none';             /* Ruhelage messen: auf einem ausgelasteten Rechner faehrt der Hammer hier noch hoch */
         var kb = q('.sm-kopf').getBoundingClientRect().bottom, st = q('.sm-slot').getBoundingClientRect().top;
+        q('.sm-stange').style.transition = '';
         if (st - kb < 8) { ok = false; T(nr + ': Hammer haengt in den Bloecken (' + Math.round(st - kb) + 'px Abstand)', false); }
         var gross = texte.filter(function (t) { return t.charAt(0) !== t.charAt(0).toLowerCase(); }).length;
         pruef(nr + ': ' + w.text + ' [' + texte.join(' ') + '] Schrift ' + klein + 'px, Block min ' + Math.round(eng) + 'px',

@@ -13,7 +13,7 @@
         an: 'Hör genau hin. Womit fängt das Wort an? Tippe das Zeichen an.',
         aus: 'Aufgepasst, jetzt das Ende! Womit hört das Wort auf? Tippe das Zeichen an.'
     };
-    var RAUSCHEN = ['Krrrk! Nur Rauschen!', 'Chrrr! Funkstille!', 'Pfffft! Krakel stört!', 'Knister! Das war es nicht!'];
+    var RAUSCHEN = ['Krrrk! Nur Rauschen!', 'Chrrr! Funkstille!', 'Pfffft! Da stört wer!', 'Knister! Das war es nicht!'];
 
     function stoff() { var s = LB.spiele.hol('anlaut'); return (s && s.intern) || null; }
     function bereit() { var I = stoff(); return !!I && I.bereit() && I.stimmeDa(); }      /* ohne deutsche Stimme (oder mit abgestellter Sprache) gibt es das Spiel nicht */

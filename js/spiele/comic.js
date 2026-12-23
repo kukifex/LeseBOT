@@ -388,7 +388,7 @@
         var F = FIG[code], b = h * F.v, s, ein = ' x="' + r(x - b / 2) + '" y="' + r(yb - h + (F.fuss || 0) * h) + '" width="' + r(b) + '" height="' + r(h) + '" ';
         if (code === 'K') {
             if (!LB.figur) { return '<text x="' + r(x) + '" y="' + r(yb - h / 2) + '" font-size="' + r(h * .8) + '" text-anchor="middle" dominant-baseline="central">👾</text>'; }
-            s = LB.figur.krakel(); if (FARBEN[f]) { s = s.replace('--c1:#8e24aa', '--c1:' + FARBEN[f][0]); }
+            s = LB.figur.krakel('', 'Krakel'); if (FARBEN[f]) { s = s.replace('--c1:#8e24aa', '--c1:' + FARBEN[f][0]); }
         } else if (code === 'P') {
             if (!LB.figur) { return '<text x="' + r(x) + '" y="' + r(yb - h / 2) + '" font-size="' + r(h * .8) + '" text-anchor="middle" dominant-baseline="central">🤖</text>'; }
             s = LB.figur.piko();

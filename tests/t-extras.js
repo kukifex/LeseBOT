@@ -425,7 +425,7 @@
         });
         schritt('ganzer Vorrat', function () {
             var n = 0, V = LB.extras.VORRAT.length, merk = {}, doppelt = 0;
-            S.zaehler.leseRunden = 100; S.zaehler.lesemomente = 1000; S.teileGebaut = 25; S.teilRunde = 0; S.kampagne = { gebiet: 5, mission: 0 }; LB.inhalt.WOERTER.slice(0, 120).forEach(function (w) { X().album[w.id] = X().album[w.id] || { n: 1, erst: 1 }; });       /* alle Erfolge erreicht */
+            S.zaehler.leseRunden = 100; S.zaehler.lesemomente = 1000; S.teileGebaut = 25; S.teilRunde = 0; S.kampagne = { gebiet: 15, mission: 0 }; LB.inhalt.WOERTER.slice(0, 120).forEach(function (w) { X().album[w.id] = X().album[w.id] || { n: 1, erst: 1 }; });       /* alle Erfolge erreicht */
             while (LB.extras.naechstes() && n < 200) { LB.melde('runde', { spiel: 'kran', n: 5, selbst: 5 }); n++; }
             X().besitz.forEach(function (id) { if (merk[id]) { doppelt++; } merk[id] = 1; });
             pruef('nach ' + V + ' Runden ist alles da, nichts doppelt', X().besitz.length === V && !doppelt, X().besitz.length + ' / ' + doppelt);

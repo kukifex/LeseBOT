@@ -191,7 +191,7 @@
             var benutzt = {}, alibis = {}, a = null, f = null, zu = true;
             var R = LB.runde.neu(B, {
                 spiel: 'detektiv', neu: neu, hilfe: zeigeTipp,
-                intro: 'Krakels Helfer haben Schrauben geklaut! Der Funk verrät, wer es war. Tippe ihn an.'
+                intro: 'Krakel hat Helfer! Sie haben Schrauben geklaut. Der Funk verrät, wer es war. Tippe ihn an.'
             });
             R.mitte.innerHTML = '<div class="dt-akte"><span class="dt-krakel">' + (LB.figur ? LB.figur.krakel() : '👾') + '</span>' +
                 '<span class="dt-sack">🔩🔩🔩</span><span class="dt-wer"><span>🤖</span><b>❓</b></span></div>';

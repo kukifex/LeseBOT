@@ -1,4 +1,4 @@
-/* Welt (js/kampagne.js): Kulissen der fuenf Gebiete hinter jeder Lese-Runde, die Karte als Reise, Krakels kurze Auftritte.
+/* Welt (js/kampagne.js): Kulissen der fuenf Gebiete von Kapitel 1 (Kapitel 2 und 3: s-fern.css) hinter jeder Lese-Runde, die Karte als Reise, Krakels kurze Auftritte.
    <body> traegt gebiet-<id> (werkstatt hoehle nebel himmel stern), dazu "stoerung" und "welt-ruhig" (Effekte aus).
    Regeln: Kulissen sind ruhig und dunkel (helle Schrift der Spiele bleibt lesbar), hinter Lesetext bewegt sich nichts.
    Bilder sind eingebettete SVG-Zeichnungen – nichts wird von aussen geladen. */
