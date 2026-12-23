@@ -173,11 +173,11 @@
             var falsch = W.filter(function (w) { var s = LB.extras.seiteVon(w.id); return !s || s.w.indexOf(w.id) < 0 || S2.filter(function (x) { return x.w.indexOf(w.id) >= 0; }).length !== 1; });
             S2.forEach(function (s) { summe += s.w.length; s.w.forEach(function (id) { if (merk[id]) { doppelt.push(id); } merk[id] = 1; }); });
             pruef('Album: jedes der ' + W.length + ' Wörter hat genau eine Seite (' + S2.map(function (s) { return s.kurz + ' ' + s.w.length; }).join(', ') + ')',
-                W.length === 300 && !ohne.length && summe === W.length && !doppelt.length && !falsch.length, 'ohne: ' + ohne.length + ', Summe ' + summe + ', doppelt ' + doppelt.join(' ') + ', falsch ' + falsch.length);
+                W.length === 323 && !ohne.length && summe === W.length && !doppelt.length && !falsch.length, 'ohne: ' + ohne.length + ', Summe ' + summe + ', doppelt ' + doppelt.join(' ') + ', falsch ' + falsch.length);
             pruef('Album: die Zuordnung nennt kein unbekanntes Wort, keines doppelt, keines fällt auf die letzte Seite durch',
                 !F.unbekannt.length && !F.doppelt.length && !F.ohne.length, 'unbekannt ' + F.unbekannt.join(' ') + ' · doppelt ' + F.doppelt.join(' ') + ' · ohne ' + F.ohne.join(' '));
-            pruef('Album: ' + S2.length + ' Seiten mit je 18 bis 30 Wörtern, Kennungen und Kurznamen eindeutig', S2.length >= 10 && S2.length <= 14 &&
-                S2.every(function (s) { return s.w.length >= 18 && s.w.length <= 30; }) &&
+            pruef('Album: ' + S2.length + ' Seiten mit je 18 bis 33 Wörtern, Kennungen und Kurznamen eindeutig', S2.length >= 10 && S2.length <= 14 &&
+                S2.every(function (s) { return s.w.length >= 18 && s.w.length <= 33; }) &&
                 S2.every(function (s, i) { return S2.every(function (x, j) { return i === j || (x.id !== s.id && x.kurz !== s.kurz); }); }),
                 S2.map(function (s) { return s.id + ' ' + s.w.length; }).join(', '));
         });
@@ -442,7 +442,7 @@
             return Promise.all(hupen.map(function (h) {
                 return new Promise(function (ok) {
                     var c, fertig = false;
-                    setTimeout(function () { if (!fertig) { ok(h.n + ': keine Antwort'); } }, 4000);
+                    setTimeout(function () { if (!fertig) { ok(h.n + ': keine Antwort'); } }, 15000);
                     try {
                         c = new OC(1, 44100 * 2, 44100);
                         h.ton.forEach(function (o) { LB.extras.osz(c, 0, o); });

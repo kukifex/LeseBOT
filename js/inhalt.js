@@ -108,7 +108,13 @@
         'der Teufel|Teu-fel|😈', 'der Zauberer|Zau-be-rer|🧙', 'die Paprika|Pa-pri-ka|🫑', 'die Schokolade|Scho-ko-la-de|🍫', 'die Nudel|Nu-del|🍝',
         'die Wurst|Wurst|🌭', 'der Handschuh|Hand-schuh|🧤', 'die Krawatte|Kra-wat-te|👔', 'die Fledermaus|Fle-der-maus|🦇', 'das Nilpferd|Nil-pferd|🦛',
         'der Skorpion|Skor-pi-on|🦂', 'der Satellit|Sa-tel-lit|🛰️', 'das Mikroskop|Mi-kro-skop|🔬', 'das Kino|Ki-no|🎬', 'die Kanne|Kan-ne|🫖',
-        'das Gehirn|Ge-hirn|🧠', 'der Pfau|Pfau|🦚'
+        'das Gehirn|Ge-hirn|🧠', 'der Pfau|Pfau|🦚',
+        /* dritte Lieferung (23.12.2026): Wörter für den Stand um Weihnachten der 1. Klasse (m a l o i e s n t r u p d h ei), der Rest mit f w b g k au ck dd */
+        'das Nest|Nest|🪺', 'die Note|No-te|🎵', 'der Esel|E-sel|🫏', 'die Unterhose|Un-ter-ho-se|🩲', 'die Leiter|Lei-ter|🪜',
+        'der Pilot|Pi-lot|🧑‍✈️', 'der Pudel|Pu-del|🐩', 'die Sandale|San-da-le|👡', 'das Hotel|Ho-tel|🏨', 'der Maler|Ma-ler|🧑‍🎨',
+        'die Erde|Er-de|🌎', 'der Held|Held|🦸', 'der Monitor|Mo-ni-tor|🖥️', 'die Tastatur|Tas-ta-tur|⌨️', 'der Turner|Tur-ner|🤸',
+        'die Mandarine|Man-da-ri-ne|🍊', 'die Waffel|Waf-fel|🧇', 'der Muffin|Muf-fin|🧁', 'das Mammut|Mam-mut|🦣', 'die Pommes|Pom-mes|🍟',
+        'der Astronaut|As-tro-naut|🧑‍🚀', 'der Stein|Stein|🪨', 'das Holz|Holz|🪵'
     ];
     /* Bilder, die man verwechseln kann: nie zusammen in einer Auswahl */
     var VERWECHSELBAR = [
@@ -136,7 +142,13 @@
         ['Säge', 'Axt', 'Hammer'], ['Schal', 'Faden'], ['Stuhl', 'Sofa'], ['Reifen', 'Rad', 'Ring'], ['Butter', 'Käse', 'Seife'], ['Schokolade', 'Keks'],
         ['Kartoffel', 'Zwiebel', 'Nuss'], ['Ananas', 'Palme'], ['Tüte', 'Tasche', 'Geschenk'], ['Vase', 'Kanne', 'Dose'], ['Gehirn', 'Herz'], ['Knochen', 'Zahn'],
         ['Känguru', 'Hase'], ['Muschel', 'Schnecke'], ['Puppe', 'Junge'], ['Lineal', 'Stift'], ['Regenbogen', 'Wolke'], ['Handschuh', 'Hand'], ['Schirm', 'Regen'],
-        ['Brücke', 'Tor'], ['Eimer', 'Dose', 'Tasse'], ['Salz', 'Milch'], ['Schlitten', 'Schnee']
+        ['Brücke', 'Tor'], ['Eimer', 'Dose', 'Tasse'], ['Salz', 'Milch'], ['Schlitten', 'Schnee'],
+        ['Nest', 'Vogel', 'Ei', 'Küken'], ['Esel', 'Pferd', 'Lama', 'Zebra'], ['Unterhose', 'Hose', 'Hemd'], ['Leiter', 'Turm'], ['Pilot', 'Flugzeug', 'Papa'],
+        ['Pudel', 'Hund', 'Wolf', 'Schaf'], ['Sandale', 'Schuh', 'Stiefel', 'Socke'], ['Hotel', 'Haus', 'Burg', 'Turm'], ['Maler', 'Pinsel', 'Papa', 'Koch', 'Junge'],
+        ['Erde', 'Welt', 'Planet', 'Mond', 'Komet'], ['Held', 'Ninja', 'Zauberer', 'Vampir', 'Papa'], ['Monitor', 'Tastatur', 'Film', 'Kino', 'Radio'],
+        ['Turner', 'Junge', 'Papa'], ['Mandarine', 'Zitrone', 'Melone', 'Tomate', 'Apfel', 'Mango', 'Kürbis'], ['Waffel', 'Keks', 'Brot', 'Brezel'],
+        ['Muffin', 'Kuchen', 'Torte', 'Eis'], ['Mammut', 'Elefant', 'Nashorn'], ['Pommes', 'Kartoffel', 'Wurst'], ['Astronaut', 'Rakete', 'Pilot'],
+        ['Stein', 'Berg', 'Kartoffel', 'Nuss'], ['Holz', 'Baum'], ['Note', 'Trommel', 'Geige', 'Gitarre', 'Klavier', 'Trompete']
     ];
     var partner = {};
     VERWECHSELBAR.forEach(function (gr) {
@@ -208,7 +220,8 @@
        id = 'bw-' + Wort; stufe 'blitz'. Reihenfolge = ungefähr von leicht nach schwer. */
     var BLITZ = ['im', 'am', 'in', 'an', 'ist', 'es', 'so', 'da', 'wo', 'ja', 'und', 'mit', 'mag', 'hat', 'ein', 'eine', 'der', 'die', 'das',
         'du', 'er', 'wir', 'sie', 'ich', 'bin', 'bist', 'auf', 'aus', 'zu', 'bei', 'von', 'was', 'wer', 'nein', 'nicht', 'auch', 'aber', 'oder',
-        'kann', 'will', 'hier', 'dort', 'nur', 'noch', 'schon', 'sehr', 'gut', 'neu', 'alt', 'rot', 'los', 'hin', 'her', 'vor', 'für'
+        'kann', 'will', 'hier', 'dort', 'nur', 'noch', 'schon', 'sehr', 'gut', 'neu', 'alt', 'rot', 'los', 'hin', 'her', 'vor', 'für',
+        'mal', 'den', 'dem', 'mein', 'dein', 'sind', 'nun', 'unter', 'hinter', 'halt'
     ].map(function (w) { return { id: 'bw-' + w, text: w, g: braucht(w) }; });
     function blitz(bekannt) { var m = menge(bekannt); return BLITZ.filter(function (w) { return w.g.every(function (g) { return m[g]; }); }); }
 

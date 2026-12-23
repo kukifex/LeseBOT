@@ -136,7 +136,7 @@
                 zaehle(r.anleitung.jeSpiel, e.spiel);
                 break;
             case 'gebiet': r.gebiete.push({ t: e.t, gebiet: e.gebiet }); break;
-            case 'sitzung': case 'mission': case 'farbe': case 'einstellung': case 'grapheme': case 'fokus': break;
+            case 'sitzung': case 'mission': case 'farbe': case 'einstellung': case 'grapheme': case 'fokus': case 'check': case 'vorlesen': break;
             /* Spiele und Module der zweiten Ausbaustufe: lesbar zusammengefasst (Block "Weitere Spiele und Module") */
             case 'witz': case 'tandem': case 'tagesauftrag': case 'feierabend':
                 x = r.module[e.typ] || (r.module[e.typ] = {});
@@ -485,7 +485,7 @@
         s += '<h3>Verwechselte Buchstaben und Silben: gesucht → gegriffen</h3>' + tab(['Paar', 'wie oft'], rang(r.zeichenVerw).slice(0, 30).map(function (z) { return [LB.esc(z[0]), z[1]]; }));
         /* je Eintrag: Buchstaben, Silben, Woerter, Saetze – vollstaendig */
         var items = Object.keys(r.items).map(function (k) { return r.items[k]; });
-        ['buchstabe', 'silbe', 'wort', 'blitz', 'satz', 'text', 'schreiben'].forEach(function (st) {
+        ['buchstabe', 'silbe', 'wort', 'blitz', 'name', 'satz', 'text', 'schreiben'].forEach(function (st) {
             var l = items.filter(function (x) { return x.stufe === st; });
             if (st === 'blitz' && r.blitz) {
                 s += '<h3>Blitzwörter: ' + r.blitz.gesehen + ' von ' + r.blitz.lesbar + ' lesbaren schon dran</h3>' +

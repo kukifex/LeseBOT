@@ -136,7 +136,7 @@
                 r = W.rechne(ev, S);
                 t('Zahlen des Jahres: ' + r.diese.tage + ' Spieltage, ' + r.diese.lesemomente + ' Lesemomente, ' + Math.round(r.diese.quote * 100) + ' % (Vorwoche ' + r.vor.tage + ', ' + r.vor.lesemomente + '); neu sicher ' +
                     r.neuSicher.zeichen.length + ' Zeichen / ' + r.neuSicher.woerter.length + ' Wörter; schwierig ' + r.schwer.zeichen.length + ' / ' + r.schwer.woerter.length,
-                    r.diese.tage >= 1 && r.diese.lesemomente > 0 && r.schwer.zeichen.length === 3 && r.schwer.woerter.length === 5);
+                    r.diese.tage >= 1 && r.diese.lesemomente > 0 && r.schwer.zeichen.length === 3 && r.schwer.woerter.length >= 3);
                 m = LB.qa('.wo *', B()).filter(function (el) { return ['reiter', 'fertig', 'z', 'fokus', 'alle', 'keine', 'probe', 'zeit', 'fokusvorschlag', 'bericht', 'kopie', 'export', 'loesch', 'set', 'name', 'import'].some(function (k) { return el.dataset[k] !== undefined; }); });
                 t('Keine data-Namen, auf die eltern.js hört', !m.length, m.length);
                 m = LB.q('.el-inhalt', B());

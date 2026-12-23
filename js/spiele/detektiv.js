@@ -7,8 +7,10 @@
     'use strict';
     var LB = window.LB;
 
-    var FARBEN = { rot: ['#e8392f', '#a9241c'], blau: ['#2f7de8', '#1b54ad'], gruen: ['#35b34a', '#1f7a30'], gelb: ['#ffd21f', '#c99a00'] };
-    var WERTE = { farbe: ['rot', 'blau', 'gruen', 'gelb'], hut: [true, false], gross: [true, false], rad: [true, false], rose: [true, false], auge: [1, 2] };
+    var FARBEN = { rot: ['#e8392f', '#a9241c'], blau: ['#2f7de8', '#1b54ad'], gruen: ['#35b34a', '#1f7a30'], gelb: ['#ffd21f', '#c99a00'],
+        lila: ['#9a4bd8', '#6a2ca8'], rosa: ['#ff8ac4', '#d9578f'] };
+    var WERTE = { farbe: ['rot', 'blau', 'gruen', 'gelb', 'lila', 'rosa'], hut: [true, false], gross: [true, false], rad: [true, false], rose: [true, false], auge: [1, 2],
+        nase: [true, false], limo: [true, false], hose: [true, false] };
     var MERKMALE = Object.keys(WERTE);
     /* Funksprueche: id bleibt fuer immer gleich. m = Merkmal, w = Wert, nicht = Verneinung (der Roboter hat diesen Wert NICHT) */
     var FUNK = [
@@ -23,7 +25,13 @@
         { id: 'bein', m: 'rad', w: false, t: 'Er hat Beine.' },
         { id: 'nrad', m: 'rad', w: true, nicht: true, t: 'Er hat keine Räder.' }, { id: 'nbein', m: 'rad', w: false, nicht: true, t: 'Er hat keine Beine.' },
         { id: 'rose', m: 'rose', w: true, t: 'Er hat eine Rose.' }, { id: 'nrose', m: 'rose', w: true, nicht: true, t: 'Er hat keine Rose.' },
-        { id: 'auge1', m: 'auge', w: 1, t: 'Er hat ein Auge.' }, { id: 'auge2', m: 'auge', w: 2, t: 'Er hat zwei Augen.' }
+        { id: 'auge1', m: 'auge', w: 1, t: 'Er hat ein Auge.' }, { id: 'auge2', m: 'auge', w: 2, t: 'Er hat zwei Augen.' },
+        /* frueh lesbar (Stand um Weihnachten der 1. Klasse), damit der Fall nicht erst mit ch, ck, ß und Umlauten beginnt */
+        { id: 'lila', m: 'farbe', w: 'lila', t: 'Er ist lila.' }, { id: 'rosa', m: 'farbe', w: 'rosa', t: 'Er ist rosa.' },
+        { id: 'nlila', m: 'farbe', w: 'lila', nicht: true, t: 'Er ist nicht lila.' }, { id: 'nrosa', m: 'farbe', w: 'rosa', nicht: true, t: 'Er ist nicht rosa.' },
+        { id: 'nase', m: 'nase', w: true, t: 'Er hat eine Nase.' }, { id: 'nnase', m: 'nase', w: true, nicht: true, t: 'Er hat keine Nase.' },
+        { id: 'limo', m: 'limo', w: true, t: 'Er hat eine Limo.' }, { id: 'nlimo', m: 'limo', w: true, nicht: true, t: 'Er hat keine Limo.' },
+        { id: 'hose', m: 'hose', w: true, t: 'Er hat eine Hose.' }, { id: 'nhose', m: 'hose', w: true, nicht: true, t: 'Er hat keine Hose.' }
     ];
     var ALIBI = [
         { z: '🛁', t: 'Der war in der Wanne!' }, { z: '😴', t: 'Der hat tief geschlafen!' }, { z: '🍕', t: 'Der war Pizza essen!' },
@@ -100,8 +108,9 @@
         return null;
     }
     function beschreibe(r) {
-        return [({ rot: 'rot', blau: 'blau', gruen: 'grün', gelb: 'gelb' })[r.farbe], r.gross ? 'groß' : 'klein', r.hut ? 'Hut' : 'ohne Hut',
-            r.rad ? 'Räder' : 'Beine', r.rose ? 'Rose' : 'ohne Rose', r.auge === 1 ? '1 Auge' : '2 Augen'].join(', ');
+        return [({ rot: 'rot', blau: 'blau', gruen: 'grün', gelb: 'gelb', lila: 'lila', rosa: 'rosa' })[r.farbe], r.gross ? 'groß' : 'klein', r.hut ? 'Hut' : 'ohne Hut',
+            r.rad ? 'Räder' : 'Beine', r.rose ? 'Rose' : 'ohne Rose', r.auge === 1 ? '1 Auge' : '2 Augen']
+            .concat(r.nase ? ['Nase'] : [], r.limo ? ['Limo'] : [], r.hose ? ['Hose'] : []).join(', ');
     }
 
     /* Ein Roboter als Bild. Boden bei y = 198, Mitte bei x = 60; kleine Roboter werden vom Boden aus verkleinert. */
@@ -128,6 +137,8 @@
         s += '<rect x="22" y="84" width="76" height="62" rx="12" fill="' + f[0] + '"/><rect class="ohne" x="28" y="89" width="26" height="7" rx="3.5" fill="#fff" opacity=".32"/>' +
             '<rect x="40" y="102" width="40" height="26" rx="6" fill="#1b2230"/><circle class="ohne" cx="50" cy="115" r="4" fill="#7df9ff"/>' +
             '<circle class="ohne" cx="60" cy="115" r="4" fill="#fff"/><circle class="ohne" cx="70" cy="115" r="4" fill="#7df9ff"/>' +
+            (r.hose ? '<path d="M19 124 H101 L98 164 H66 L60 148 L54 164 H22 Z" fill="#fffdf2"/><rect x="19" y="121" width="82" height="9" rx="4" fill="#e8392f"/>' +
+                '<circle class="ohne" cx="34" cy="142" r="4" fill="#e8392f"/><circle class="ohne" cx="48" cy="154" r="4" fill="#e8392f"/><circle class="ohne" cx="74" cy="140" r="4" fill="#e8392f"/><circle class="ohne" cx="88" cy="153" r="4" fill="#e8392f"/>' : '') +
             '<rect x="52" y="74" width="16" height="12" fill="#2a3342"/>' +
             '<rect x="17" y="45" width="12" height="18" rx="4" fill="#9aa7b8"/><rect x="91" y="45" width="12" height="18" rx="4" fill="#9aa7b8"/>' +
             '<rect x="26" y="30" width="68" height="48" rx="14" fill="' + f[0] + '"/><rect class="ohne" x="33" y="34" width="22" height="6" rx="3" fill="#fff" opacity=".35"/>' +
@@ -139,6 +150,11 @@
                 '<circle class="ohne" cx="48" cy="52" r="2.5" fill="#0e1420"/><circle class="ohne" cx="72" cy="52" r="2.5" fill="#0e1420"/>';
         }
         s += '<rect class="dt-mund ohne" x="50" y="68" width="20" height="5" rx="2.5" fill="#1b2230"/><path class="dt-grins" d="M45 66 Q60 80 75 66Z" fill="#fff"/>';
+        if (r.nase) { s += '<circle cx="60" cy="67" r="8.5" fill="#ff3b30"/><circle class="ohne" cx="57" cy="64" r="2.4" fill="#fff"/>'; }
+        if (r.limo) {
+            s += '<path d="M12 106 L18 86" fill="none" stroke-width="5" style="stroke:#e8392f"/><path d="M-8 112 H26 L21 152 H-3 Z" fill="#ff8a1e"/>' +
+                '<rect x="-11" y="105" width="40" height="9" rx="4" fill="#fffdf2"/><circle cx="25" cy="132" r="8" fill="#9aa7b8"/>';
+        }
         if (r.hut) {
             s += '<rect x="38" y="0" width="44" height="27" rx="4" fill="#6a3fb5"/><rect class="ohne" x="39.5" y="16" width="41" height="7" fill="#fff"/>' +
                 '<rect x="25" y="24" width="70" height="10" rx="5" fill="#6a3fb5"/>';

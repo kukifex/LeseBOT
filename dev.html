@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/s-anlaut.css">
 <link rel="stylesheet" href="css/s-auftrag.css">
 <link rel="stylesheet" href="css/s-blitz.css">
+<link rel="stylesheet" href="css/s-check.css">
 <link rel="stylesheet" href="css/s-comic.css">
 <link rel="stylesheet" href="css/s-crew.css">
 <link rel="stylesheet" href="css/s-detektiv.css">
@@ -40,6 +41,7 @@
 <link rel="stylesheet" href="css/s-lauscher.css">
 <link rel="stylesheet" href="css/s-mine.css">
 <link rel="stylesheet" href="css/s-mixer.css">
+<link rel="stylesheet" href="css/s-namen.css">
 <link rel="stylesheet" href="css/s-programm.css">
 <link rel="stylesheet" href="css/s-regen.css">
 <link rel="stylesheet" href="css/s-rennen.css">
@@ -53,6 +55,7 @@
 <link rel="stylesheet" href="css/s-terminal.css">
 <link rel="stylesheet" href="css/s-tor.css">
 <link rel="stylesheet" href="css/s-turm.css">
+<link rel="stylesheet" href="css/s-vorlesen.css">
 <link rel="stylesheet" href="css/s-welt.css">
 <link rel="stylesheet" href="css/s-witze.css">
 <link rel="stylesheet" href="css/s-woche.css">
@@ -102,6 +105,7 @@
 <script src="js/spiele/lauscher.js"></script>
 <script src="js/spiele/mine.js"></script>
 <script src="js/spiele/mixer.js"></script>
+<script src="js/spiele/namen.js"></script>
 <script src="js/spiele/programm.js"></script>
 <script src="js/spiele/regen.js"></script>
 <script src="js/spiele/rennen.js"></script>
@@ -115,6 +119,7 @@
 <script src="js/spiele/zettel.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/familie.js"></script>
+<script src="js/mod/check.js"></script>
 <script src="js/mod/crew.js"></script>
 <script src="js/mod/desktop.js"></script>
 <script src="js/mod/intro.js"></script>
@@ -122,6 +127,7 @@
 <script src="js/mod/saison.js"></script>
 <script src="js/mod/tag.js"></script>
 <script src="js/mod/tandem.js"></script>
+<script src="js/mod/vorlesen.js"></script>
 <script src="js/mod/witze.js"></script>
 <script src="js/mod/woche.js"></script>
 <!-- /SPIELE -->
@@ -137,6 +143,8 @@
     window.addEventListener('error', function (e) { if (window.parent !== window) { window.parent.postMessage({ lb: 1, seite: location.search, text: 'SKRIPTFEHLER ' + e.message + ' @' + String(e.filename).split('/').pop() + ':' + e.lineno, ok: false }, '*'); } });
     window.addEventListener('unhandledrejection', function (e) { if (window.parent !== window) { window.parent.postMessage({ lb: 1, seite: location.search, text: 'SKRIPTFEHLER Promise ' + String(e.reason && e.reason.message || e.reason), ok: false }, '*'); } });
     window.LB.testlog = function (text, ok) {
+        /* &bericht=<Port>&lauf=<Name>: jede Zeile auch als Text an tools\Test-Spiele.ps1 (nur dieser Rechner) */
+        if (p.get('bericht')) { try { fetch('http://localhost:' + parseInt(p.get('bericht'), 10) + '/', { method: 'POST', mode: 'no-cors', body: JSON.stringify({ id: p.get('lauf') || '', text: String(text), ok: ok === undefined ? null : ok }) }).catch(function () {}); } catch (e) { /* ohne Lauscher */ } }
         var d = document.getElementById('testlog');
         if (!d) { d = document.createElement('pre'); d.id = 'testlog'; d.style.cssText = 'position:fixed;right:0;top:0;z-index:98;margin:0;padding:6px 8px;max-width:46%;background:rgba(0,0,0,.82);color:#fff;font:13px/1.3 Consolas,monospace;white-space:pre-wrap;pointer-events:none'; document.body.appendChild(d); }
         if (window.parent !== window) { window.parent.postMessage({ lb: 1, seite: location.search, text: String(text), ok: ok }, '*'); }

@@ -77,6 +77,7 @@
             inhalt().innerHTML =
                 (daten.erst ? '<p class="el-info"><b>Einmal einrichten:</b> Welche Buchstaben sind sicher bekannt? Maßgeblich ist die Fibel. Das lässt sich jederzeit hier ändern und wird im Spielstand gespeichert.</p>' : '') +
                 '<p>Das Spiel zeigt nur Texte, die sich aus den markierten Zeichen bilden lassen. Groß- und Kleinbuchstabe gelten zusammen.</p>' +
+                (LB.check && !daten.erst ? LB.check.elternHtml() : '') +
                 '<div class="reihe"><button class="el-knopf" data-alle="1">Alle</button><button class="el-knopf" data-keine="1">Keine</button>' +
                 '<button class="el-knopf' + (fokusModus ? ' haupt' : '') + '" data-fokus="1">' + (fokusModus ? 'Fokus wählen: an' : 'Fokus wählen') + '</button></div>' +
                 '<p class="el-klein">Fokus = Zeichen, die besonders oft drankommen sollen (mit ★). „Fokus wählen“ einschalten und bekannte Zeichen antippen. Schwache Zeichen stehen in der Auswertung unter „Lernstand“.</p>' +
@@ -159,7 +160,7 @@
                         return '<button class="el-knopf' + (zeitraum === z[0] ? ' haupt' : '') + '" data-zeit="' + z[0] + '">' + z[1] + '</button>';
                     }).join('') + '</div>' +
                     '<div class="reihe"><button class="el-knopf haupt" data-bericht="1">Bericht für die Weiterentwicklung (Datei, ohne Namen)</button>' +
-                    '<button class="el-knopf" data-kopie="1">Kurzbericht kopieren</button></div><div class="el-meldung"></div>' + LB.statistik.html(r) + familie(ev);
+                    '<button class="el-knopf" data-kopie="1">Kurzbericht kopieren</button></div><div class="el-meldung"></div>' + (LB.vorlesen ? LB.vorlesen.html(zeitraum) : '') + LB.statistik.html(r) + familie(ev);
             });
         }
 
@@ -255,6 +256,8 @@
                 } else if (i >= 0) { S.grapheme.bekannt.splice(i, 1); if (fi >= 0) { S.grapheme.fokus.splice(fi, 1); } } else { S.grapheme.bekannt.push(z); }
                 LB.speicher.sichern(); return malBuchstaben();
             }
+            if (k.dataset.vorlesen) { return LB.app.zeige('vorlesen'); }
+            if (k.dataset.check) { return LB.app.zeige('check'); }
             if (k.dataset.fokus) { fokusModus = !fokusModus; return malBuchstaben(); }
             if (k.dataset.alle) { S.grapheme.bekannt = LB.inhalt.alleZeichen(); LB.speicher.sichern(); return malBuchstaben(); }
             if (k.dataset.keine) { S.grapheme.bekannt = []; LB.speicher.sichern(); return malBuchstaben(); }
@@ -291,6 +294,7 @@
         }
         function aenderung(e) {
             var t = e.target;
+            if (t.dataset.checkauto) { return LB.check.elternAuto(t.checked); }
             if (t.dataset.set) {
                 var v = t.type === 'checkbox' ? t.checked : (t.dataset.komma ? parseFloat(t.value) : (t.dataset.zahl ? parseInt(t.value, 10) : t.value));
                 S.einstellungen[t.dataset.set] = v;

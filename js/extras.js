@@ -159,22 +159,22 @@
     VORRAT.forEach(function (x) { EXTRA[x.id] = x; });
     function artVon(art) { return ARTEN.filter(function (a) { return a.art === art; })[0]; }
 
-    /* Album-Seiten: jedes der 300 Woerter aus LB.inhalt.WOERTER steht auf genau einer Seite (13 Seiten mit 20 bis 29 Woertern).
+    /* Album-Seiten: jedes Wort aus LB.inhalt.WOERTER steht auf genau einer Seite (13 Seiten).
        Die Kennungen der ersten zehn Seiten sind die alten (Spielstaende merken sich volle Seiten unter der Kennung). */
     var SEITEN = [
-        { id: 'hof', n: 'Hof und Wald', kurz: 'Hof', bild: '🐮', w: 'Hase Maus Igel Kuh Reh Hund Katze Pferd Schaf Schwein Wolf Bär Ziege Hamster Ratte Huhn Hahn Küken Pute Pfau' },
-        { id: 'wild', n: 'Wilde Tiere', kurz: 'Wild', bild: '🦁', w: 'Lama Löwe Tiger Dino Affe Elefant Giraffe Zebra Kamel Krokodil Schlange Drache Koala Panda Nashorn Gorilla Känguru Nilpferd Skorpion Pinguin' },
+        { id: 'hof', n: 'Hof und Wald', kurz: 'Hof', bild: '🐮', w: 'Hase Maus Igel Kuh Reh Hund Katze Pferd Schaf Schwein Wolf Bär Ziege Hamster Ratte Huhn Hahn Küken Pute Pfau Esel Pudel' },
+        { id: 'wild', n: 'Wilde Tiere', kurz: 'Wild', bild: '🦁', w: 'Lama Löwe Tiger Dino Affe Elefant Giraffe Zebra Kamel Krokodil Schlange Drache Koala Panda Nashorn Gorilla Känguru Nilpferd Skorpion Pinguin Mammut' },
         { id: 'wasser', n: 'Am Wasser', kurz: 'Wasser', bild: '🐙', w: 'Fisch Hai Wal Delfin Krake Robbe Krabbe Hummer Muschel Frosch Ente Schwan Biber Otter Welle Tropfen Boot Schiff Kanu Anker Angel' },
         { id: 'luft', n: 'Luft und Wiese', kurz: 'Luft', bild: '🦋', w: 'Vogel Eule Adler Papagei Taube Fledermaus Biene Käfer Raupe Schnecke Spinne Ameise Mücke Fliege Wurm Grille Falter Feder Ballon Wind' },
-        { id: 'obst', n: 'Obst und Gemüse', kurz: 'Obst', bild: '🍎', w: 'Apfel Birne Banane Melone Zitrone Kirsche Kiwi Mango Traube Ananas Erdbeere Tomate Möhre Mais Kürbis Gurke Zwiebel Kartoffel Paprika Salat Nuss Pilz' },
-        { id: 'essen', n: 'Essen und Trinken', kurz: 'Essen', bild: '🍕', w: 'Ei Brot Käse Pizza Butter Reis Suppe Nudel Wurst Salz Brezel Limo Milch Saft Tee Eis Kuchen Keks Lolli Honig Torte Schokolade' },
+        { id: 'obst', n: 'Obst und Gemüse', kurz: 'Obst', bild: '🍎', w: 'Apfel Birne Banane Melone Zitrone Kirsche Kiwi Mango Traube Ananas Erdbeere Mandarine Tomate Möhre Mais Kürbis Gurke Zwiebel Kartoffel Paprika Salat Nuss Pilz' },
+        { id: 'essen', n: 'Essen und Trinken', kurz: 'Essen', bild: '🍕', w: 'Ei Brot Käse Pizza Butter Reis Suppe Nudel Wurst Salz Brezel Limo Milch Saft Tee Eis Kuchen Keks Lolli Honig Torte Schokolade Waffel Muffin Pommes' },
         { id: 'fahren', n: 'Fahren und Fliegen', kurz: 'Fahren', bild: '🚀', w: 'Auto Bus Rad Rakete Ufo Zug Laster Traktor Kran Ampel Mofa Roller Taxi Bahn Reifen Flugzeug Polizei Feuerwehr Schlitten Satellit Roboter' },
-        { id: 'werkzeug', n: 'Werkzeug', kurz: 'Werkzeug', bild: '🔨', w: 'Hammer Schere Pinsel Säge Axt Nadel Faden Schraube Magnet Lupe Lineal Stift Mikroskop Fernrohr Kompass Karte Batterie Stecker Antenne Pflaster Pille Besen Eimer Schloss Schlüssel Kette' },
-        { id: 'natur', n: 'Natur und Wetter', kurz: 'Natur', bild: '🌳', w: 'Rose Tulpe Blume Blatt Baum Kaktus Palme Tanne Mond Sonne Stern Welt Planet Komet Wolke Regen Feuer Blitz Berg Insel Vulkan Wüste Schnee Nebel Regenbogen' },
-        { id: 'kleidung', n: 'Kleidung', kurz: 'Kleidung', bild: '🧥', w: 'Hose Hut Krone Ring Brille Schuh Socke Jacke Tasche Koffer Maske Hemd Kleid Mütze Schal Stiefel Rucksack Schirm Handschuh Krawatte' },
-        { id: 'leute', n: 'Leute und Körper', kurz: 'Leute', bild: '🥷', w: 'Oma Opa Mama Papa Junge Koch Ninja König Geist Fee Engel Monster Vampir Teufel Zauberer Nase Hand Fuß Auge Ohr Zahn Herz Mund Zunge Bein Arm Knochen Gehirn' },
-        { id: 'rest', n: 'Zuhause', kurz: 'Zuhause', bild: '🏠', w: 'Haus Tür Fenster Tor Burg Turm Brücke Hütte Zelt Sofa Stuhl Bett Lampe Kerze Uhr Spiegel Vase Dusche Wanne Klo Seife Schwamm Tasse Teller Löffel Messer Kanne Dose Tüte' },
-        { id: 'spiel', n: 'Musik und Spiel', kurz: 'Spiel', bild: '🎸', w: 'Ball Würfel Puppe Geschenk Pokal Fahne Münze Diamant Schild Bogen Trommel Gitarre Geige Trompete Klavier Glocke Radio Film Kino Kamera Buch Heft Zeitung Brief Paket Telefon' }
+        { id: 'werkzeug', n: 'Werkzeug', kurz: 'Werkzeug', bild: '🔨', w: 'Hammer Schere Pinsel Säge Axt Nadel Faden Schraube Magnet Lupe Lineal Stift Mikroskop Fernrohr Kompass Karte Batterie Stecker Antenne Pflaster Pille Besen Eimer Schloss Schlüssel Kette Leiter Monitor Tastatur' },
+        { id: 'natur', n: 'Natur und Wetter', kurz: 'Natur', bild: '🌳', w: 'Rose Tulpe Blume Blatt Baum Kaktus Palme Tanne Mond Sonne Stern Welt Planet Komet Wolke Regen Feuer Blitz Berg Insel Vulkan Wüste Schnee Nebel Regenbogen Nest Erde Stein Holz' },
+        { id: 'kleidung', n: 'Kleidung', kurz: 'Kleidung', bild: '🧥', w: 'Hose Hut Krone Ring Brille Schuh Socke Jacke Tasche Koffer Maske Hemd Kleid Mütze Schal Stiefel Rucksack Schirm Handschuh Krawatte Unterhose Sandale' },
+        { id: 'leute', n: 'Leute und Körper', kurz: 'Leute', bild: '🥷', w: 'Oma Opa Mama Papa Junge Koch Ninja König Geist Fee Engel Monster Vampir Teufel Zauberer Nase Hand Fuß Auge Ohr Zahn Herz Mund Zunge Bein Arm Knochen Gehirn Pilot Maler Held Turner Astronaut' },
+        { id: 'rest', n: 'Zuhause', kurz: 'Zuhause', bild: '🏠', w: 'Haus Tür Fenster Tor Burg Turm Brücke Hütte Zelt Sofa Stuhl Bett Lampe Kerze Uhr Spiegel Vase Dusche Wanne Klo Seife Schwamm Tasse Teller Löffel Messer Kanne Dose Tüte Hotel' },
+        { id: 'spiel', n: 'Musik und Spiel', kurz: 'Spiel', bild: '🎸', w: 'Ball Würfel Puppe Geschenk Pokal Fahne Münze Diamant Schild Bogen Trommel Gitarre Geige Trompete Klavier Glocke Radio Film Kino Kamera Buch Heft Zeitung Brief Paket Telefon Note' }
     ];
     var WORT = {}, SEITE_VON = {};
     /* Was an der Zuordnung nicht stimmt (der Test verlangt drei leere Listen): Wort, das es nicht gibt · doppelt genannt · ohne Seite */
@@ -585,15 +585,15 @@
     /* wer etwas haben, moegen, wollen kann: Tiere und Leute */
     var WER = seitenMenge(['hof', 'wild']);
     Object.keys(menge('Fisch Hai Wal Delfin Krake Robbe Krabbe Hummer Frosch Ente Schwan Biber Otter Vogel Eule Adler Papagei Taube Fledermaus Biene Käfer Raupe Schnecke ' +
-        'Spinne Ameise Mücke Fliege Wurm Grille Falter Oma Opa Mama Papa Junge Koch Ninja König Geist Fee Engel Monster Vampir Teufel Zauberer Roboter')).forEach(function (id) { WER[id] = 1; });
+        'Spinne Ameise Mücke Fliege Wurm Grille Falter Oma Opa Mama Papa Junge Koch Ninja König Geist Fee Engel Monster Vampir Teufel Zauberer Roboter Pilot Maler Held Turner Astronaut')).forEach(function (id) { WER[id] = 1; });
     /* was man haben kann: Sachen zum Essen, Anziehen, Spielen, Benutzen, Fahren, dazu Blumen und was am Wasser liegt */
     var HABBAR = seitenMenge(['obst', 'essen', 'kleidung', 'spiel', 'werkzeug', 'fahren', 'rest']);
     Object.keys(menge('Boot Schiff Kanu Anker Angel Feder Ballon Rose Tulpe Blume Blatt Kaktus Muschel Stern')).forEach(function (id) { HABBAR[id] = 1; });
     Object.keys(WER).forEach(function (id) { delete HABBAR[id]; });
     var KOERPER = menge('Nase Hand Fuß Auge Ohr Zahn Herz Mund Zunge Bein Arm Knochen Gehirn');       /* hat jeder – aber niemand "will" oder "mag" sie */
     /* nie mit ein / eine: was es nur einmal gibt oder was man nicht zaehlt – und die eigene Familie ("Hier ist die Oma …") */
-    var OHNE_EIN = menge('Milch Regen Schnee Salz Butter Reis Honig Nebel Wind Feuer Polizei Feuerwehr Welt Mond Sonne Käse Mais Oma Opa Mama Papa');
-    var SCHWACH = menge('Affe Löwe Hase Junge Bär Elefant Drache Planet Komet Satellit Diamant Magnet Papagei Pfau');   /* den Affen, den Planeten */
+    var OHNE_EIN = menge('Milch Regen Schnee Salz Butter Reis Honig Nebel Wind Feuer Polizei Feuerwehr Welt Mond Sonne Käse Mais Oma Opa Mama Papa Erde Holz Pommes');
+    var SCHWACH = menge('Affe Löwe Hase Junge Bär Elefant Drache Planet Komet Satellit Diamant Magnet Papagei Pfau Held Pilot Astronaut');   /* den Affen, den Planeten */
     function wen(art) { return art === 'der' ? 'den' : art; }                                    /* 4. Fall: der → den */
     function einWer(art) { return art === 'die' ? 'eine' : 'ein'; }
     function einWen(art) { return art === 'der' ? 'einen' : einWer(art); }                       /* 4. Fall: ein → einen */

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/s-anlaut.css">
 <link rel="stylesheet" href="css/s-auftrag.css">
 <link rel="stylesheet" href="css/s-blitz.css">
+<link rel="stylesheet" href="css/s-check.css">
 <link rel="stylesheet" href="css/s-comic.css">
 <link rel="stylesheet" href="css/s-crew.css">
 <link rel="stylesheet" href="css/s-detektiv.css">
@@ -26,6 +27,7 @@
 <link rel="stylesheet" href="css/s-lauscher.css">
 <link rel="stylesheet" href="css/s-mine.css">
 <link rel="stylesheet" href="css/s-mixer.css">
+<link rel="stylesheet" href="css/s-namen.css">
 <link rel="stylesheet" href="css/s-programm.css">
 <link rel="stylesheet" href="css/s-regen.css">
 <link rel="stylesheet" href="css/s-rennen.css">
@@ -39,6 +41,7 @@
 <link rel="stylesheet" href="css/s-terminal.css">
 <link rel="stylesheet" href="css/s-tor.css">
 <link rel="stylesheet" href="css/s-turm.css">
+<link rel="stylesheet" href="css/s-vorlesen.css">
 <link rel="stylesheet" href="css/s-welt.css">
 <link rel="stylesheet" href="css/s-witze.css">
 <link rel="stylesheet" href="css/s-woche.css">
@@ -96,6 +99,7 @@
 <script src="js/spiele/lauscher.js"></script>
 <script src="js/spiele/mine.js"></script>
 <script src="js/spiele/mixer.js"></script>
+<script src="js/spiele/namen.js"></script>
 <script src="js/spiele/programm.js"></script>
 <script src="js/spiele/regen.js"></script>
 <script src="js/spiele/rennen.js"></script>
@@ -109,6 +113,7 @@
 <script src="js/spiele/zettel.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/familie.js"></script>
+<script src="js/mod/check.js"></script>
 <script src="js/mod/crew.js"></script>
 <script src="js/mod/desktop.js"></script>
 <script src="js/mod/intro.js"></script>
@@ -116,6 +121,7 @@
 <script src="js/mod/saison.js"></script>
 <script src="js/mod/tag.js"></script>
 <script src="js/mod/tandem.js"></script>
+<script src="js/mod/vorlesen.js"></script>
 <script src="js/mod/witze.js"></script>
 <script src="js/mod/woche.js"></script>
 <!-- /SPIELE -->
@@ -134,6 +140,8 @@
     var aus = document.getElementById('aus'), n = 0, f = 0;
     function t(name, bed, info) {
         n++; if (!bed) { f++; }
+        var P = new URLSearchParams(location.search);      /* tools\Test-Spiele.ps1 -Nur kern liest die Zeilen als Text */
+        if (P.get('bericht')) { fetch('http://localhost:' + parseInt(P.get('bericht'), 10) + '/', { method: 'POST', mode: 'no-cors', body: JSON.stringify({ id: 'kern', text: name + (bed || info == null ? '' : ' → ' + info), ok: !!bed }) }).catch(function () {}); }
         var z = document.createElement('div'); z.className = bed ? 'ok' : 'nein';
         z.textContent = (bed ? 'ok   ' : 'FEHLER ') + name + (bed || info == null ? '' : ' → ' + info); aus.appendChild(z);
     }
@@ -478,7 +486,9 @@
         }).then(function () {
             t('Profile: Wechsel – eigener, frischer Stand', LB.speicher.profil() === 'profil-2' && LB.stand !== A && LB.stand.name === 'Kind B' && !LB.stand.grapheme.eingerichtet && LB.stand.zaehler.leseRunden === 0);
             LB.app.neuStart();
-            t('Profile: neues Kind beginnt mit dem Einrichten der Buchstaben', LB.app.aktuell() === 'eltern' && /Einmal einrichten/.test(B.textContent));
+            t('Profile: neues Kind beginnt mit der Wahl fuer die Eltern', LB.app.aktuell() === 'start' && !!LB.q('[data-w="spiel"]', B));
+            klick(LB.q('[data-w="hand"]', B));
+            t('Profile: "Selbst ankreuzen" zeigt die Tafel', LB.app.aktuell() === 'eltern' && /Einmal einrichten/.test(B.textContent));
             LB.stand.grapheme.bekannt = ['m', 'a', 'l', 'o', 'i'];
             klick(LB.q('[data-fertig]', B));
             t('Profile: danach im Hangar mit Starter-Roboter', LB.app.aktuell() === 'hangar' && LB.stand.besitz.length >= 30 && !!LB.stand.robot);
@@ -532,7 +542,7 @@
             klick(LB.q('[data-kindwechsel="profil-3"]', B));
             return warte(100);
         }).then(function () {
-            t('Reiter Kinder: „Wechseln“ startet das andere Kind (Einrichten)', LB.speicher.profil() === 'profil-3' && LB.app.aktuell() === 'eltern' && LB.stand !== A);
+            t('Reiter Kinder: „Wechseln“ startet das andere Kind (Einrichten)', LB.speicher.profil() === 'profil-3' && LB.app.aktuell() === 'start' && LB.stand !== A);
             return LB.speicher.profilLoeschen('profil-3');
         }).then(function (jetzt) {
             LB.app.neuStart();

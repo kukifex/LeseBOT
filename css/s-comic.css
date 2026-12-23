@@ -37,6 +37,8 @@
 .cm-sz .cm-blase * { fill: #fff; stroke-width: 2.5; }
 .cm-sz .cm-ruf text { font: 900 34px var(--spiel); fill: #0e1420; }
 .cm-sz .cm-linie { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+.cm-sz .cm-duft path { fill: #a8e05a; stroke: #0e1420; stroke-width: 2.5; stroke-linejoin: round; }
+.cm-sz .cm-duft path + path { fill: none; stroke: #4f8a1c; stroke-width: 4; stroke-linecap: round; }
 .cm-sz .rb .g, .cm-sz .rb .l { animation: none; }                      /* viele kleine Roboter: kein Glimmen */
 .cm-rb.cm-hoch .rb-arm { transform: rotate(140deg); }
 .cm-rb.cm-wink .rb-armR .rb-arm { transform: rotate(140deg); }

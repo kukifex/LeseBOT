@@ -3,6 +3,7 @@
        Ergebnis, Ereignisse.  &halt=start | falsch | hilfe | peng | warte | film | ende | schluss: dort anhalten (fuer ein Bild).
    &t=inhalt[&st=1|2|3|f]: JEDEN Comic pruefen (genau ein passendes Bild, Unterschiede wie angesagt, Zeichenliste, Satzform), Zahl der spielbaren
        Comics je Buchstabenstand, die Fortsetzungsgeschichte; mit &st= alle Saetze dieser Stufe ins Protokoll.
+       Die Comics fuer November, Dezember und Januar (wenige Buchstaben) werden in t=spiel UND t=inhalt gezaehlt und geprueft.
    &t=galerie&id=hut,radio: alle Bilder dieser Comics nebeneinander (das erste Bild jeder Zeile ist das passende).
    &t=bild: nur den Startzustand zeigen.
    Schalter fuer alle: &id=<comic> (diesen Comic spielen), &vor=<n> (so viele Comics sind schon gelesen), &runde=<n> (Lesemomente je Runde),
@@ -64,6 +65,52 @@
     function klein(sel) { var m = 9999; qa(sel).forEach(function (b) { var r = b.getBoundingClientRect(); m = Math.min(m, r.width, r.height); }); return Math.round(m); }
     function mit(zeichen, fn) { var alt = LB.stand.grapheme.bekannt, r; LB.stand.grapheme.bekannt = zeichen; try { r = fn(); } finally { LB.stand.grapheme.bekannt = alt; } return r; }
     function breitesProtokoll() { var d = document.getElementById('testlog'); if (d) { d.style.maxWidth = '99%'; d.style.left = '70px'; d.style.fontSize = '14px'; } }
+
+    /* ---------- Frueh lesbare Comics: drei Buchstabenstaende im ersten Schuljahr ---------- */
+    var NOV = 'm a l o i e s n t'.split(' '), DEZ = NOV.concat('r u p d h ei'.split(' ')), JAN = DEZ.concat('f w b ie ch au dd'.split(' '));
+    function pruefeFrueh() {
+        var t = T(), vorher = [], alt = LB.stand.comic, runde = LB.stand.einstellungen.runde;
+        [['November', NOV, 3], ['Dezember', DEZ, 7], ['Januar', JAN, 5]].forEach(function (x) {
+            mit(x[1], function () {
+                var l = t.spielbar(), ids = l.map(function (c) { return c.id; }), neu = l.filter(function (c) { return vorher.indexOf(c.id) < 0; }), f = [], g = [], b = 0;
+                log(x[0] + ' (' + x[1].join(' ') + '): ' + l.length + ' Comics lesbar, neu dazu ' + neu.length + ' (mindestens ' + x[2] + '): ' + neu.map(function (c) { return c.id; }).join(', '),
+                    neu.length >= x[2] && LB.spiele.bereit(LB.spiele.hol('comic')) && vorher.every(function (id) { return ids.indexOf(id) >= 0; }));
+                l.forEach(function (c) {
+                    t.alleTexte(c).concat([c.n]).forEach(function (s) { if (!LB.lernen.lesbar(s)) { f.push(c.id + ': nicht lesbar „' + s + '“'); } });
+                    c.p.forEach(function (feld) {
+                        if (feld.b.length !== 3) { f.push(c.id + '-' + feld.nr + ': nicht drei Bilder'); }
+                        feld.b.forEach(function (s, i) {
+                            var j, u; b += 1;
+                            t.pruefe(s, c.ort).forEach(function (e) { f.push(c.id + '-' + feld.nr + ': ' + e); });
+                            if (i) { t.unterschied(feld.b[0], s, c.ort).forEach(function (art) { if (feld.d.indexOf(art) < 0) { f.push(c.id + '-' + feld.nr + ': ' + art); } }); }
+                            for (j = 0; j < i; j++) { u = t.unterschied(feld.b[j], s, c.ort); if (!u.length) { f.push(c.id + '-' + feld.nr + ': zwei gleiche Bilder'); } }
+                            if (/undefined|NaN/.test(t.bild(s, c.ort))) { f.push(c.id + '-' + feld.nr + ': Zeichnung kaputt (' + s + ')'); }
+                        });
+                    });
+                    c.e.forEach(function (e) { b += 1; t.pruefe(e.b, c.ort).forEach(function (s) { f.push(c.id + '-' + e.id + ': ' + s); }); if (/undefined|NaN/.test(t.bild(e.b, c.ort))) { f.push(c.id + '-' + e.id + ': Zeichnung kaputt'); } });
+                });
+                log(x[0] + ': Titel, Sätze, Enden lesbar und ' + b + ' Bildbeschreibungen in Ordnung' + (f.length ? ' – ' + f.join('; ') : ''), f.length === 0);
+                /* Auswahl: nie zweimal derselbe hintereinander, nichts Unlesbares, viele verschiedene – bei jeder Rundenlaenge, mit und ohne Fehlgriffe */
+                [3, 4, 5, 6, 8].forEach(function (n) {
+                    [0, 4].forEach(function (fehl) {
+                        var i, c, letzt = '', m = {};
+                        LB.stand.einstellungen.runde = n; LB.stand.comic = null;
+                        for (i = 0; i < 30; i++) {
+                            c = t.waehle(t.spielbar());
+                            if (!c || ids.indexOf(c.id) < 0) { g.push('unlesbar'); break; }
+                            if (c.id === letzt) { g.push(n + '/' + fehl + ': zweimal ' + c.id); }
+                            letzt = c.id; m[c.id] = 1; t.buche(c, fehl, 'a');
+                        }
+                        if (Object.keys(m).length < 3) { g.push(n + '/' + fehl + ': nur ' + Object.keys(m).join(', ')); }
+                    });
+                });
+                log(x[0] + ': 30 Comics hintereinander bei jeder Rundenlänge, auch wenn die Geschichte noch nicht lesbar ist (Folge 1 ' + (ids.indexOf('f1') >= 0 ? 'lesbar' : 'nicht lesbar') + ')' +
+                    (g.length ? ' – ' + g.join('; ') : ''), g.length === 0);
+                vorher = ids;
+            });
+        });
+        LB.stand.comic = alt; LB.stand.einstellungen.runde = runde;
+    }
 
     /* ---------- Inhalt aller Comics ---------- */
     function woerter(t) { return t.replace(/[.!?…,:]/g, ' ').split(/\s+/).filter(function (w) { return w; }).length; }
@@ -141,6 +188,7 @@
             log('spielbar mit ' + x[0] + ': ' + l.length + ' Comics' + (l.length && l.length < 12 ? ' (' + l.map(function (c) { return c.id; }).join(', ') + ')' : '') + ', bereit() = ' + b,
                 i === 0 ? b === (l.length >= 2) : (b && l.length >= (i === 1 ? 6 : t.COMICS.length)));
         });
+        pruefeFrueh();
         /* kein Comic mit unbekannten Zeichen in der Liste */
         var bekannt = LB.inhalt.alleZeichen();
         log('alle angegebenen Zeichen gibt es im Elternbereich', t.COMICS.every(function (c) { return c.z.every(function (g) { return bekannt.indexOf(g) >= 0; }); }));
@@ -351,6 +399,7 @@
             if (p.get('schrift')) { LB.stand.einstellungen.schrift = parseInt(p.get('schrift'), 10); LB.app.schriftSetzen(); neu = true; }
             if (neu) { LB.stand.gesehen.comic = 0; LB.app.zeige('comic', { id: p.get('id') }); }
             if (modus === 'bild') { return setTimeout(function () { L().R.aufraeumen(); fertigAnim(); }, 900); }
+            pruefeFrueh();
             spiele();
         });
     });

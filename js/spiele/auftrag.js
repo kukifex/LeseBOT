@@ -19,10 +19,10 @@
     /* ---------- Teile und Farben: id bleibt fuer immer gleich (steht in der Auswertung) ----------
        w = Wort im Satz, art = Artikel im Wen-Fall, pron = Fuerwort im Wen-Fall, gr = Gruppen im Roboter-Bild */
     var TEILE = [
-        { id: 'kopf', w: 'Kopf', art: 'den', pron: 'ihn', gr: ['rb-kopfanker'] },
+        { id: 'kopf', w: 'Kopf', art: 'den', pron: 'ihn', alt: { w: 'Helm', art: 'den', pron: 'ihn' }, gr: ['rb-kopfanker'] },
         { id: 'arme', w: 'Arme', art: 'die', pron: 'sie', gr: ['rb-armL', 'rb-armR'] },
         { id: 'bauch', w: 'Bauch', art: 'den', pron: 'ihn', gr: ['rb-torso', 'rb-kern', 'rb-extra'] },
-        { id: 'beine', w: 'Beine', art: 'die', pron: 'sie', gr: ['rb-beine'] },
+        { id: 'beine', w: 'Beine', art: 'die', pron: 'sie', alt: { w: 'Hose', art: 'die', pron: 'sie' }, gr: ['rb-beine'] },
         { id: 'fuesse', w: 'Füße', art: 'die', pron: 'sie', gr: ['rb-fussL', 'rb-fussR'] }
     ];
     var FARBEN = [
@@ -59,16 +59,28 @@
     }
 
     /* ---------- Saetze aus Bausteinen ---------- */
-    function einer(t, f) { return 'Mal ' + t.art + ' ' + t.w + ' ' + f.w + '.'; }
+    /* Frueher Stand: Ist "Mal die Arme rot." noch nicht lesbar, steht kurz "Arme rot." auf dem Zettel (kurz: true) – oder das andere
+       Wort fuer dasselbe Teil (Kopf = Helm, Beine = Hose). Eigene IDs: vor = 'k-' (kurz) bzw. 'h-' / 'kh-' (anderes Wort). */
+    function form(t, les) {
+        var aus = null;
+        [[t, false, ''], [t.alt, false, 'h-'], [t, true, 'k-'], [t.alt, true, 'kh-']].some(function (x) {
+            var w = x[0];
+            if (!w || !les(w.w) || (!x[1] && !(les('Mal') && les(w.art)))) { return false; }
+            aus = { id: t.id, w: w.w, art: w.art, pron: w.pron, kurz: x[1], vor: x[2] };
+            return true;
+        });
+        return aus;
+    }
+    function einer(t, f) { return t.kurz ? t.w + ' ' + f.w + '.' : 'Mal ' + t.art + ' ' + t.w + ' ' + f.w + '.'; }
     function fertig(s) { s.text = s.saetze.join(' '); s.g = LB.inhalt.braucht(s.text); return s; }
-    function einfach(t, f) { var soll = {}; soll[t.id] = f.id; return fertig({ id: 'la-' + t.id + '-' + f.id, st: 1, saetze: [einer(t, f)], soll: soll, nicht: null }); }
+    function einfach(t, f) { var soll = {}; soll[t.id] = f.id; return fertig({ id: 'la-' + (t.vor || '') + t.id + '-' + f.id, st: 1, saetze: [einer(t, f)], soll: soll, nicht: null }); }
     function doppelt(t1, f1, t2, f2) {
         var soll = {}; soll[t1.id] = f1.id; soll[t2.id] = f2.id;
-        return fertig({ id: 'la2-' + t1.id + '-' + f1.id + '-' + t2.id + '-' + f2.id, st: 2, saetze: [einer(t1, f1), einer(t2, f2)], soll: soll, nicht: null });
+        return fertig({ id: 'la2-' + (t1.vor || '') + t1.id + '-' + f1.id + '-' + (t2.vor || '') + t2.id + '-' + f2.id, st: 2, saetze: [einer(t1, f1), einer(t2, f2)], soll: soll, nicht: null });
     }
     function nein(t, fn, f) {
         var soll = {}, nicht = {}; soll[t.id] = f.id; nicht[t.id] = fn.id;
-        return fertig({ id: 'la3-' + t.id + '-' + fn.id + '-' + f.id, st: 3, soll: soll, nicht: nicht,
+        return fertig({ id: 'la3-' + (t.vor || '') + t.id + '-' + fn.id + '-' + f.id, st: 3, soll: soll, nicht: nicht,
             saetze: ['Mal ' + t.art + ' ' + t.w + ' nicht ' + fn.w + '.', 'Mal ' + t.pron + ' ' + f.w + '.'] });
     }
     /* Alle Saetze, deren Woerter mit den freigegebenen Zeichen lesbar sind, je Stufe (gemerkt, bis sich die Zeichen aendern) */
@@ -77,10 +89,8 @@
         var key = LB.lernen.bekannt().join(','), p = { 1: [], 2: [], 3: [] }, T = [], F = [];
         function les(w) { return LB.lernen.lesbar(w); }
         if (merk.key === key) { return merk.p; }
-        if (les('Mal')) {
-            T = TEILE.filter(function (t) { return les(t.art) && les(t.w); });
-            F = FARBEN.filter(function (f) { return les(f.w); });
-        }
+        T = TEILE.map(function (t) { return form(t, les); }).filter(Boolean);
+        F = FARBEN.filter(function (f) { return les(f.w); });
         T.forEach(function (t) { F.forEach(function (f) { p[1].push(einfach(t, f)); }); });
         T.forEach(function (t1, i) {                       /* zwei Auftraege: immer von oben nach unten am Roboter, zwei verschiedene Farben */
             T.forEach(function (t2, j) {
@@ -90,7 +100,7 @@
         });
         if (les('nicht')) {
             T.forEach(function (t) {
-                if (!les(t.pron)) { return; }
+                if (t.kurz || !les(t.pron)) { return; }
                 F.forEach(function (fn) { F.forEach(function (f) { if (fn !== f) { p[3].push(nein(t, fn, f)); } }); });
             });
         }

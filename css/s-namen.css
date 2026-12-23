@@ -1,0 +1,32 @@
+/* Roboter-Appell: vier Tore mit Robotern, darunter ihre Namensschilder; oben Piko mit Megafon oder das Schild ohne Besitzer */
+.rd-namen { background: linear-gradient(#16264f, #22396f 58%, #141f3d 58%, #0d1426); }
+.nm-tafel { width: 100%; min-height: 104px; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.nm-piko { width: 84px; height: 92px; } .nm-piko svg { width: 100%; height: 100%; }
+.nm-ruf { width: 104px; height: 92px; border-radius: 26px; font-size: 54px; line-height: 1; border: 5px solid #0e1420; background: linear-gradient(#8ff3ff, #29b6d6); box-shadow: 0 6px 0 #0a1020, 0 0 24px rgba(41, 230, 255, .55); }
+.nm-ruf:active { transform: translateY(4px); box-shadow: 0 2px 0 #0a1020; }
+.nm-ruf.spricht { animation: nm-ruf .28s ease-in-out 4 alternate; }
+@keyframes nm-ruf { to { transform: scale(1.12) rotate(-5deg); } }
+.nm-halle { flex: 1; min-height: 0; padding: 14px 16px 6px; display: flex; }
+.nm-reihe { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.nm-reihe.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 960px; margin: 0 auto; }
+.nm-tor { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; padding: 12px 12px 14px; border-radius: 30px 30px 18px 18px; border: 5px solid #0e1420;
+    background: radial-gradient(ellipse at 50% 88%, rgba(41, 230, 255, .38), transparent 60%), linear-gradient(#2c3f72, #18254a); box-shadow: inset 0 0 0 5px #5b7bc4, 0 8px 0 #0a1020; transition: opacity .3s, transform .2s, filter .3s; }
+.nm-tor:active { transform: translateY(3px); }
+.nm-bot { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; } .nm-bot svg { width: 100%; height: 100%; }
+.nm-schild { flex: none; margin-top: 8px; padding: 8px 6px; min-height: 76px; display: grid; place-items: center; border-radius: 14px; background: #fffdf2; border: 4px solid var(--gelb); box-shadow: 0 5px 0 #0a1020;
+    color: var(--tinte); font-size: var(--fs, 44px); line-height: 1.1; white-space: nowrap; }
+.nm-schild.ohr { background: linear-gradient(#d6fdff, #7fdcea); border-color: #0e1420; font-size: 42px; }
+.nm-schild.gross { margin: 0; min-width: 300px; padding: 10px 34px; min-height: 92px; font-size: 62px; }
+.nm-tor.an { box-shadow: inset 0 0 0 5px var(--gelb), 0 8px 0 #0a1020, 0 0 30px var(--gelb); }
+.nm-tor.tipp { animation: tipp .6s ease-in-out infinite alternate; }
+.nm-tor.aus { opacity: .38; filter: grayscale(.8); }
+.nm-tor.weg { opacity: .25; }
+.nm-tor.da { box-shadow: inset 0 0 0 6px var(--gruen), 0 8px 0 #0a1020, 0 0 44px var(--gruen); transform: scale(1.04); z-index: 2; }
+.nm-tor.nein .nm-bot { animation: nm-nein .22s ease-in-out 4 alternate; }
+@keyframes nm-nein { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+.nm-unten { flex: none; min-height: 18px; display: flex; justify-content: center; padding: 4px 0 18px; }
+.nm-nimm.leer { filter: grayscale(.7) brightness(.75); } .nm-nimm { min-height: 92px; }
+@media (orientation: portrait) {
+    .nm-reihe { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); } .nm-reihe.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 560px); align-content: center; }
+}
+.nm-nimm[hidden] { display: none; }

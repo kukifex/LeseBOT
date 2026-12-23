@@ -1,6 +1,6 @@
 /* Service Worker: legt alle Dateien der App auf dem Geraet ab, damit sie ohne Internet laeuft.
    Bei jeder neuen Fassung VERSION hochzaehlen (gleich wie LB.VERSION in js/kern.js) – sonst bleibt das iPad auf dem alten Stand. */
-var VERSION = '0.3.5';
+var VERSION = '0.4.0';
 var CACHE = 'lesebot-' + VERSION;
 var DATEIEN = [
     './',
@@ -9,6 +9,7 @@ var DATEIEN = [
     'css/s-anlaut.css',
     'css/s-auftrag.css',
     'css/s-blitz.css',
+    'css/s-check.css',
     'css/s-comic.css',
     'css/s-crew.css',
     'css/s-detektiv.css',
@@ -25,6 +26,7 @@ var DATEIEN = [
     'css/s-lauscher.css',
     'css/s-mine.css',
     'css/s-mixer.css',
+    'css/s-namen.css',
     'css/s-programm.css',
     'css/s-regen.css',
     'css/s-rennen.css',
@@ -38,6 +40,7 @@ var DATEIEN = [
     'css/s-terminal.css',
     'css/s-tor.css',
     'css/s-turm.css',
+    'css/s-vorlesen.css',
     'css/s-welt.css',
     'css/s-witze.css',
     'css/s-woche.css',
@@ -65,6 +68,7 @@ var DATEIEN = [
     'js/kampagne.js',
     'js/kern.js',
     'js/lernen.js',
+    'js/mod/check.js',
     'js/mod/crew.js',
     'js/mod/desktop.js',
     'js/mod/intro.js',
@@ -72,6 +76,7 @@ var DATEIEN = [
     'js/mod/saison.js',
     'js/mod/tag.js',
     'js/mod/tandem.js',
+    'js/mod/vorlesen.js',
     'js/mod/witze.js',
     'js/mod/woche.js',
     'js/nutzung-app.js',
@@ -96,6 +101,7 @@ var DATEIEN = [
     'js/spiele/lauscher.js',
     'js/spiele/mine.js',
     'js/spiele/mixer.js',
+    'js/spiele/namen.js',
     'js/spiele/programm.js',
     'js/spiele/regen.js',
     'js/spiele/rennen.js',

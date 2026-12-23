@@ -19,10 +19,10 @@
     var ZISCH = ['Pffft! Kein Blitz!', 'Zisch! Bloß Funken!', 'Pfff! Verpufft!', 'Bzzz! Kurzschluss!'];
     /* Die Saetze enthalten absichtlich keines der Blitzwoerter: In der Sprechblase steht nie das gesuchte Wort. */
     var ANSAGE = {
-        ton: 'Welches Wort funkt Piko? Finde den passenden Mast. Tippe drauf!',
-        stumm: 'Welches Wort zeigt Piko? Schau genau! Finde dann den passenden Mast. Tippe drauf!'
+        ton: 'Welches Wort funkt Piko? Such seinen Mast! Tippe drauf!',
+        stumm: 'Welches Wort zeigt Piko? Schau genau! Such dann seinen Mast! Tippe drauf!'
     };
-    var INTRO = 'Krakel klaut den Strom! Fang Blitze: Piko funkt Wörter. Tippe immer den passenden Mast!';
+    var INTRO = 'Krakel klaut Strom! Fang Blitze: Piko funkt Wörter. Welcher Mast passt? Tippe drauf!';
     var spiel;
 
     function lesbare() { return LB.inhalt.blitz(LB.lernen.bekannt()); }

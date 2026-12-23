@@ -1,0 +1,10 @@
+{
+    "titel": "LeseBOT",
+    "text": "Lesen lernen in der 1. Klasse",
+    "bild": "img/symbol-512.png",
+    "farbe": "#1f3a8a",
+    "status": "alpha",
+    "ab": 6,
+    "reihenfolge": 1,
+    "version": "js/kern.js"
+}

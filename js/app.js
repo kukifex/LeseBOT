@@ -3,7 +3,7 @@
     'use strict';
     var LB = window.LB;
     var schirme = {}, aktuell = null, aufraeumen = null, seit = 0, lauf = 0;
-    var ART = { werkstatt: 'bauen', eltern: 'eltern' };
+    var ART = { werkstatt: 'bauen', eltern: 'eltern', start: 'eltern' };
     function artVon(name) { var s = LB.spiele && LB.spiele.hol(name); return s ? (s.art === 'spass' ? 'spass' : 'lesen') : (ART[name] || 'sonst'); }
 
     /* Bildschirme, die kein Spiel sind, auf denen aber gelesen wird (Zu-zweit-Lesen): ihre Verweildauer zaehlt als Lesezeit.
@@ -93,19 +93,23 @@
         });
         LB.speicher.tageskopie();
     }
+    /* Allererster Start: das Spiel findet die Buchstaben selbst heraus (js/mod/check.js) oder die Eltern kreuzen sie an */
+    function erstStart() { if (schirme.start) { zeige('start'); } else { zeige('eltern', { erst: true }); } }
     /* Nach einem Wechsel des Spielstands (anderes Kind, Besuch kommt oder geht): alles auf den neuen Stand einstellen */
     function neuStart() {
         seit = 0; aktuell = null;       /* die Verweildauer im Elternbereich gehoert nicht in die Auswertung des neuen Stands */
         sitzungAuf();
         LB.melde('stand', { profil: LB.speicher.profil(), gast: LB.speicher.gast() });
-        if (!LB.stand.grapheme.eingerichtet) { zeige('eltern', { erst: true }); } else { weiter(); }
+        if (!LB.stand.grapheme.eingerichtet) { erstStart(); } else { weiter(); }
     }
 
     function start() {
         LB.speicher.oeffne().then(function () {
             var p = new URLSearchParams(location.search), S = LB.stand;
             if (p.get('demo') && location.protocol === 'file:') {   /* nur fuer Bildschirmfotos und Tests, nie auf der echten Adresse */
-                S.grapheme.bekannt = p.get('demo') === 'wenig' ? ['m', 'a', 'l', 'o', 'i'] : LB.inhalt.alleZeichen();
+                /* demo=wenig: fuenf Zeichen; demo=dez: typischer Stand im Dezember der 1. Klasse (Annahme); buchst=m.a.l…: eigener Stand */
+                S.grapheme.bekannt = p.get('buchst') ? p.get('buchst').split('.') : (p.get('demo') === 'wenig' ? ['m', 'a', 'l', 'o', 'i'] :
+                    (p.get('demo') === 'dez' ? ['m', 'a', 'l', 'o', 'i', 'e', 's', 'n', 't', 'r', 'u', 'p', 'd', 'h', 'ei'] : LB.inhalt.alleZeichen()));
                 S.grapheme.eingerichtet = true;
                 /* Im Demo-Betrieb stoeren Eroeffnung und Feierabend fremde Tests: nur auf Wunsch (&intro=1, &feierabend=3) */
                 if (!p.get('intro')) { S.gesehen.intro = 1; }
@@ -120,7 +124,7 @@
                 if (p.get('fassung')) { fassungNeu(); }
             }
             if (p.get('schirm') && schirme[p.get('schirm')]) { zeige(p.get('schirm'), { test: true, id: p.get('id') }); }
-            else if (!S.grapheme.eingerichtet) { zeige('eltern', { erst: true }); }
+            else if (!S.grapheme.eingerichtet) { erstStart(); }
             else { weiter(); }      /* ueber weiter(): dann erscheinen auch wartende Dinge (Eroeffnung, neues Teil, Gutschein, Codewort) */
         });
         document.addEventListener('visibilitychange', function () {

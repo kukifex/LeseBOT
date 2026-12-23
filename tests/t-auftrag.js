@@ -143,7 +143,7 @@
         mitZeichen(MITTEL, function () {
             var w = g.pools();
             pruef('A: ' + MITTEL.join(' ') + ': ' + w[1].map(function (s) { return s.text; }).join(' ') + ' -> bereit() = ' + LB.spiele.bereit(LB.spiele.hol('auftrag')),
-                w[1].length === 3 && !LB.spiele.bereit(LB.spiele.hol('auftrag')));
+                w[1].length >= 6 && LB.spiele.bereit(LB.spiele.hol('auftrag')));
         });
         mitZeichen(MITTEL.concat(['ie', 'f', 'ü', 'ß']), function () {
             var w = g.pools(), al = w[1].concat(w[2], w[3]);

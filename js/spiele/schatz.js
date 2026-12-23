@@ -41,7 +41,7 @@
                 '<rect class="f2" x="78" y="90" width="144" height="88" rx="18"/><path class="sh" d="M94,100 L206,100 L206,108 L94,108Z"/>' +
                 '<rect class="f" x="72" y="156" width="156" height="50" rx="14"/><path class="sl" d="M150,160 L150,202"/>' +
                 '<rect class="f" x="58" y="130" width="34" height="78" rx="14"/><rect class="f" x="208" y="130" width="34" height="78" rx="14"/>' },
-        tor: { n: 'Tor', a: 'n', f: 'holz', p: { auf: [150, 62], hinter: [252, 130], neben: [30, 206] },
+        tor: { n: 'Tor', a: 'n', f: 'holz', p: { 'in': [150, 182], auf: [150, 62], hinter: [252, 130], neben: [30, 206] },
             svg: '<rect class="sm" x="62" y="76" width="26" height="160" rx="4"/><rect class="sm" x="212" y="76" width="26" height="160" rx="4"/>' +
                 '<rect class="sm" x="56" y="64" width="38" height="16" rx="4"/><rect class="sm" x="206" y="64" width="38" height="16" rx="4"/>' +
                 '<path class="f" d="M88,108 Q150,82 212,108 L212,234 L88,234Z"/><path class="sl" d="M119,99 L119,234 M150,95 L150,234 M181,99 L181,234"/>' +
@@ -77,7 +77,23 @@
         topf: { n: 'Topf', a: 'm', f: 'tuerkis', bunt: true, p: { 'in': [150, 190], hinter: [228, 200], neben: [28, 206] },
             svg: '<rect class="sm" x="60" y="156" width="30" height="16" rx="7"/><rect class="sm" x="210" y="156" width="30" height="16" rx="7"/>' +
                 '<rect class="f" x="86" y="138" width="128" height="94" rx="16"/><path class="sh" d="M98,154 L110,154 L110,220 L98,220Z"/>' +
-                '<rect class="f2" x="78" y="126" width="144" height="18" rx="8"/><ellipse class="sd" cx="150" cy="129" rx="56" ry="5"/>' }
+                '<rect class="f2" x="78" y="126" width="144" height="18" rx="8"/><ellipse class="sd" cx="150" cy="129" rx="56" ry="5"/>' },
+        /* frueh lesbar (Stand um Weihnachten der 1. Klasse) */
+        dose: { n: 'Dose', a: 'f', f: 'stahl', bunt: true, p: { 'in': [150, 172], auf: [150, 80], hinter: [226, 156], neben: [42, 204] },
+            svg: '<rect class="f" x="102" y="108" width="96" height="126" rx="12"/><path class="sh" d="M112,126 L125,126 L125,218 L112,218Z"/>' +
+                '<rect class="sm" x="97" y="220" width="106" height="15" rx="6"/><rect class="sm" x="97" y="100" width="106" height="17" rx="7"/><ellipse class="sd" cx="150" cy="102" rx="42" ry="7"/>' },
+        truhe: { n: 'Truhe', a: 'f', f: 'holz', bunt: true, p: { 'in': [150, 190], auf: [150, 76], hinter: [240, 140], neben: [30, 206] },
+            svg: '<path class="f2" d="M76,150 Q76,92 150,92 Q224,92 224,150Z"/><rect class="f" x="76" y="148" width="148" height="86" rx="6"/><path class="sh" d="M88,156 L212,156 L212,163 L88,163Z"/>' +
+                '<path class="sm" d="M96,102 L110,97 L110,234 L96,234Z"/><path class="sm" d="M190,97 L204,102 L204,234 L190,234Z"/><rect class="sm" x="136" y="138" width="28" height="30" rx="5"/><circle class="sd" cx="150" cy="152" r="5"/>' },
+        hut: { n: 'Hut', a: 'm', f: 'lila', bunt: true, vorn: true, p: { unter: [150, 226], auf: [150, 84], hinter: [228, 146], neben: [28, 206] },
+            svg: '<path class="f" d="M100,214 L108,112 Q150,98 192,112 L200,214Z"/><path class="sh" d="M112,120 L124,116 L118,186 L107,186Z"/>' +
+                '<path class="sd" d="M102,184 L198,184 L200,208 L100,208Z"/><ellipse class="f2" cx="150" cy="216" rx="94" ry="17"/>' },
+        hose: { n: 'Hose', a: 'f', f: 'blau', bunt: true, p: { 'in': [150, 124], hinter: [232, 128], neben: [32, 204] },
+            svg: '<path class="f" d="M94,86 L206,86 L220,234 L168,234 L150,146 L132,234 L80,234Z"/><path class="sl" d="M150,100 L150,146 M100,112 Q116,120 118,100 M200,112 Q184,120 182,100"/>' +
+                '<rect class="f2" x="90" y="76" width="120" height="18" rx="6"/><rect class="sm" x="140" y="75" width="20" height="20" rx="4"/>' },
+        nest: { n: 'Nest', a: 'n', f: 'holz', p: { 'in': [150, 166], hinter: [238, 138], neben: [28, 206] },
+            svg: '<ellipse class="sd" cx="150" cy="172" rx="78" ry="16"/><path class="f" d="M66,170 Q150,206 234,170 Q230,236 150,236 Q70,236 66,170Z"/>' +
+                '<path class="sl" d="M80,196 Q150,222 220,196 M92,214 Q150,234 208,214 M70,182 L54,174 M230,182 L248,172 M96,222 L80,232 M206,222 L222,232"/>' }
     };
 
     /* Ortsangabe im Wem-Fall: "im Fass", "in der roten Kiste", "unter dem Sofa" */
@@ -99,6 +115,11 @@
         ['sz-im-topf', 1, 'ort', 'Im Topf.', 'topf in'],
         ['sz-in-kiste', 1, 'ort', 'In der Kiste.', 'kiste in'],
         ['sz-in-tonne', 1, 'ort', 'In der Tonne.', 'tonne in'],
+        ['sz-im-tor', 1, 'ort', 'Im Tor.', 'tor in'],
+        ['sz-in-dose', 1, 'ort', 'In der Dose.', 'dose in'],
+        ['sz-in-truhe', 1, 'ort', 'In der Truhe.', 'truhe in'],
+        ['sz-in-hose', 1, 'ort', 'In der Hose.', 'hose in'],
+        ['sz-im-nest', 1, 'ort', 'Im Nest.', 'nest in'],
 
         ['sz-auf-sofa', 2, 'lage', 'Auf dem Sofa.', 'sofa auf'],
         ['sz-unter-sofa', 2, 'lage', 'Unter dem Sofa.', 'sofa unter'],
@@ -133,6 +154,12 @@
         ['sz-unter-rohr', 2, 'lage', 'Unter dem Rohr.', 'rohr unter'],
         ['sz-hinter-topf', 2, 'lage', 'Hinter dem Topf.', 'topf hinter'],
         ['sz-neben-topf', 2, 'lage', 'Neben dem Topf.', 'topf neben'],
+        ['sz-unter-hut', 2, 'lage', 'Unter dem Hut.', 'hut unter'],
+        ['sz-hinter-hut', 2, 'lage', 'Hinter dem Hut.', 'hut hinter'],
+        ['sz-hinter-dose', 2, 'lage', 'Hinter der Dose.', 'dose hinter'],
+        ['sz-hinter-truhe', 2, 'lage', 'Hinter der Truhe.', 'truhe hinter'],
+        ['sz-hinter-hose', 2, 'lage', 'Hinter der Hose.', 'hose hinter'],
+        ['sz-hinter-nest', 2, 'lage', 'Hinter dem Nest.', 'nest hinter'],
 
         ['sz-rot-kiste', 2, 'farbe', 'In der roten Kiste.', 'kiste in rot'],
         ['sz-blau-kiste', 2, 'farbe', 'In der blauen Kiste.', 'kiste in blau'],
@@ -148,6 +175,12 @@
         ['sz-gelb-topf', 2, 'farbe', 'Im gelben Topf.', 'topf in gelb'],
         ['sz-rot-sofa', 2, 'farbe', 'Auf dem roten Sofa.', 'sofa auf rot'],
         ['sz-blau-tisch', 2, 'farbe', 'Unter dem blauen Tisch.', 'tisch unter blau'],
+        ['sz-rot-dose', 2, 'farbe', 'In der roten Dose.', 'dose in rot'],
+        ['sz-rot-truhe', 2, 'farbe', 'In der roten Truhe.', 'truhe in rot'],
+        ['sz-rot-hose', 2, 'farbe', 'In der roten Hose.', 'hose in rot'],
+        ['sz-rot-hut', 2, 'farbe', 'Unter dem roten Hut.', 'hut unter rot'],
+        ['sz-gruen-truhe', 2, 'farbe', 'In der grünen Truhe.', 'truhe in gruen'],
+        ['sz-gelb-hose', 2, 'farbe', 'In der gelben Hose.', 'hose in gelb'],
 
         ['sz-nicht-fass-rohr', 3, 'ort', 'Es ist nicht im Fass. Es ist im Rohr.', 'rohr in', 'fass in'],
         ['sz-nicht-eimer-topf', 3, 'ort', 'Es ist nicht im Eimer. Es ist im Topf.', 'topf in', 'eimer in'],

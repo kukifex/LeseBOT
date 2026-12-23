@@ -24,7 +24,8 @@
        Die beiden Listen ueberschneiden sich nicht; als "was" stehen nur Dinge, deren Wen-Fall wie der Wer-Fall lautet. */
     var WER = ('Opa Papa Hase Igel Löwe Tiger Dino Hund Affe Bär Frosch Wolf Roboter Ninja Drache Geist König Pinguin Elefant Papagei Hahn Adler ' +
         'Koala Panda Hamster Biber Gorilla Koch Vampir Zauberer Pfau Oma Mama Maus Ente Kuh Katze Biene Raupe Eule Giraffe Krake Schnecke Spinne ' +
-        'Taube Robbe Ratte Ziege Krabbe Fee Fledermaus Lama Reh Pferd Schaf Schwein Zebra Kamel Krokodil Küken Huhn Nashorn Känguru Monster Nilpferd').split(' ');
+        'Taube Robbe Ratte Ziege Krabbe Fee Fledermaus Lama Reh Pferd Schaf Schwein Zebra Kamel Krokodil Küken Huhn Nashorn Känguru Monster Nilpferd ' +
+        'Esel Pudel Pilot Held Maler Mammut Astronaut').split(' ');
     var WAS = ('Bus Hut Ball Apfel Kuchen Pilz Stern Zug Laster Traktor Hammer Pinsel Stift Schlüssel Ring Schuh Koffer Ballon Würfel Pokal Magnet Anker ' +
         'Besen Kaktus Keks Lolli Löffel Brief Roller Kürbis Teller Eimer Schwamm Spiegel Schal Stiefel Rucksack Schirm Stuhl Reifen Diamant Kompass ' +
         'Schlitten Knochen Handschuh Salat ' +
@@ -32,7 +33,8 @@
         'Gitarre Maske Fahne Batterie Schraube Glocke Nuss Möhre Tasse Kamera Kiwi Tüte Säge Vase Geige Feder Blume Gurke Zwiebel Kartoffel Ananas ' +
         'Brezel Torte Suppe Seife Mütze Kette Münze Trompete Karte Angel Wurst Krawatte Kanne Zeitung Muschel ' +
         'Sofa Auto Rad Haus Boot Bett Ei Eis Brot Ufo Schiff Buch Geschenk Zelt Radio Paket Kanu Mofa Klo Hemd Kleid Schloss Taxi Heft Lineal ' +
-        'Fernrohr Telefon Klavier Schild Pflaster Flugzeug Herz').split(' ');
+        'Fernrohr Telefon Klavier Schild Pflaster Flugzeug Herz ' +
+        'Mandarine Sandale Unterhose Leiter Waffel Muffin Nest').split(' ');
     var NOMEN = {};
     LB.inhalt.WOERTER.forEach(function (w) { NOMEN[w.text] = w; });
     function gibtEs(t) { return !!NOMEN[t]; }
@@ -50,11 +52,13 @@
     var VERBEN = {
         'schläft': '💤', singt: '🎤', schwimmt: '🌊', rennt: '💨', badet: '🛁', duscht: '🚿', malt: '🎨', trinkt: '🥤', kocht: '🍳',
         angelt: '🎣', trommelt: '🥁', zaubert: '🪄', fegt: '🧹', 'sägt': '🪚', 'hämmert': '🔨', 'würfelt': '🎲', schreibt: '✏️',
-        winkt: '👋', putzt: '🧽', klingelt: '🔔', filmt: '🎥'
+        winkt: '👋', putzt: '🧽', klingelt: '🔔', filmt: '🎥',
+        turnt: '🤸', rudert: '🚣', hupt: '📣', redet: '💬', niest: '🤧'
     };
     /* Bilder, die sich zu aehnlich sind: nie als falsches Wort oder Karte zum anderen */
     var VERB_GLEICH = [['badet', 'duscht', 'schwimmt', 'putzt', 'trinkt'], ['malt', 'schreibt'], ['kocht', 'trinkt'], ['sägt', 'hämmert'],
-        ['singt', 'trommelt', 'klingelt', 'filmt'], ['fegt', 'zaubert'], ['rennt', 'schläft']];
+        ['singt', 'trommelt', 'klingelt', 'filmt'], ['fegt', 'zaubert'], ['rennt', 'schläft'],
+        ['turnt', 'rennt'], ['rudert', 'schwimmt', 'badet', 'angelt'], ['hupt', 'singt', 'trommelt', 'klingelt', 'redet'], ['redet', 'singt'], ['niest', 'schläft', 'rennt']];
     var FARBEN = ['rot', 'blau', 'grün', 'gelb', 'lila'];
     var FARB_GLEICH = [['blau', 'lila'], ['grün', 'gelb']];
     /* Dinge, die es als Bild in mehreren Farben gibt */
@@ -83,7 +87,11 @@
             'Papagei hat Fahne', 'Opa hat Radio', 'Mama hat Tasche', 'Papa hat Hammer', 'Dino isst Pizza', 'Hund isst Wurst', 'Hase isst Möhre',
             'Affe isst Banane', 'Maus isst Kuchen', 'Bär isst Eis', 'Lama isst Melone', 'Oma isst Torte', 'Roboter isst Batterie', 'Katze malt Haus',
             'Ninja malt Stern', 'Ente malt Blume', 'Koala malt Herz', 'Hund sucht Knochen', 'Opa sucht Brille', 'Vampir sucht Schlüssel',
-            'Fee sucht Ring', 'Zauberer sucht Hut'],
+            'Fee sucht Ring', 'Zauberer sucht Hut',
+            /* frueh lesbar (Stand um Weihnachten der 1. Klasse): nur der / das, keine ie, ch, doppelten Mitlaute */
+            'Dino hat Hut', 'Opa hat Unterhose', 'Hund hat Rose', 'Esel hat Lupe', 'Pudel hat Sandale', 'Pilot hat Tomate', 'Held hat Hose', 'Hase hat Melone',
+            'Lama hat Hut', 'Maler hat Leiter', 'Esel malt Rad', 'Dino malt Rose', 'Hund malt Ei', 'Opa hat Rad', 'Pudel hat Eis', 'Held hat Nest', 'Lama hat Lampe',
+            'Adler hat Dose', 'Papa hat Mandarine', 'Pilot malt Hut'],
         2: ['Hund hat rot Herz', 'Dino hat blau Herz', 'Oma hat grün Herz', 'Roboter hat gelb Herz', 'Lama hat lila Herz', 'Katze hat blau Herz',
             'Eule hat rot Buch', 'Opa hat blau Buch', 'Frosch hat grün Buch', 'Igel hat rot Apfel', 'Raupe hat grün Apfel', 'Bär hat rot Auto',
             'Hase hat blau Auto',
@@ -96,7 +104,9 @@
             'Hund hat Ball + Katze schläft', 'Dino rennt + Maus hat Keks', 'Oma singt + Opa kocht', 'Affe hat Banane + Bär angelt',
             'Hase zaubert + Ente schwimmt', 'Roboter hat Schraube + Ninja winkt', 'Lama trinkt + Igel hat Apfel', 'Löwe hat Krone + Tiger schläft',
             'Mama fegt + Papa sägt', 'Frosch hat Gitarre + Eule singt', 'Schwein badet + Kuh hat Glocke', 'König würfelt + Drache hat Kerze',
-            'Pinguin hat Schal + Elefant duscht', 'Geist hat Lampe + Monster rennt']
+            'Pinguin hat Schal + Elefant duscht', 'Geist hat Lampe + Monster rennt',
+            'Esel turnt', 'Opa rudert', 'Hund malt', 'Held redet', 'Dino hupt', 'Pudel turnt', 'Lama rudert', 'Papa hupt',
+            'Dino turnt + Lama hat Hut', 'Hund hat Rose + Esel malt', 'Opa rudert + Held hupt', 'Pilot redet + Pudel malt']
     };
     function kennung(text) {
         return 'zt-' + text.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-');

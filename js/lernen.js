@@ -10,7 +10,7 @@
     'use strict';
     var LB = window.LB;
     var STUFEN = ['buchstabe', 'silbe', 'wort'];
-    var STUFENNAME = { laut: 'Laute', buchstabe: 'Buchstaben', silbe: 'Silben', wort: 'Wörter', blitz: 'Blitzwörter', satz: 'Sätze', text: 'Texte', schreiben: 'Schreiben' };
+    var STUFENNAME = { laut: 'Laute', buchstabe: 'Buchstaben', silbe: 'Silben', wort: 'Wörter', blitz: 'Blitzwörter', name: 'Fantasienamen', satz: 'Sätze', text: 'Texte', schreiben: 'Schreiben' };
     var ABSTAND = [1, 3, 7, 14, 30];        /* Tage bis zum naechsten Termin, waechst mit jedem Treffer zum Termin */
     var BAU_FENSTER = 10, BAU_HOCH = 8, BAU_RUNTER = 4;   /* hoch ab 8 von 10 beim ersten Griff, runter bei hoechstens 4 von 10 */
     var BAU_MIN = 6;                        /* weniger lesbare Woerter auf der Stufe: die naechste Stufe kommt dazu */

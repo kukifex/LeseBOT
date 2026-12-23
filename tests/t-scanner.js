@@ -158,7 +158,7 @@
         pruef(n + ' Wort-Aufgaben aus ' + kl.length + ' kleinen Woertern: vier lesbare Woerter, eins passt, die anderen sehen aehnlich aus', fehler === 0 && n > 0);
         pruef('kleine Woerter kommen aus dem Vorrat des Blitz-Funks (hier die ersten ' + G().kleineVorrat().length + ': ' + G().kleineVorrat().map(function (w) { return w.text; }).join(' ') + ')',
             G().kleineVorrat().length === Math.max(6, (S.blitz && S.blitz.pool) || 0));
-        var alleBw = LB.inhalt.BLITZ.map(function (w) { return w.text; }), saetze = [G().ANSAGE.wort, G().ANSAGE.blitz, G().INTRO, 'Jetzt bleibt dein Wort stehen. Schau genau!'].concat(G().STOER);
+        var alleBw = LB.inhalt.BLITZ.map(function (w) { return w.text; }), saetze = [G().ANSAGE.wort, G().ANSAGE.blitz, G().INTRO, 'Jetzt bleibt alles stehen. Schau genau!'].concat(G().STOER);
         var drin = saetze.filter(function (x) { return kleinWoerter(x).some(function (w) { return alleBw.indexOf(w) >= 0; }); });
         pruef('Ansagen, Einstieg und Pannen enthalten keines der kleinen Woerter' + (drin.length ? ': ' + drin.join(' | ') : ''), drin.length === 0);
         pruef('Einstieg nennt Krakel: "' + G().INTRO + '"', /Krakel/.test(G().INTRO));

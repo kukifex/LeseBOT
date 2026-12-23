@@ -20,7 +20,7 @@
         wort: 'Drück Scan! Schau genau: Welches Wort blitzt? Finde dann sein Bild.',
         blitz: 'Drück Scan! Schau genau: Welches Wort blitzt? Finde dann dasselbe Wort.'
     };
-    var INTRO = 'Krakel verstellt den Scanner! Drück Scan, schau genau: Welches Wort blitzt?';
+    var INTRO = 'Krakel verstellt unseren Scanner! Drück Scan, schau genau: Welches Wort blitzt?';
     var spiel;
 
     function stand() {
@@ -197,7 +197,7 @@
                 if (zu) { R.spaeter(zeigeHilfe, 2600); return; }                       /* erst die Stoerung zu Ende */
                 hilfeDa = true;
                 blitze(true);
-                LB.fx.sag('Jetzt bleibt dein Wort stehen. Schau genau!', { dauer: 2600 });
+                LB.fx.sag('Jetzt bleibt alles stehen. Schau genau!', { dauer: 2600 });
             }
             function drueckKnopf() {
                 if (!a || zu || knopf.disabled || R.tot()) { return; }

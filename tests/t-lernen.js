@@ -64,7 +64,7 @@
             return /^[a-zäöüß]+e[lnr]$/.test(e.text) && e.id === 's-' + e.text && e.end === true && e.g.join() === I.braucht(e.text).join() &&
                 W.some(function (w) { return w.silben.length > 1 && w.silben[w.silben.length - 1].toLowerCase() === e.text; });
         }) && I.silben(I.alleZeichen()).every(function (o) { return !l.some(function (e) { return e.id === o.id; }); }));
-        pruef('Blitzwörter und Wortliste unverändert da (' + I.BLITZ.length + ' / ' + W.length + ')', I.BLITZ.length === 55 && W.length === 300 && I.BLITZ[0].id === 'bw-im' && I.blitz(WENIG).map(function (w) { return w.text; }).join() === 'im,am');
+        pruef('Blitzwörter und Wortliste unverändert da (' + I.BLITZ.length + ' / ' + W.length + ')', I.BLITZ.length === 65 && W.length === 323 && I.BLITZ[0].id === 'bw-im' && I.blitz(WENIG).map(function (w) { return w.text; }).join() === 'im,am,mal');
     }
 
     /* ---------- 2. Stufe hoch / runter ---------- */
@@ -400,7 +400,7 @@
             pruef('Wortbau: Stufe ' + r.bau.stufe + ' (im Spiel bis ' + r.bau.effektiv + '), Verlauf ' + r.bau.verlauf.join('') + ', ' + r.bau.wechsel.length + ' Wechsel', r.bau.stufe === S.lernen.bau && r.bau.stufe >= 2 && r.bau.wechsel.length >= 1 && r.stand.bau === r.bau.stufe);
             pruef('Wörter nach Bau: lesbar ' + r.bau.jeStufe.map(function (x) { return x.lesbar; }).join(' / ') + ', schon gelesen ' + r.bau.jeStufe.map(function (x) { return x.gesehen; }).join(' / ') +
                 ', sicher ' + r.bau.jeStufe.map(function (x) { return x.sicher; }).join(' / ') + ', schwierig ' + r.bau.jeStufe.map(function (x) { return x.schwierig; }).join(' / '),
-                r.bau.jeStufe.length === 4 && r.bau.jeStufe.reduce(function (s, x) { return s + x.lesbar; }, 0) === 300 && r.bau.jeStufe.every(function (x) { return x.gesamt === x.lesbar && x.gesehen >= x.sicher + x.schwierig; }) && r.bau.jeStufe[0].gesehen > 10);
+                r.bau.jeStufe.length === 4 && r.bau.jeStufe.reduce(function (s, x) { return s + x.lesbar; }, 0) === LB.inhalt.WOERTER.length && r.bau.jeStufe.every(function (x) { return x.gesamt === x.lesbar && x.gesehen >= x.sicher + x.schwierig; }) && r.bau.jeStufe[0].gesehen > 10);
             pruef('Heute fällig: ' + r.faellig.heute + ' von ' + r.faellig.eintraege + ' (morgen ' + r.faellig.morgen + '), je Art ' + Object.keys(r.faellig.jeArt).map(function (k) { return k + ' ' + r.faellig.jeArt[k].heute + '/' + r.faellig.jeArt[k].eintraege; }).join(', '),
                 r.faellig.heute > 5 && r.faellig.morgen > 5 && r.faellig.eintraege === Object.keys(S.lernen.items).length && r.faellig.jeArt.blitz && r.faellig.jeArt.wort && r.faellig.liste.length === Math.min(120, r.faellig.heute));
             pruef('Verwechsler aus dem Spielstand: ' + Object.keys(r.verwStand).length + ' Paare, aus den Ereignissen: ' + Object.keys(r.verwechslung).length, Object.keys(r.verwStand).length === Object.keys(S.lernen.verw).length && Object.keys(r.verwStand).length > 10);
