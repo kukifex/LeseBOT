@@ -13,7 +13,7 @@
     function tippe(el) { if (!el) { throw new Error('Element fehlt'); } el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
     async function bis(fn, ms) { var t = 0; while (!fn() && t < ms) { await warte(100); t += 100; } return fn(); }
     function I() { return LB.spiele.hol('namen').intern; }
-    var MENGEN = { wenig: 'm a l o i', nov: 'm a l o i e s n t', dez: 'm a l o i e s n t r u p d h ei', alle: '' };
+    var MENGEN = { wenig: 'm a l o i', heft1: 'a m o i l u e s f', heft2: 'a m o i l u e s f n w r t au p ei d', alle: '' };
 
     function namen() {
         var G = LB.stand.grapheme, war = G.bekannt.slice(), bsp = {};

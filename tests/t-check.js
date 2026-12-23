@@ -136,10 +136,10 @@
         LB.app.zeige('eltern', { test: true, id: 'buchstaben' }); await warte(300);
         pruef('Elternbereich: Schalter, Knopf und Liste', !!q('[data-checkauto]') && !!q('[data-check]') && /Zuletzt dazugekommen/.test(q('.el-inhalt').textContent));
         q('[data-checkauto]').checked = false; q('[data-checkauto]').dispatchEvent(new Event('change', { bubbles: true })); pruef('Schalter aus', I().stand().auto === false); I().stand().auto = true;
-        LB.app.zeige('zeichen', { z: 'f' }); await warte(300);
-        tippe(q('.fc-ein')); await warte(100); pruef('Einbauen erst nach den drei Bildern', S.grapheme.bekannt.indexOf('f') < 0);
+        LB.app.zeige('zeichen', { z: 'g' }); await warte(300);
+        tippe(q('.fc-ein')); await warte(100); pruef('Einbauen erst nach den drei Bildern', S.grapheme.bekannt.indexOf('g') < 0);
         qa('.fc-karte').forEach(tippe); tippe(q('.fc-ein')); await warte(1900);
-        pruef('neues Zeichen eingebaut, weiter zum Hangar', S.grapheme.bekannt.indexOf('f') >= 0 && LB.app.aktuell() === 'hangar');
+        pruef('neues Zeichen eingebaut, weiter zum Hangar', S.grapheme.bekannt.indexOf('g') >= 0 && LB.app.aktuell() === 'hangar');
     }
     window.addEventListener('load', function () {
         setTimeout(async function () {

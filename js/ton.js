@@ -43,6 +43,7 @@
         panne: function () { ton(300, 120, 0.35, 'sawtooth', 0.12); ton(160, 80, 0.3, 'square', 0.08, 0.25); },
         troete: function () { ton(220, 180, 0.5, 'sawtooth', 0.16); ton(233, 190, 0.5, 'square', 0.06); },
         puff: function () { rauschen(0.4, 0.2); },
+        zisch: function () { rauschen(0.13, 0.055); },                       /* Laser-Naht: kurz, laeuft beim Ziehen dauernd */
         einrasten: function () { ton(900, 300, 0.08, 'square', 0.16); rauschen(0.08, 0.2); ton(140, 100, 0.18, 'triangle', 0.25, 0.05); },
         zelle: function () { ton(700, 1400, 0.18, 'sine', 0.16); },
         schraube: function () { ton(1200, 1800, 0.07, 'triangle', 0.12); },

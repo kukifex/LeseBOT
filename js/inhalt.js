@@ -13,6 +13,15 @@
         { n: 'Zeichengruppen', z: ['sch', 'ch', 'ck', 'st', 'sp', 'ng', 'pf', 'tz', 'qu'] },
         { n: 'Besonderes', z: ['dd', 'dh'] }
     ];
+    /* Reihenfolge der Schule: "Flex und Flora 1" (Westermann), Buchstabenhefte 1–3. Nur die Reihenfolge ist übernommen, kein Inhalt.
+       Quellen (gelesen 23.12.2026): eduki.com Material 1056474 (Heft 1) und 1058739 (Heft 2: N W R T Au P Ei D Sch K H B); für Heft 3
+       eduki.com Material 1064530. ng, tz, ck stehen am Schluss; dd, dh, q und ai kennt das Heft nicht als eigene Seite – sie stehen
+       dort, wo die Wörter sie brauchen (Einschätzung). Danach richten sich Tafel, Funk-Check und neue Zeichen. */
+    var HEFTE = [
+        { n: 'Buchstabenheft 1', z: ['a', 'm', 'o', 'i', 'l', 'u', 'e', 's', 'f'] },
+        { n: 'Buchstabenheft 2', z: ['n', 'w', 'r', 't', 'au', 'p', 'ei', 'd', 'sch', 'k', 'h', 'b'] },
+        { n: 'Buchstabenheft 3', z: ['g', 'z', 'eu', 'ch', 'ie', 'sp', 'st', 'dd', 'j', 'v', 'ö', 'ü', 'ä', 'äu', 'pf', 'qu', 'ß', 'c', 'y', 'x', 'ng', 'tz', 'ck', 'dh', 'ai', 'q'] }
+    ];
     var NAME = { dd: 'doppelt (mm, ll, tt …)', dh: 'Dehnungs-h (ah, oh, uh …)', st: 'St am Anfang', sp: 'Sp am Anfang' };
     var VOKALE = 'aeiouäöü';
     var ZWEI = ['ch', 'ck', 'ie', 'ei', 'ai', 'au', 'eu', 'äu', 'ng', 'pf', 'tz', 'qu'];
@@ -114,7 +123,12 @@
         'der Pilot|Pi-lot|🧑‍✈️', 'der Pudel|Pu-del|🐩', 'die Sandale|San-da-le|👡', 'das Hotel|Ho-tel|🏨', 'der Maler|Ma-ler|🧑‍🎨',
         'die Erde|Er-de|🌎', 'der Held|Held|🦸', 'der Monitor|Mo-ni-tor|🖥️', 'die Tastatur|Tas-ta-tur|⌨️', 'der Turner|Tur-ner|🤸',
         'die Mandarine|Man-da-ri-ne|🍊', 'die Waffel|Waf-fel|🧇', 'der Muffin|Muf-fin|🧁', 'das Mammut|Mam-mut|🦣', 'die Pommes|Pom-mes|🍟',
-        'der Astronaut|As-tro-naut|🧑‍🚀', 'der Stein|Stein|🪨', 'das Holz|Holz|🪵'
+        'der Astronaut|As-tro-naut|🧑‍🚀', 'der Stein|Stein|🪨', 'das Holz|Holz|🪵',
+        /* vierte Lieferung (23.12.2026): Wörter für die Buchstabenhefte 1 und 2 */
+        'der Elf|Elf|🧝', 'der See|See|🏞️', 'das Los|Los|🎟️', 'die Laterne|La-ter-ne|🏮', 'der Lift|Lift|🛗',
+        'die Sirene|Si-re-ne|🚨', 'die Wolle|Wol-le|🧶', 'das Seil|Seil|🪢', 'die Auster|Aus-ter|🦪', 'der Pirat|Pi-rat|🏴‍☠️',
+        'die Mauer|Mau-er|🧱', 'der Leopard|Le-o-pard|🐆', 'der Tornado|Tor-na-do|🌪️', 'der Orden|Or-den|🎖️', 'der Salamander|Sa-la-man-der|🦎',
+        'das Faultier|Faul-tier|🦥', 'der Flamingo|Fla-min-go|🦩'
     ];
     /* Bilder, die man verwechseln kann: nie zusammen in einer Auswahl */
     var VERWECHSELBAR = [
@@ -148,7 +162,11 @@
         ['Erde', 'Welt', 'Planet', 'Mond', 'Komet'], ['Held', 'Ninja', 'Zauberer', 'Vampir', 'Papa'], ['Monitor', 'Tastatur', 'Film', 'Kino', 'Radio'],
         ['Turner', 'Junge', 'Papa'], ['Mandarine', 'Zitrone', 'Melone', 'Tomate', 'Apfel', 'Mango', 'Kürbis'], ['Waffel', 'Keks', 'Brot', 'Brezel'],
         ['Muffin', 'Kuchen', 'Torte', 'Eis'], ['Mammut', 'Elefant', 'Nashorn'], ['Pommes', 'Kartoffel', 'Wurst'], ['Astronaut', 'Rakete', 'Pilot'],
-        ['Stein', 'Berg', 'Kartoffel', 'Nuss'], ['Holz', 'Baum'], ['Note', 'Trommel', 'Geige', 'Gitarre', 'Klavier', 'Trompete']
+        ['Elf', 'Fee', 'Engel', 'Junge', 'Zauberer'], ['See', 'Insel', 'Berg', 'Welle'], ['Los', 'Zettel', 'Karte'], ['Laterne', 'Lampe', 'Kerze'], ['Sirene', 'Lampe', 'Feuerwehr', 'Polizei'],
+        ['Wolle', 'Faden', 'Ball'], ['Seil', 'Faden', 'Kette', 'Wolle'], ['Auster', 'Muschel', 'Krabbe'], ['Pirat', 'Fahne'], ['Mauer', 'Haus', 'Burg', 'Turm'], ['Leopard', 'Tiger', 'Löwe', 'Katze'],
+        ['Tornado', 'Wind', 'Wolke', 'Nebel'], ['Orden', 'Pokal', 'Ring', 'Münze'], ['Salamander', 'Krokodil', 'Dino', 'Drache'], ['Faultier', 'Affe', 'Bär', 'Koala'], ['Flamingo', 'Schwan', 'Vogel', 'Pfau', 'Ente'],
+        ['Stein', 'Berg', 'Kartoffel', 'Nuss'],
+ ['Holz', 'Baum'], ['Note', 'Trommel', 'Geige', 'Gitarre', 'Klavier', 'Trompete']
     ];
     var partner = {};
     VERWECHSELBAR.forEach(function (gr) {
@@ -286,10 +304,13 @@
     function verwechselbar(a, b) { return !!(partner[a] && partner[a][b]); }
 
     /* Schnellwahl im Elternbereich */
+    function fibel() { var a = []; HEFTE.forEach(function (h) { a = a.concat(h.z); }); return a; }
+    /* alles bis einschliesslich dieses Zeichens, in der Reihenfolge der Schule */
+    function bisZeichen(z) { var f = fibel(), i = f.indexOf(z); return i < 0 ? [] : f.slice(0, i + 1); }
     function alleZeichen() { var a = []; GRUPPEN.forEach(function (g) { a = a.concat(g.z); }); return a; }
 
     LB.inhalt = {
-        GRUPPEN: GRUPPEN, NAME: NAME, WOERTER: WOERTER, BLITZ: BLITZ, blitz: blitz,
+        GRUPPEN: GRUPPEN, HEFTE: HEFTE, fibel: fibel, bisZeichen: bisZeichen, NAME: NAME, WOERTER: WOERTER, BLITZ: BLITZ, blitz: blitz,
         braucht: braucht, lesbar: lesbar, woerter: woerter, silben: silben, buchstaben: buchstaben,
         verwechselbar: verwechselbar, alleZeichen: alleZeichen,
         /* Wortbau (jedes Wort trägt bau: 1–4), Endsilben, ähnliche Zeichen */

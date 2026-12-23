@@ -36,12 +36,12 @@
                 '<rect class="f2" x="84" y="108" width="132" height="24" rx="6"/><rect class="f2" x="84" y="204" width="132" height="24" rx="6"/>' +
                 '<path class="sh" d="M94,113 L206,113 L206,119 L94,119Z"/><circle class="sm" cx="97" cy="120" r="4"/><circle class="sm" cx="203" cy="120" r="4"/>' +
                 '<circle class="sm" cx="97" cy="216" r="4"/><circle class="sm" cx="203" cy="216" r="4"/>' },
-        sofa: { n: 'Sofa', a: 'n', f: 'lila', bunt: true, p: { auf: [150, 142], unter: [150, 234], hinter: [248, 138], neben: [30, 206] },
+        sofa: { n: 'Sofa', a: 'n', f: 'lila', bunt: true, p: { auf: [150, 142], unter: [150, 234], hinter: [248, 138], neben: [30, 206], am: [30, 206] },
             svg: '<rect class="sd" x="84" y="202" width="14" height="34" rx="3"/><rect class="sd" x="202" y="202" width="14" height="34" rx="3"/>' +
                 '<rect class="f2" x="78" y="90" width="144" height="88" rx="18"/><path class="sh" d="M94,100 L206,100 L206,108 L94,108Z"/>' +
                 '<rect class="f" x="72" y="156" width="156" height="50" rx="14"/><path class="sl" d="M150,160 L150,202"/>' +
                 '<rect class="f" x="58" y="130" width="34" height="78" rx="14"/><rect class="f" x="208" y="130" width="34" height="78" rx="14"/>' },
-        tor: { n: 'Tor', a: 'n', f: 'holz', p: { 'in': [150, 182], auf: [150, 62], hinter: [252, 130], neben: [30, 206] },
+        tor: { n: 'Tor', a: 'n', f: 'holz', p: { 'in': [150, 182], auf: [150, 62], hinter: [252, 130], neben: [30, 206], am: [30, 206] },
             svg: '<rect class="sm" x="62" y="76" width="26" height="160" rx="4"/><rect class="sm" x="212" y="76" width="26" height="160" rx="4"/>' +
                 '<rect class="sm" x="56" y="64" width="38" height="16" rx="4"/><rect class="sm" x="206" y="64" width="38" height="16" rx="4"/>' +
                 '<path class="f" d="M88,108 Q150,82 212,108 L212,234 L88,234Z"/><path class="sl" d="M119,99 L119,234 M150,95 L150,234 M181,99 L181,234"/>' +
@@ -91,13 +91,21 @@
         hose: { n: 'Hose', a: 'f', f: 'blau', bunt: true, p: { 'in': [150, 124], hinter: [232, 128], neben: [32, 204] },
             svg: '<path class="f" d="M94,86 L206,86 L220,234 L168,234 L150,146 L132,234 L80,234Z"/><path class="sl" d="M150,100 L150,146 M100,112 Q116,120 118,100 M200,112 Q184,120 182,100"/>' +
                 '<rect class="f2" x="90" y="76" width="120" height="18" rx="6"/><rect class="sm" x="140" y="75" width="20" height="20" rx="4"/>' },
-        nest: { n: 'Nest', a: 'n', f: 'holz', p: { 'in': [150, 166], hinter: [238, 138], neben: [28, 206] },
+        turm: { n: 'Turm', a: 'm', f: 'stahl', p: { 'in': [150, 194], hinter: [226, 130], neben: [38, 204], am: [38, 204] },
+            svg: '<path class="f" d="M102,92 L198,92 L210,236 L90,236Z"/><path class="sh" d="M110,104 L122,104 L114,226 L101,226Z"/>' +
+                '<path class="f2" d="M88,60 H110 V74 H128 V60 H172 V74 H190 V60 H212 V96 H88Z"/><rect class="sd" x="138" y="110" width="24" height="34" rx="12"/>' +
+                '<path class="sl" d="M170,160 h26 M104,160 h24 M176,206 h28 M98,200 h22"/><path class="sd" d="M122,236 V188 Q150,154 178,188 V236Z"/>' },
+        ofen: { n: 'Ofen', a: 'm', f: 'rosa', p: { 'in': [150, 172], hinter: [226, 130], neben: [36, 204], am: [36, 204] },
+            svg: '<rect class="sm" x="172" y="34" width="22" height="60" rx="4"/><rect class="sd" x="92" y="222" width="18" height="16" rx="3"/><rect class="sd" x="190" y="222" width="18" height="16" rx="3"/>' +
+                '<rect class="f" x="80" y="92" width="140" height="134" rx="14"/><rect class="f2" x="72" y="84" width="156" height="18" rx="7"/><path class="sh" d="M92,112 L104,112 L104,212 L92,212Z"/>' +
+                '<rect class="sd" x="112" y="134" width="76" height="72" rx="10"/><circle class="sm" cx="124" cy="118" r="6"/><circle class="sm" cx="150" cy="118" r="6"/><circle class="sm" cx="176" cy="118" r="6"/>' },
+        nest: { n: 'Nest', a: 'n', f: 'holz', p: { 'in': [150, 166], hinter: [238, 138], neben: [28, 206], am: [28, 206] },
             svg: '<ellipse class="sd" cx="150" cy="172" rx="78" ry="16"/><path class="f" d="M66,170 Q150,206 234,170 Q230,236 150,236 Q70,236 66,170Z"/>' +
                 '<path class="sl" d="M80,196 Q150,222 220,196 M92,214 Q150,234 208,214 M70,182 L54,174 M230,182 L248,172 M96,222 L80,232 M206,222 L222,232"/>' }
     };
 
     /* Ortsangabe im Wem-Fall: "im Fass", "in der roten Kiste", "unter dem Sofa" */
-    var PRAEP = { 'in': ['im', 'in der'], auf: ['auf dem', 'auf der'], unter: ['unter dem', 'unter der'], hinter: ['hinter dem', 'hinter der'], neben: ['neben dem', 'neben der'] };
+    var PRAEP = { 'in': ['im', 'in der'], auf: ['auf dem', 'auf der'], unter: ['unter dem', 'unter der'], hinter: ['hinter dem', 'hinter der'], neben: ['neben dem', 'neben der'], am: ['am', 'an der'] };
     function wo(typ, rel, farbe) {
         var o = ORTE[typ];
         return PRAEP[rel][o.a === 'f' ? 1 : 0] + (farbe ? ' ' + FARBWORT[farbe] : '') + ' ' + o.n;
@@ -120,6 +128,15 @@
         ['sz-in-truhe', 1, 'ort', 'In der Truhe.', 'truhe in'],
         ['sz-in-hose', 1, 'ort', 'In der Hose.', 'hose in'],
         ['sz-im-nest', 1, 'ort', 'Im Nest.', 'nest in'],
+        ['sz-im-turm', 1, 'ort', 'Im Turm.', 'turm in'],
+        ['sz-im-ofen', 1, 'ort', 'Im Ofen.', 'ofen in'],
+
+        /* "Im" oder "Am"? Ein einziger Buchstabe entscheidet – und es geht schon ohne "der" und "dem" (Buchstabenheft 2) */
+        ['sz-am-tor', 2, 'lage', 'Am Tor.', 'tor am'],
+        ['sz-am-nest', 2, 'lage', 'Am Nest.', 'nest am'],
+        ['sz-am-turm', 2, 'lage', 'Am Turm.', 'turm am'],
+        ['sz-am-ofen', 2, 'lage', 'Am Ofen.', 'ofen am'],
+        ['sz-am-sofa', 2, 'lage', 'Am Sofa.', 'sofa am'],
 
         ['sz-auf-sofa', 2, 'lage', 'Auf dem Sofa.', 'sofa auf'],
         ['sz-unter-sofa', 2, 'lage', 'Unter dem Sofa.', 'sofa unter'],
@@ -210,6 +227,8 @@
     function szene(s, rnd) {
         rnd = rnd || LB.rnd;
         var z = s.ziel, T = z.typ, r = z.rel, dinge = [], opt = [], andere, zweit, farben;
+        /* "am" und "neben" sind derselbe Platz: in einer Szene gibt es nur eines davon */
+        function lagenVon(k) { return Object.keys(ORTE[k].p).filter(function (x) { return x !== (r === 'am' ? 'neben' : 'am'); }); }
         function ding(typ, farbe, lagen) { dinge.push({ typ: typ, farbe: farbe || ORTE[typ].f, orte: lagen }); }
         andere = LB.misch(Object.keys(ORTE).filter(function (k) { return k !== T && (!s.nicht || k !== s.nicht.typ) && lesbarTyp(k); }), rnd);
         if (s.art === 'ort') {
@@ -219,10 +238,10 @@
             andere.filter(function (k) { return ORTE[k].p[r]; }).slice(0, 6 - dinge.length).forEach(function (k) { ding(k, null, [r]); });
         } else if (s.art === 'lage') {
             /* drei Dinge mit je zwei Verstecken: die gesuchte Lage gibt es auch an den anderen Dingen */
-            zweit = s.nicht ? s.nicht.rel : LB.wahl(Object.keys(ORTE[T].p).filter(function (x) { return x !== r; }), rnd);
+            zweit = s.nicht ? s.nicht.rel : LB.wahl(r === 'am' && ORTE[T].p['in'] ? ['in'] : lagenVon(T).filter(function (x) { return x !== r; }), rnd);
             ding(T, null, [r, zweit]);
             andere.filter(function (k) { return ORTE[k].p[r]; }).concat(andere.filter(function (k) { return !ORTE[k].p[r]; })).slice(0, 2).forEach(function (k) {
-                var p = Object.keys(ORTE[k].p), erst = ORTE[k].p[r] ? r : (ORTE[k].p[zweit] ? zweit : LB.wahl(p, rnd));
+                var p = lagenVon(k), erst = ORTE[k].p[r] ? r : (ORTE[k].p[zweit] ? zweit : LB.wahl(p, rnd));
                 var rest = p.filter(function (x) { return x !== erst; });
                 ding(k, null, [erst, (rest.indexOf(zweit) >= 0 && rnd() < 0.6) ? zweit : LB.wahl(rest, rnd)]);
             });

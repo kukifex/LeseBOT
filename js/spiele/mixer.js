@@ -56,7 +56,14 @@
             tut: [MALT, MAG, HOLT, P('kocht', 'kocht', '🍳'), SUCHT],
             was: [P('limo', 'Limo', '🥤', 'x'), P('salat', 'Salat', '🥗', 'x'), P('tomaten', 'Tomaten', '🍅', 'x'), P('rosen', 'Rosen', '🌹', 'x'),
                 P('socken', 'Socken', '🧦', 'x'), P('honig', 'Honig', '🍯', 'x')]
+        },
+        {   /* noch frueher (Buchstabenheft 2, ab dem P): Mehrzahl ohne Artikel */
+            id: 'm6',
+            wer: [OMA, OPA, MAMA, PAPA, PIKO],
+            tut: [MALT, RUFT, P('filmt', 'filmt', '🎥'), HOLT],
+            was: [P('enten', 'Enten', '🦆', 'x'), P('elefanten', 'Elefanten', '🐘', 'x'), P('lamas', 'Lamas', '🦙', 'x'), P('wale', 'Wale', '🐋', 'x'), P('rosen', 'Rosen', '🌹', 'x')]
         }
+
     ];
     var ANSAGE = 'Dreh die Walzen, bis der Satz zum Bild passt. Dann zieh den Hebel!';
     var HUSTEN = ['Hust, hust! Das Bild sieht anders aus.', 'Puff! Das war ein anderes Bild.', 'Huch! So sieht das Bild oben nicht aus.'];

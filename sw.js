@@ -1,6 +1,6 @@
 /* Service Worker: legt alle Dateien der App auf dem Geraet ab, damit sie ohne Internet laeuft.
    Bei jeder neuen Fassung VERSION hochzaehlen (gleich wie LB.VERSION in js/kern.js) – sonst bleibt das iPad auf dem alten Stand. */
-var VERSION = '0.4.0';
+var VERSION = '0.5.0';
 var CACHE = 'lesebot-' + VERSION;
 var DATEIEN = [
     './',
@@ -26,6 +26,7 @@ var DATEIEN = [
     'css/s-lauscher.css',
     'css/s-mine.css',
     'css/s-mixer.css',
+    'css/s-naht.css',
     'css/s-namen.css',
     'css/s-programm.css',
     'css/s-regen.css',
@@ -74,6 +75,7 @@ var DATEIEN = [
     'js/mod/intro.js',
     'js/mod/musik.js',
     'js/mod/saison.js',
+    'js/mod/spur.js',
     'js/mod/tag.js',
     'js/mod/tandem.js',
     'js/mod/vorlesen.js',
@@ -101,6 +103,7 @@ var DATEIEN = [
     'js/spiele/lauscher.js',
     'js/spiele/mine.js',
     'js/spiele/mixer.js',
+    'js/spiele/naht.js',
     'js/spiele/namen.js',
     'js/spiele/programm.js',
     'js/spiele/regen.js',

@@ -64,7 +64,7 @@
             return /^[a-zäöüß]+e[lnr]$/.test(e.text) && e.id === 's-' + e.text && e.end === true && e.g.join() === I.braucht(e.text).join() &&
                 W.some(function (w) { return w.silben.length > 1 && w.silben[w.silben.length - 1].toLowerCase() === e.text; });
         }) && I.silben(I.alleZeichen()).every(function (o) { return !l.some(function (e) { return e.id === o.id; }); }));
-        pruef('Blitzwörter und Wortliste unverändert da (' + I.BLITZ.length + ' / ' + W.length + ')', I.BLITZ.length === 65 && W.length === 323 && I.BLITZ[0].id === 'bw-im' && I.blitz(WENIG).map(function (w) { return w.text; }).join() === 'im,am,mal');
+        pruef('Blitzwörter und Wortliste unverändert da (' + I.BLITZ.length + ' / ' + W.length + ')', I.BLITZ.length === 65 && W.length === 340 && I.BLITZ[0].id === 'bw-im' && I.blitz(WENIG).map(function (w) { return w.text; }).join() === 'im,am,mal');
     }
 
     /* ---------- 2. Stufe hoch / runter ---------- */

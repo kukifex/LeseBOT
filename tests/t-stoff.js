@@ -5,11 +5,13 @@
     var LB = window.LB;
     var STAENDE = {
         /* name: [Zeichen, Woerter, Silben, Blitzwoerter, Lese-Spiele, Comics, Witze, Zu-zweit-Texte, Vorlese-Saetze] = Mindestwerte */
-        Start: ['m a l o i', 4, 6, 3, 7, 0, 8, 3, 12],
-        November: ['m a l o i e s n t', 16, 20, 11, 11, 4, 8, 3, 13],
-        Dezember: ['m a l o i e s n t r u p d h ei', 70, 54, 36, 17, 12, 19, 6, 39],
-        Januar: ['m a l o i e s n t r u p d h ei f w b ie ch au dd', 150, 84, 54, 17, 18, 21, 8, 58],
-        alle: ['', 323, 119, 65, 17, 46, 108, 39, 133]
+        Start: ['a m o i l', 4, 6, 3, 8, 0, 8, 3, 12],
+        'Heft 1': ['a m o i l u e s f', 13, 20, 6, 12, 3, 8, 3, 12],
+        'Heft 2 bis T': ['a m o i l u e s f n w r t', 48, 40, 20, 15, 12, 8, 3, 18],
+        'Heft 2 bis D': ['a m o i l u e s f n w r t au p ei d', 100, 70, 37, 16, 15, 10, 4, 28],
+        'Heft 2': ['a m o i l u e s f n w r t au p ei d sch k h b', 170, 98, 47, 18, 31, 30, 13, 64],
+        'Heft 3 bis dd': ['a m o i l u e s f n w r t au p ei d sch k h b g z eu ch ie sp st dd', 270, 112, 60, 18, 37, 46, 23, 113],
+        alle: ['', 340, 119, 65, 18, 57, 108, 39, 133]
     };
     function T(t, ok) { LB.testlog(t, ok); }
     window.addEventListener('load', function () { setTimeout(function () {
@@ -27,6 +29,12 @@
                 schlecht = ist.map(function (x, i) { return x < s[i + 1] ? namen[i] + ' ' + x + ' < ' + s[i + 1] : ''; }).filter(Boolean);
                 T(n + ': ' + ist.map(function (x, i) { return x + ' ' + namen[i]; }).join(', ') + (nein.length ? ' – noch nicht: ' + nein.join(' ') : '') + (schlecht.length ? ' – ZU WENIG: ' + schlecht.join(', ') : ''), !schlecht.length);
             });
+            /* Tafel im Elternbereich: nach den Heften geordnet, jedes Zeichen genau einmal; 'zuletzt dran' gibt frei und nimmt nichts weg */
+            G.bekannt = ['x']; LB.app.zeige('eltern', { test: true, id: 'buchstaben' });
+            var z = Array.prototype.map.call(document.querySelectorAll('.zeichen'), function (k) { return k.dataset.z; }), w = document.querySelector('select[data-bis]');
+            T('Tafel: ' + z.length + ' Zeichen in Schulreihenfolge', z.join() === I.fibel().join() && z.slice().sort().join() === I.alleZeichen().sort().join());
+            w.value = 't'; w.dispatchEvent(new Event('change', { bubbles: true }));
+            T('zuletzt dran T: 13 Zeichen dazu, x bleibt', G.bekannt.length === 14 && G.bekannt.indexOf('x') >= 0 && G.bekannt.indexOf('au') < 0 && document.querySelectorAll('.zeichen.an').length === 14);
             G.bekannt = war; T('keine Programmfehler ' + LB.fehler.join(' | '), !LB.fehler.length); T('ZU ENDE');
         } catch (e) { T('ABBRUCH ' + e.message + ' ' + String(e.stack).split('\n')[1], false); }
     }, 700); });

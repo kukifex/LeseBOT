@@ -10,7 +10,7 @@
     async function bis(fn, ms) { var t = 0; while (!fn() && t < ms) { await warte(100); t += 100; } return fn(); }
     async function lauf() {
         var S = LB.stand, G = S.grapheme, I = LB.spiele.hol('vorlesen').intern, war = G.bekannt.slice(), n, z, vor, bad = [], p, t, r;
-        [['wenig', 'm a l o i'], ['nov', 'm a l o i e s n t'], ['dez', 'm a l o i e s n t r u p d h ei'], ['alle', '']].forEach(function (x) {
+        [['wenig', 'm a l o i'], ['heft1', 'a m o i l u e s f'], ['heft2', 'a m o i l u e s f n w r t au p ei d'], ['alle', '']].forEach(function (x) {
             G.bekannt = x[1] ? x[1].split(' ') : LB.inhalt.alleZeichen(); z = I.zeilen();
             pruef(x[0] + ': ' + z.map(function (y) { return y.text; }).join(' · ') + '   (' + I.saetze().length + ' Saetze moeglich)', z.length === 5 && z.every(function (y) { return LB.lernen.lesbar(y.text); }) && z.some(function (y) { return y.art === 'name'; }) && z.some(function (y) { return y.art === 'satz'; }));
         });

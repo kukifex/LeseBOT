@@ -43,6 +43,7 @@
         magnet: Em('🧲', 'Magnet', .8), herz: Em('❤️', 'Herz', .7), links: Em('⬅️', 'Pfeil nach links', .8), rechts: Em('➡️', 'Pfeil nach rechts', .8),
         teller: Em('🍽️', 'leerer Teller', .9), ballon: Em('🎈', 'Ballon', .9), zettel: Em('📄', 'Zettel', .75), seife: Em('🧼', 'Seife', .75),
         /* Dinge fuer die Comics, die schon mit wenigen Buchstaben gehen */
+        esel: Em('🫏', 'der Esel', 1.15, { leb: 1, li: 1 }), elefant: Em('🐘', 'der Elefant', 1.5, { leb: 1, li: 1, auf: .78 }), wurm: Em('🪱', 'der Wurm', .75, { leb: 1 }), mofa: Em('🛵', 'Mofa', 1.15, { li: 1, auf: .5 }),
         opa: Em('👴', 'Opa', 1.15, { leb: 1 }), ente: Em('🦆', 'die Ente', .95, { leb: 1, li: 1 }), maus: Em('🐭', 'die Maus', .9, { leb: 1 }), wolf: Em('🐺', 'der Wolf', 1.1, { leb: 1 }),
         affe: Em('🐵', 'der Affe', 1.05, { leb: 1 }), wal: Em('🐋', 'der Wal', 1.35, { leb: 1, li: 1, auf: .72 }),
         melonenmond: Em('🍉', 'Melone am Himmel', 1.15, { dy: 105 }), palme: Em('🌴', 'Palme', 1.6), nudeln: Em('🍝', 'Nudeln', .85), suppe: Em('🍲', 'Suppe', .85), brot: Em('🍞', 'Brot', .8), waffel: Em('🧇', 'Waffel', .8), lampe: Em('🔦', 'Lampe', .8),
@@ -705,6 +706,98 @@
     /* ----- Frueh lesbar: Comics fuer wenige Buchstaben -----
        Krakel, Piko und "Roboter" brauchen Zeichen, die spaet kommen (k, p, b). Darum heisst der kleine gruene Krakel hier "Momo". Er steht bei seinem
        ersten Satz auf ALLEN Bildern des Feldes, oder die anderen Figuren daneben sind lesbare Woerter (Oma, Lama, Dino) – so ist klar, wer Momo ist. */
+    /* Buchstabenheft 1: a m o i l u e s f. Noch kein "ist", noch kein "der" – darum nur kurze Zurufe */
+    C('losoma', 1, 'Los, Oma!', '🛵', 'N', 'a e f i l m o s', [
+        P('Oma am Mofa.', 'wer', 'oma/froh|mofa', 'K.gruen/froh|mofa', 'lama/froh|mofa'),
+        P('Momo im Sofa.', 'wo', 'oma_mofa|K.gruen_sofa', 'oma_mofa|K.gruen_kiste', 'oma_mofa|K.gruen@nest'),
+        P('Los, Oma, los!', 'tut', 'K.gruen/ruft|oma_mofa/rast', 'K.gruen/ruft|oma_mofa/schlaeft', 'K.gruen/ruft|oma_mofa/faellt'),
+        P('Oma im See!', 'wer', 'L:oma@wellen|K.gruen/staunt', 'L:lama@wellen|K.gruen/staunt', 'L:esel@wellen|K.gruen/staunt')
+    ], [
+        E('a', 'Momo am Mofa.', 'K.gruen/froh|mofa'), E('b', 'Lama im See.', 'L:lama@wellen/froh|oma/staunt'), E('c', 'Oma im Sofa.', 'oma_sofa/froh|K.gruen/lacht')
+    ]);
+    C('amsee', 1, 'Am See', '🏖️', 'L', 'a e f i l m o s u', [
+        P('Momo am See.', 'wo', 'L:K.gruen/froh', 'W:K.gruen/froh', 'H:K.gruen/froh'),
+        P('Limo am See.', 'was', 'limo|K.gruen/froh', 'melone|K.gruen/froh', 'tee|K.gruen/froh'),
+        P('Esel im See!', 'wer', 'esel@wellen|K.gruen/staunt', 'oma@wellen|K.gruen/staunt', 'lama@wellen|K.gruen/staunt'),
+        P('Momo lila!', 'farbe', 'K.lila/staunt|esel/lacht', 'K.gelb/staunt|esel/lacht', 'K.rosa/staunt|esel/lacht')
+    ], [
+        E('a', 'Esel am Sofa.', 'sofa|esel/froh'), E('b', 'Oma im See.', 'oma@wellen/froh|K.lila/lacht'), E('c', 'Momo im Ufo.', 'K.lila_ufo/froh|esel/staunt')
+    ]);
+    C('omassofa', 1, 'Omas Sofa', '🛋️', 'W', 'a e f i l m o s u', [
+        P('Lama am Sofa.', 'wer', 'lama/frech|sofa', 'oma/frech|sofa', 'K.gruen/frech|sofa'),
+        P('Omas Sofa lila!', 'farbe', 'lama/malt|sofa.lila', 'lama/malt|sofa.rot', 'lama/malt|sofa.gelb'),
+        P('Oma am Ufo.', 'was', 'oma/sauer|ufo', 'oma/sauer|mofa', 'oma/sauer|leiter'),
+        P('Lama, los, los!', 'tut', 'lama/rennt|oma/ruft', 'lama/schlaeft|oma/ruft', 'lama/turnt|oma/ruft')
+    ], [
+        E('a', 'Lama im Ufo.', 'lama_ufo/froh|oma/staunt'), E('b', 'Momo am Sofa.', 'K.gruen/froh|sofa.lila'), E('c', 'Lama lila, Oma lila!', 'lama/froh|farbe.lila|oma/lacht')
+    ]);
+    /* Buchstabenheft 2 bis T: dazu n w r t */
+    C('nurmomo', 1, 'Wo ist Momo?', '🔎', 'N', 'a e i l m n o r s t u w f', [
+        P('Oma ruft: Momo!', 'tut', 'oma/ruft', 'oma/schlaeft', 'oma/malt'),
+        P('Momo ist im Nest.', 'wo', 'K.gruen@nest/leise', 'K.gruen@kiste/leise', 'K.gruen@wanne/leise'),
+        P('Am Nest ist nun Esel Emil.', 'wer', 'K.gruen@nest|esel/staunt', 'K.gruen@nest|ente/staunt', 'K.gruen@nest|lama/staunt'),
+        P('Momo rast los.', 'tut', 'K.gruen/rast|esel', 'K.gruen/schlaeft|esel', 'K.gruen/turnt|esel')
+    ], [
+        E('a', 'Nun ist Oma im Nest.', 'oma@nest/froh|K.gruen/staunt'), E('b', 'Emil ruft: Oma, Oma!', 'esel/ruft|oma/froh|K.gruen/rast'), E('c', 'Momo ist nun im See.', 'L:K.gruen@wellen/froh|oma/staunt')
+    ]);
+    C('emil', 2, 'Emil im Ufo', '🛸', 'M', 'a e f i l m n o r s t u', [
+        P('Im Ufo ist nur Momo.', 'wer', 'K.gruen_ufo/froh', 'oma_ufo/froh', 'lama_ufo/froh'),
+        P('Nun ist Elefant Emil im Ufo.', 'wer', 'elefant_ufo|K.gruen/staunt', 'ente_ufo|K.gruen/staunt', 'esel_ufo|K.gruen/staunt'),
+        P('Momo ruft: Emil, runter!', 'tut', 'K.gruen/ruft|elefant_ufo', 'K.gruen/schlaeft|elefant_ufo', 'K.gruen/malt|elefant_ufo'),
+        P('Emil turnt nur am Ufo.', 'tut', 'ufo|elefant/turnt', 'ufo|elefant/schlaeft', 'ufo|elefant/ruft')
+    ], [
+        E('a', 'Momo turnt mit Emil.', 'K.gruen/turnt|elefant/turnt'), E('b', 'Oma ruft Emil. Emil rast los.', 'oma/ruft|elefant/rennt'), E('c', 'Momo malt Emil. Emil ist nun rosa.', 'K.gruen/malt|elefant+farbe.rosa')
+    ]);
+    C('momorot', 1, 'Momo ist rot', '🍅', 'W', 'a e f i l m n o r s t u w', [
+        P('Oma ist am Salat.', 'was', 'oma/froh|salat', 'oma/froh|tee', 'oma/froh|melone'),
+        P('Momo wirft Tomaten.', 'was', 'K.gruen+tomate/frech|oma/staunt', 'K.gruen+melone/frech|oma/staunt', 'K.gruen+rose/frech|oma/staunt'),
+        P('Nun wirft Oma.', 'wer was', 'oma+tomate/frech|K.gruen/staunt', 'lama+tomate/frech|K.gruen/staunt', 'dino+tomate/frech|K.gruen/staunt'),
+        P('Momo ist nun rot.', 'farbe', 'K.rot/staunt|oma/lacht', 'K.gelb/staunt|oma/lacht', 'K.lila/staunt|oma/lacht')
+    ], [
+        E('a', 'Momo ist mit Oma im See.', 'L:K.rot@wellen/froh|oma@wellen/froh'), E('b', 'Omas Lama wirft mit.', 'lama+tomate/frech|oma/lacht|K.rot/lacht'), E('c', 'Oma malt Momo lila.', 'oma/malt|K.lila/froh')
+    ]);
+    C('ulf', 2, 'Wurm Ulf', '🪱', 'W', 'a e f i l m n o r s t u w', [
+        P('In Omas Salat ist Wurm Ulf.', 'wer', 'salat^wurm|oma/staunt', 'salat^ente|oma/staunt', 'salat^maus|oma/staunt'),
+        P('Oma wirft Salat.', 'was', 'oma+salat/sauer|wurm', 'oma+tomate/sauer|wurm', 'oma+rose/sauer|wurm'),
+        P('Nun ist Ulf in Omas Tee.', 'was', 'tasse^wurm/froh|oma/sauer', 'nest^wurm/froh|oma/sauer', 'kiste^wurm/froh|oma/sauer'),
+        P('Ulf malt Oma.', 'tut', 'wurm/malt|bild~oma|oma/staunt', 'wurm/schlaeft|bild~oma|oma/staunt', 'wurm/ruft|bild~oma|oma/staunt')
+    ], [
+        E('a', 'Nun ist Ulf Omas Wurm.', 'oma+herz/froh|wurm/froh'), E('b', 'Ulf ist mit Oma im See.', 'L:wurm@wellen/froh|oma@wellen/froh'), E('c', 'Ulf turnt am Salat.', 'wurm/turnt|salat|oma/lacht')
+    ]);
+    C('werist', 2, 'Wer ist Erster?', '🏅', 'N', 'a e f i l m n o r s t u w', [
+        P('Oma ist mit Mofa am Tor.', 'was wo', 'oma_mofa|tor', 'oma_ufo|tor', 'oma_sofa|tor'),
+        P('Omas Lama rast im Ufo los.', 'wo', 'lama_ufo/rast', 'lama_mofa/rast', 'lama_sofa/rast'),
+        P('Esel Emil turnt nur.', 'tut', 'esel/turnt|tor', 'esel/rennt|tor', 'esel/schlaeft|tor'),
+        P('Momo rast mit Omas Sofa los.', 'wo', 'K.gruen_sofa/rast', 'K.gruen_mofa/rast', 'K.gruen_ufo/rast'),
+        P('Momo ist Erster!', 'wer', 'K.gruen+orden/jubelt|oma/staunt', 'esel+orden/jubelt|oma/staunt', 'lama+orden/jubelt|oma/staunt')
+    ], [
+        E('a', 'Nun turnt Momo mit Emil.', 'K.gruen/turnt|esel/turnt'), E('b', 'Omas Lama rast in unseren See.', 'L:lama@wellen/staunt|oma/lacht'), E('c', 'Oma malt Momos Sofa rosa.', 'oma/malt|sofa.rosa|K.gruen/froh')
+    ]);
+    /* Buchstabenheft 2 bis D: dazu au p ei d */
+    C('lauter', 2, 'Laut, lauter!', '🎺', 'W', 'a d e f i l m n o p r s t u w au', [
+        P('Opa ist laut.', 'tut', 'opa/toent|K.gruen/staunt', 'opa/schlaeft|K.gruen/staunt', 'opa/malt|K.gruen/staunt'),
+        P('Der Dino ist lauter.', 'tut', 'opa/staunt|dino/toent', 'opa/staunt|dino/schlaeft', 'opa/staunt|dino/malt'),
+        P('Da pupst Omas Lama laut.', 'wer tut', 'lama/pupst|dino/staunt', 'lama/malt|dino/staunt', 'oma/pupst|dino/staunt'),
+        P('Der Dino rast raus.', 'tut', 'N:dino/rennt|lama/froh', 'N:dino/schlaeft|lama/froh', 'N:dino/turnt|lama/froh')
+    ], [
+        E('a', 'Momo pupst nun mit.', 'K.gruen/pupst|lama/pupst'), E('b', 'Der Dino malt das Lama.', 'dino/malt|bild~lama'), E('c', 'Opa ist nun leise.', 'opa/leise|lama/schlaeft')
+    ]);
+    C('sofaelefant', 2, 'Der Elefant im Sofa', '🐘', 'W', 'a d e f i l m n o r s t u w ei', [
+        P('Ein Elefant ist im Sofa.', 'wer', 'elefant_sofa/froh|oma/staunt', 'ente_sofa/froh|oma/staunt', 'maus_sofa/froh|oma/staunt'),
+        P('Oma wirft ein Ei.', 'was', 'oma+ei/sauer|elefant/staunt', 'oma+tomate/sauer|elefant/staunt', 'oma+rose/sauer|elefant/staunt'),
+        P('Der Elefant weint.', 'tut', 'elefant/traurig|oma/staunt', 'elefant/froh|oma/staunt', 'elefant/schlaeft|oma/staunt'),
+        P('Da malt Oma drei Rosen.', 'zahl', 'oma/malt|rose*3', 'oma/malt|rose*2', 'oma/malt|rose*5')
+    ], [
+        E('a', 'Der Elefant malt mit.', 'elefant/malt|oma/malt'), E('b', 'Oma reitet los.', 'oma_elefant/froh'), E('c', 'Nun ist das Sofa rosa.', 'sofa.rosa|oma/froh|elefant/froh')
+    ]);
+    C('piratin', 2, 'Piratin Oma', '🏝️', 'A', 'a d e f i l m n o p r s t u w au ei', [
+        P('Oma ist nun Piratin.', 'wer', 'oma^piratenhut@dose/froh', 'opa^piratenhut@dose/froh', 'lama^piratenhut@dose/froh'),
+        P('Da ist eine Insel.', 'was', 'oma^piratenhut@dose|insel', 'oma^piratenhut@dose|ufo', 'oma^piratenhut@dose|mond'),
+        P('Auf der Insel ist ein Esel.', 'wer', 'insel^esel', 'insel^wolf', 'insel^ente'),
+        P('Er wirft mit Melonen.', 'was', 'esel+melone/frech|oma^piratenhut/staunt', 'esel+tomate/frech|oma^piratenhut/staunt', 'esel+rose/frech|oma^piratenhut/staunt')
+    ], [
+        E('a', 'Nun ist der Esel Pirat.', 'esel^piratenhut@dose/froh|oma/staunt'), E('b', 'Oma wirft mit Tomaten.', 'oma^piratenhut+tomate/frech|esel/staunt'), E('c', 'Der Esel reist mit Oma weiter.', 'esel@dose/froh|oma^piratenhut@dose/froh')
+    ]);
     /* mit m a l o i e s n t */
     C('lila', 1, 'Lila', '🎨', 'W', 'a e i l m n o s t', [
         P('Momo malt.', 'tut', 'K.gruen/malt', 'K.gruen/turnt', 'K.gruen/schlaeft'),

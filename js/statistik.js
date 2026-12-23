@@ -136,7 +136,7 @@
                 zaehle(r.anleitung.jeSpiel, e.spiel);
                 break;
             case 'gebiet': r.gebiete.push({ t: e.t, gebiet: e.gebiet }); break;
-            case 'sitzung': case 'mission': case 'farbe': case 'einstellung': case 'grapheme': case 'fokus': case 'check': case 'vorlesen': break;
+            case 'sitzung': case 'mission': case 'farbe': case 'einstellung': case 'grapheme': case 'fokus': case 'check': case 'vorlesen': case 'naht': break;
             /* Spiele und Module der zweiten Ausbaustufe: lesbar zusammengefasst (Block "Weitere Spiele und Module") */
             case 'witz': case 'tandem': case 'tagesauftrag': case 'feierabend':
                 x = r.module[e.typ] || (r.module[e.typ] = {});

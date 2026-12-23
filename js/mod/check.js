@@ -10,14 +10,13 @@
    Schalter und Liste: Elternbereich → Buchstaben (eltern.js ruft elternHtml / elternKlick).
    Grenzen: Gemessen wird der Anlaut am Bild (kennt das Kind Laut und Zeichen?), nicht das Zusammenziehen. Zeichen, mit denen kein Wort
    anfaengt (ie, ch, ck, ng …), kann der Check nicht pruefen; die kommen nur ueber Teil 3 oder die Tafel dazu.
-   Die Reihenfolge ORDER ist eine Einschaetzung (haeufige, dehnbare Laute zuerst), keine bestimmte Fibel.
+   Die Reihenfolge ORDER ist die der Schule (LB.inhalt.HEFTE: "Flex und Flora 1", Buchstabenhefte 1-3).
    Spielstand: LB.stand.check = { auto, erst, zuletzt, angebotenAm, v: [1/0 der letzten 20 Lesemomente], runden, neuOk, neuTag, neu: [{ z, t, woher }], fokus: [], test: { z: Zeit } } */
 (function () {
     'use strict';
     var LB = window.LB;
-    var START = ['m', 'a', 'l', 'o', 'i'];                      /* damit geht es los, wenn das Kind fast noch keine kennt */
-    var ORDER = ['m', 'a', 'l', 'o', 'i', 'e', 's', 'n', 't', 'r', 'u', 'p', 'd', 'h', 'ei', 'f', 'w', 'b', 'g', 'k', 'au', 'sch', 'z', 'st', 'eu', 'sp', 'ä', 'ö', 'ü', 'j'];
-    var DAZU1 = ORDER.slice(0, 15), DAZU2 = DAZU1.concat(['f', 'w', 'b', 'g', 'k', 'au', 'ie', 'ch', 'sch', 'dd']);      /* Teil 3: was bei welchem Stand an der Reihe ist */
+    var ORDER = LB.inhalt.fibel();                              /* so kommen die Zeichen in der Schule dran */
+    var START = ORDER.slice(0, 5);                              /* damit geht es los, wenn das Kind fast noch keine kennt */
     /* Bilder, die ein Kind sicher so nennt */
     var BILDER = {
         m: 'Maus Mond Melone', a: 'Affe Apfel Ananas', l: 'Löwe Lama Lampe', o: 'Oma Opa Ohr', i: 'Igel Insel', e: 'Ente Elefant Esel', s: 'Sonne Sofa Salat', n: 'Nase Nudel Nashorn',
@@ -147,21 +146,14 @@
     /* ---------- Teil 3: ein neues Zeichen, wenn es gut laeuft ---------- */
     LB.an('lesemoment', function (d) {
         var k, l, a = d && d.aufgabe;
-        if (!a || a.spiel === 'check' || LB.speicher.gast()) { return; }
+        if (!a || a.spiel === 'check' || a.art === 'nachfahren' || LB.speicher.gast()) { return; }      /* nachfahren ist kein Beleg, dass das Lesen gut laeuft */
         k = stand(); l = k.neu[k.neu.length - 1];
         k.v.push(d.selbst ? 1 : 0); if (k.v.length > 20) { k.v.shift(); }
         if (l && l.woher === 'auto' && d.selbst && (a.g || []).indexOf(l.z) >= 0) { k.neuOk += 1; }
     });
     LB.an('runde', function (d) { if (d && d.spiel !== 'check' && !LB.speicher.gast()) { stand().runden += 1; } });
-    function naechstesZeichen() {
-        var G = LB.stand.grapheme.bekannt, n = G.length, topf = n < 12 ? DAZU1 : (n < 20 ? DAZU2 : LB.inhalt.alleZeichen()), v;
-        topf = topf.filter(function (z) { return !kennt(z); });
-        if (!topf.length) { topf = DAZU2.filter(function (z) { return !kennt(z); }); }
-        if (!topf.length) { topf = LB.inhalt.alleZeichen().filter(function (z) { return !kennt(z); }); }
-        topf = topf.filter(function (z) { return beispiele(z).length >= 2; });
-        v = (LB.lernen.vorschlag() || []).map(function (x) { return x.zeichen; }).filter(function (z) { return topf.indexOf(z) >= 0; });
-        return v[0] || topf[0] || null;
-    }
+    /* das naechste Zeichen der Schule, fuer das es mindestens zwei Woerter mit Bild gibt */
+    function naechstesZeichen() { return ORDER.filter(function (z) { return !kennt(z) && beispiele(z).length >= 2; })[0] || null; }
     function reif() {
         var k, l, gut;
         if (AUS || !LB.stand.grapheme.eingerichtet || LB.speicher.gast()) { return null; }

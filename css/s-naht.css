@@ -1,0 +1,42 @@
+/* Laser-Naht: ein grosses Blechschild mit Rille, oben das Wort mit der Luecke */
+.rd-naht { background: linear-gradient(#141c38, #26305a 62%, #0e1428); }
+.nt-oben { width: 100%; min-height: 100px; display: flex; align-items: center; justify-content: center; gap: 22px; }
+.nt-bild { width: 100px; height: 96px; border-radius: 24px; border: 5px solid #0e1420; background: #eafcff; font-size: 62px; line-height: 1; display: grid; place-items: center; box-shadow: 0 6px 0 #0a1020; }
+.nt-bild:active { transform: translateY(4px); box-shadow: 0 2px 0 #0a1020; } .nt-bild.frage { background: #fffdf2; }
+.nt-wort { display: flex; align-items: center; padding: 6px 26px; min-height: 92px; border-radius: 18px; background: #fffdf2; border: 5px solid var(--gelb); color: var(--tinte); font-size: 60px; line-height: 1.1; white-space: nowrap; }
+.nt-wort i { display: inline-block; width: .72em; height: 1.02em; margin: 0 .06em; border-radius: 10px; border: 4px dashed #c2410c; background: #ffe3b8; } .nt-wort b { color: #c2410c; animation: nt-rein .4s cubic-bezier(.2, 1.7, .4, 1); }
+@keyframes nt-rein { from { transform: scale(2.2); } } .nt-wort b { display: inline-block; }
+.nt-halle { flex: 1; min-height: 0; min-width: 0; display: flex; gap: 18px; padding: 14px 18px 18px; }
+.nt-blech { position: relative; flex: 1; min-width: 0; min-height: 0; border-radius: 34px; border: 7px solid #0a1020; touch-action: none; cursor: crosshair; overflow: hidden;
+    background: linear-gradient(115deg, transparent 0 30%, rgba(255, 255, 255, .35) 36% 40%, transparent 46%), linear-gradient(#aebbd0, #8796b0); box-shadow: inset 0 0 0 5px #d5deec, 0 8px 0 #0a1020; }
+.nt-blech > i { position: absolute; width: 26px; height: 26px; border-radius: 50%; border: 4px solid #0a1020; background: linear-gradient(135deg, #fff 30%, #66748f 34% 60%, #d5deec 64%); }
+.nt-blech > i:nth-of-type(1) { left: 14px; top: 14px; } .nt-blech > i:nth-of-type(2) { right: 14px; top: 14px; } .nt-blech > i:nth-of-type(3) { left: 14px; bottom: 14px; } .nt-blech > i:nth-of-type(4) { right: 14px; bottom: 14px; }
+.nt-svg { position: absolute; inset: 0; width: 100%; height: 100%; } .nt-funken { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.nt-band { fill: rgba(255, 255, 255, .28); } .nt-grund { fill: none; stroke: #3d4d6b; stroke-width: 1.6; }
+.nt-rand, .nt-rille, .nt-naht, .nt-demo polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.nt-rand { stroke: #e9eff8; stroke-width: 23; } .nt-rille { stroke: #26314c; stroke-width: 18; }
+.nt-rand.tupf { fill: #e9eff8; stroke-width: 6; } .nt-rille.tupf { fill: #26314c; stroke: none; }
+.nt-naht { stroke: #ffb21e; stroke-width: 12; } .nt-naht.tupf { fill: #ffb21e; stroke: none; }
+.nt-naht.lauf { stroke: #fff3b0; }
+.nt-z { transition: opacity .3s; } .nt-z.spaeter { opacity: .5; }
+.nt-z.ganz .nt-naht { stroke: #ff7a1e; } .nt-z.ganz .nt-naht.tupf { fill: #ff7a1e; stroke: none; }
+.nt-blech.fertig .nt-naht { stroke: #ff5a1e; animation: nt-glut .5s ease-in-out 3 alternate; } .nt-blech.fertig .nt-naht.tupf { fill: #ff5a1e; stroke: none; }
+@keyframes nt-glut { to { stroke: #ffe98a; } }
+.nt-start { fill: #29e6ff; stroke: #0a1020; stroke-width: 2.4; animation: nt-puls .7s ease-in-out infinite alternate; } @keyframes nt-puls { to { transform: scale(1.22); } }
+.nt-start.hier { animation: nt-hier .22s ease-in-out 6 alternate; } @keyframes nt-hier { to { transform: scale(1.7); } }
+.nt-pfeil { fill: none; stroke: #0a1020; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.nt-kopf { fill: #fff; stroke: #29e6ff; stroke-width: 3; pointer-events: none; }
+.nt-demo polyline { stroke: #29e6ff; stroke-width: 9; opacity: .85; } .nt-blech.vor .nt-zeichen { opacity: 0; }
+.nt-blech.ab { animation: nt-ab .09s linear 4 alternate; } @keyframes nt-ab { to { transform: translateX(5px); } }
+.nt-leiste { flex: none; width: 168px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.nt-k { min-height: 104px; border-radius: 24px; border: 5px solid #0a1020; background: #aebcdc; box-shadow: 0 7px 0 #0a1020; font-size: 54px; line-height: 1; } .nt-k:active { transform: translateY(5px); box-shadow: 0 2px 0 #0a1020; }
+.nt-leiste .knopf { min-width: 0; min-height: 116px; padding: 8px 6px; font-size: 27px; flex-direction: column; gap: 2px; } .nt-leiste [hidden] { display: none; }
+.nt-bilder { display: none; } .raten .nt-leiste { display: none; }
+.raten .nt-bilder { flex: none; width: 200px; display: flex; flex-direction: column; gap: 16px; }
+.nt-b { flex: 1; min-height: 0; border-radius: 28px; border: 6px solid #0a1020; background: #eafcff; box-shadow: 0 7px 0 #0a1020; font-size: min(13vh, 108px); line-height: 1; transition: opacity .3s; }
+.nt-b.tipp { animation: tipp .6s ease-in-out infinite alternate; } .nt-b.weg { opacity: .25; } .nt-b.da { background: #c9ffd6; box-shadow: 0 7px 0 #0a1020, 0 0 40px var(--gruen); }
+@media (orientation: portrait) {
+    .nt-halle { flex-direction: column; } .nt-leiste { width: auto; flex-direction: row; } .nt-leiste > * { flex: 1; } .nt-blech { max-height: 900px; }
+    .raten .nt-bilder { width: auto; height: 200px; flex-direction: row; }
+}
+@media (max-width: 700px) { .nt-wort { font-size: 40px; padding: 4px 14px; min-height: 70px; } .nt-bild { width: 72px; height: 70px; font-size: 44px; } }

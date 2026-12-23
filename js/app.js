@@ -107,9 +107,9 @@
         LB.speicher.oeffne().then(function () {
             var p = new URLSearchParams(location.search), S = LB.stand;
             if (p.get('demo') && location.protocol === 'file:') {   /* nur fuer Bildschirmfotos und Tests, nie auf der echten Adresse */
-                /* demo=wenig: fuenf Zeichen; demo=dez: typischer Stand im Dezember der 1. Klasse (Annahme); buchst=m.a.l…: eigener Stand */
+                /* demo=wenig: fuenf Zeichen; demo=dez: Buchstabenheft 2 bis zum D (Dezember der 1. Klasse); buchst=m.a.l…: eigener Stand */
                 S.grapheme.bekannt = p.get('buchst') ? p.get('buchst').split('.') : (p.get('demo') === 'wenig' ? ['m', 'a', 'l', 'o', 'i'] :
-                    (p.get('demo') === 'dez' ? ['m', 'a', 'l', 'o', 'i', 'e', 's', 'n', 't', 'r', 'u', 'p', 'd', 'h', 'ei'] : LB.inhalt.alleZeichen()));
+                    (p.get('demo') === 'dez' ? LB.inhalt.bisZeichen('d') : LB.inhalt.alleZeichen()));
                 S.grapheme.eingerichtet = true;
                 /* Im Demo-Betrieb stoeren Eroeffnung und Feierabend fremde Tests: nur auf Wunsch (&intro=1, &feierabend=3) */
                 if (!p.get('intro')) { S.gesehen.intro = 1; }

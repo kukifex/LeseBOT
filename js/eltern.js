@@ -81,7 +81,11 @@
                 '<div class="reihe"><button class="el-knopf" data-alle="1">Alle</button><button class="el-knopf" data-keine="1">Keine</button>' +
                 '<button class="el-knopf' + (fokusModus ? ' haupt' : '') + '" data-fokus="1">' + (fokusModus ? 'Fokus wählen: an' : 'Fokus wählen') + '</button></div>' +
                 '<p class="el-klein">Fokus = Zeichen, die besonders oft drankommen sollen (mit ★). „Fokus wählen“ einschalten und bekannte Zeichen antippen. Schwache Zeichen stehen in der Auswertung unter „Lernstand“.</p>' +
-                LB.inhalt.GRUPPEN.map(function (g) {
+                '<label class="el-zeile"><span><b>Zuletzt in der Schule dran</b><br><span class="el-klein">Gibt alles bis zu diesem Zeichen frei (Reihenfolge wie in „Flex und Flora 1“). Weggenommen wird nichts.</span></span>' +
+                '<select data-bis="1"><option value="">bitte wählen …</option>' + LB.inhalt.HEFTE.map(function (h) {
+                    return '<optgroup label="' + h.n + '">' + h.z.map(function (z) { return '<option value="' + z + '">bis ' + LB.esc(zeichenName(z)) + '</option>'; }).join('') + '</optgroup>';
+                }).join('') + '</select></label>' +
+                LB.inhalt.HEFTE.map(function (g) {
                     return '<h3>' + g.n + '</h3><div class="el-zeichen">' + g.z.map(function (z) {
                         var lang = LB.inhalt.NAME[z];
                         return '<button class="zeichen' + (bek[z] ? ' an' : '') + (lang ? ' lang' : '') + (S.grapheme.fokus.indexOf(z) >= 0 ? ' fokus' : '') + '" data-z="' + z + '">' +
@@ -160,7 +164,7 @@
                         return '<button class="el-knopf' + (zeitraum === z[0] ? ' haupt' : '') + '" data-zeit="' + z[0] + '">' + z[1] + '</button>';
                     }).join('') + '</div>' +
                     '<div class="reihe"><button class="el-knopf haupt" data-bericht="1">Bericht für die Weiterentwicklung (Datei, ohne Namen)</button>' +
-                    '<button class="el-knopf" data-kopie="1">Kurzbericht kopieren</button></div><div class="el-meldung"></div>' + (LB.vorlesen ? LB.vorlesen.html(zeitraum) : '') + LB.statistik.html(r) + familie(ev);
+                    '<button class="el-knopf" data-kopie="1">Kurzbericht kopieren</button></div><div class="el-meldung"></div>' + (LB.vorlesen ? LB.vorlesen.html(zeitraum) : '') + (LB.naht ? LB.naht.html() : '') + LB.statistik.html(r) + familie(ev);
             });
         }
 
@@ -295,6 +299,12 @@
         function aenderung(e) {
             var t = e.target;
             if (t.dataset.checkauto) { return LB.check.elternAuto(t.checked); }
+            if (t.dataset.bis) {
+                var neu = LB.inhalt.bisZeichen(t.value).filter(function (z) { return S.grapheme.bekannt.indexOf(z) < 0; });
+                S.grapheme.bekannt = S.grapheme.bekannt.concat(neu);
+                LB.speicher.ereignis('grapheme', { bekannt: S.grapheme.bekannt.slice(), woerter: LB.inhalt.woerter(S.grapheme.bekannt).length, woher: 'bis', zeichen: t.value });
+                LB.speicher.sichern(); return malBuchstaben();
+            }
             if (t.dataset.set) {
                 var v = t.type === 'checkbox' ? t.checked : (t.dataset.komma ? parseFloat(t.value) : (t.dataset.zahl ? parseInt(t.value, 10) : t.value));
                 S.einstellungen[t.dataset.set] = v;

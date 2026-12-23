@@ -173,7 +173,7 @@
             var falsch = W.filter(function (w) { var s = LB.extras.seiteVon(w.id); return !s || s.w.indexOf(w.id) < 0 || S2.filter(function (x) { return x.w.indexOf(w.id) >= 0; }).length !== 1; });
             S2.forEach(function (s) { summe += s.w.length; s.w.forEach(function (id) { if (merk[id]) { doppelt.push(id); } merk[id] = 1; }); });
             pruef('Album: jedes der ' + W.length + ' Wörter hat genau eine Seite (' + S2.map(function (s) { return s.kurz + ' ' + s.w.length; }).join(', ') + ')',
-                W.length === 323 && !ohne.length && summe === W.length && !doppelt.length && !falsch.length, 'ohne: ' + ohne.length + ', Summe ' + summe + ', doppelt ' + doppelt.join(' ') + ', falsch ' + falsch.length);
+                W.length === 340 && !ohne.length && summe === W.length && !doppelt.length && !falsch.length, 'ohne: ' + ohne.length + ', Summe ' + summe + ', doppelt ' + doppelt.join(' ') + ', falsch ' + falsch.length);
             pruef('Album: die Zuordnung nennt kein unbekanntes Wort, keines doppelt, keines fällt auf die letzte Seite durch',
                 !F.unbekannt.length && !F.doppelt.length && !F.ohne.length, 'unbekannt ' + F.unbekannt.join(' ') + ' · doppelt ' + F.doppelt.join(' ') + ' · ohne ' + F.ohne.join(' '));
             pruef('Album: ' + S2.length + ' Seiten mit je 18 bis 33 Wörtern, Kennungen und Kurznamen eindeutig', S2.length >= 10 && S2.length <= 14 &&

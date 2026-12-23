@@ -75,6 +75,7 @@
                 sz.dinge.forEach(function (d) {
                     if (!LB.lernen.lesbar(O[d.typ].n)) { ok = false; }
                     d.orte.forEach(function (x) { if (!O[d.typ].p[x.rel]) { ok = false; } });
+                    if (/^am|am$/.test(d.orte.map(function (x) { return x.rel; }).join(' ')) && d.orte.some(function (x) { return x.rel === 'neben'; })) { ok = false; }
                 });
                 if (!schluessel[I.wo(T.typ, T.rel, s.art === 'farbe' ? T.farbe : null)]) { ok = false; }
                 if (s.nicht && (!schluessel[I.wo(s.nicht.typ, s.nicht.rel, s.art === 'farbe' ? s.nicht.farbe : null)] ||
@@ -98,6 +99,7 @@
                 if (pa[0] < 28 || pa[0] > 272 || pa[1] < 30 || pa[1] > 240) { abstand.push(k + ' ' + a + ' am Rand'); }
                 alle.slice(i + 1).forEach(function (b) {
                     var pb = O[k].p[b], d = Math.sqrt(Math.pow(pa[0] - pb[0], 2) + Math.pow(pa[1] - pb[1], 2));
+                    if (/^(am|neben)$/.test(a) && /^(am|neben)$/.test(b)) { return; }      /* derselbe Platz, nie zusammen in einer Szene (unten geprueft) */
                     if (d < 64) { abstand.push(k + ' ' + a + '/' + b + ' ' + Math.round(d)); }
                 });
             });

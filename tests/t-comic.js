@@ -67,10 +67,10 @@
     function breitesProtokoll() { var d = document.getElementById('testlog'); if (d) { d.style.maxWidth = '99%'; d.style.left = '70px'; d.style.fontSize = '14px'; } }
 
     /* ---------- Frueh lesbare Comics: drei Buchstabenstaende im ersten Schuljahr ---------- */
-    var NOV = 'm a l o i e s n t'.split(' '), DEZ = NOV.concat('r u p d h ei'.split(' ')), JAN = DEZ.concat('f w b ie ch au dd'.split(' '));
+    var B = LB.inhalt.bisZeichen, EINS = B('f'), ZT = B('t'), ZD = B('d'), ZB = B('b');      /* Staende nach den Buchstabenheften der Schule */
     function pruefeFrueh() {
         var t = T(), vorher = [], alt = LB.stand.comic, runde = LB.stand.einstellungen.runde;
-        [['November', NOV, 3], ['Dezember', DEZ, 7], ['Januar', JAN, 5]].forEach(function (x) {
+        [['Heft 1', EINS, 3], ['Heft 2 bis T', ZT, 9], ['Heft 2 bis D', ZD, 3], ['Heft 2', ZB, 10]].forEach(function (x) {
             mit(x[1], function () {
                 var l = t.spielbar(), ids = l.map(function (c) { return c.id; }), neu = l.filter(function (c) { return vorher.indexOf(c.id) < 0; }), f = [], g = [], b = 0;
                 log(x[0] + ' (' + x[1].join(' ') + '): ' + l.length + ' Comics lesbar, neu dazu ' + neu.length + ' (mindestens ' + x[2] + '): ' + neu.map(function (c) { return c.id; }).join(', '),

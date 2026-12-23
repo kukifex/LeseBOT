@@ -31,8 +31,12 @@
         { id: 'nlila', m: 'farbe', w: 'lila', nicht: true, t: 'Er ist nicht lila.' }, { id: 'nrosa', m: 'farbe', w: 'rosa', nicht: true, t: 'Er ist nicht rosa.' },
         { id: 'nase', m: 'nase', w: true, t: 'Er hat eine Nase.' }, { id: 'nnase', m: 'nase', w: true, nicht: true, t: 'Er hat keine Nase.' },
         { id: 'limo', m: 'limo', w: true, t: 'Er hat eine Limo.' }, { id: 'nlimo', m: 'limo', w: true, nicht: true, t: 'Er hat keine Limo.' },
-        { id: 'hose', m: 'hose', w: true, t: 'Er hat eine Hose.' }, { id: 'nhose', m: 'hose', w: true, nicht: true, t: 'Er hat keine Hose.' }
+        { id: 'hose', m: 'hose', w: true, t: 'Er hat eine Hose.' }, { id: 'nhose', m: 'hose', w: true, nicht: true, t: 'Er hat keine Hose.' },
+        /* noch frueher (Buchstabenheft 2, vor dem D und dem H): wie im Funk ganz kurz. Fallen weg, sobald der ganze Satz lesbar ist */
+        { id: 'krose', m: 'rose', w: true, t: 'Er ist mit Rose.', kurz: 'rose' }, { id: 'klimo', m: 'limo', w: true, t: 'Er ist mit Limo.', kurz: 'limo' },
+        { id: 'knase', m: 'nase', w: true, t: 'Er ist mit Nase.', kurz: 'nase' }
     ];
+
     var ALIBI = [
         { z: '🛁', t: 'Der war in der Wanne!' }, { z: '😴', t: 'Der hat tief geschlafen!' }, { z: '🍕', t: 'Der war Pizza essen!' },
         { z: '🎣', t: 'Der war angeln!' }, { z: '🚽', t: 'Der saß auf dem Klo!' }, { z: '🎂', t: 'Der war auf einem Geburtstag!' },
@@ -42,7 +46,11 @@
     var ANZAHL = [3, 4, 5];
 
     function passt(c, r) { return (r[c.m] === c.w) !== !!c.nicht; }
-    function lesbare() { return FUNK.filter(function (c) { return LB.lernen.lesbar(c.t); }); }
+    function lesbare() {
+        var l = FUNK.filter(function (c) { return LB.lernen.lesbar(c.t); });
+        return l.filter(function (c) { return !c.kurz || !l.some(function (x) { return x.id === c.kurz; }); });
+    }
+
     function merkmale(K) { var m = {}; K.forEach(function (c) { m[c.m] = 1; }); return Object.keys(m); }
     function maxStufe(K) { return Math.min(3, merkmale(K).length); }
     function schluessel(r) { return MERKMALE.map(function (m) { return r[m]; }).join('|'); }
