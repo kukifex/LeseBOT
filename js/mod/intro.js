@@ -70,5 +70,43 @@
         return function () { fertig = true; uhren.forEach(clearTimeout); };
     });
 
-    LB.intro = { SATZ: SATZ, PLAN: PLAN, ENDE: ENDE };
+    /* ---------- Wer ist Krakel? Ein einziges Mal, nach der Eroeffnung und vor dem ersten Spiel (auch bei alten Spielstaenden) ----------
+       Beim ersten echten Spielen war unklar, wer oder was "Krakel" ist. Drei kurze Bilder: Krakel, was Krakel anstellt, Piko.
+       Antippen von Krakel kichert; "Weiter" fuehrt zum naechsten Bild. */
+    var WER = [
+        { t: 'Das ist Krakel! Krakel ist ein frecher kleiner Roboter.', b: 'Krakel' },
+        { t: 'Krakel macht überall Unsinn. Krakel versteckt Schrauben und bringt alles durcheinander!', b: 'Krakel' },
+        { t: 'Und ich bin Piko! Ich helfe dir. Zusammen räumen wir auf!', b: 'Piko' }
+    ];
+    LB.app.registriere('krakel', function (B, daten) {
+        var S = LB.stand, nr = 0, uhren = [], start = LB.jetzt(), kicher = 0;
+        S.gesehen.krakel = 1; LB.speicher.sichern();
+        B.innerHTML = '<div class="werk-wer"><div class="ww-strahl"></div><div class="ww-boden"></div>' +
+            '<button class="ww-krakel" aria-label="Krakel"><span class="ww-fig">' + (LB.figur ? LB.figur.krakel('kr-frech') : '👾') + '</span><b class="ww-name">Krakel</b><i class="ww-hihi">Hihihi!</i></button>' +
+            '<div class="ww-teile"><span>🔩</span><span>🔩</span><span>📦</span><span>🔩</span></div>' +
+            '<div class="ww-piko"><span class="ww-fig">' + (LB.figur ? LB.figur.piko() : '🤖') + '</span><b class="ww-name">Piko</b></div>' +
+            '<p class="ww-text"></p><button class="knopf los ww-weiter"><span class="ic">▶</span><span class="wort">Weiter</span></button></div>';
+        var w = LB.q('.werk-wer', B), text = LB.q('.ww-text', B), kr = LB.q('.ww-krakel', B);
+        function zeig() {
+            w.className = 'werk-wer ww' + nr; text.textContent = WER[nr].t;
+            LB.ton.spiel(['puff', 'schraube', 'zelle'][nr]);
+            uhren.push(setTimeout(function () { LB.ton.sprich(WER[nr].t); }, 350));
+        }
+        function hihi() {
+            kicher += 1; kr.classList.remove('lacht'); void kr.offsetWidth; kr.classList.add('lacht');
+            ['schraube', 'stern', 'schraube'].forEach(function (k, n) { uhren.push(setTimeout(function () { ton(k); }, n * 140)); });
+        }
+        kr.addEventListener('click', hihi);
+        LB.q('.ww-weiter', B).addEventListener('click', function () {
+            LB.ton.spiel('klick'); uhren.forEach(clearTimeout); uhren = []; LB.ton.still(); nr += 1;
+            if (nr < WER.length) { return zeig(); }
+            LB.speicher.ereignis('intro', { was: 'krakel', ms: LB.jetzt() - start, kicher: kicher });
+            LB.app.weiter();
+        });
+        if (daten && daten.test && daten.id) { nr = LB.klemm(parseInt(daten.id, 10) || 0, 0, WER.length - 1); }
+        zeig();
+        return function () { uhren.forEach(clearTimeout); };
+    });
+
+    LB.intro = { SATZ: SATZ, PLAN: PLAN, ENDE: ENDE, WER: WER };
 })();

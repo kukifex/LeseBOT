@@ -129,7 +129,7 @@
             }
 
             /* ----- Piko nennt die Silbe ----- */
-            function spricht() { try { return !!(window.speechSynthesis && window.speechSynthesis.speaking); } catch (e) { return false; } }
+            function spricht() { return LB.ton.redet(); }
             /* Die Silbe sagen, sobald die Stimme frei ist (die Ansage und Pikos Sprueche sollen nicht abgeschnitten werden) */
             function sagSilbe(ms) {
                 var meine = a, t0 = LB.jetzt();

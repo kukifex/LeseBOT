@@ -4,10 +4,13 @@
    Stimme oder das Lesen anspielt.
    - Welches Stueck: nach dem Bildschirm (LB.an('schirm')). Hangar-Bildschirme = hangar, Lese-Runde = Stueck des Gebiets,
      Spass-Spiel = spass, Tor = tor, Sieg = Fanfare und danach hangar, feierabend / intro = nacht, Disco und Eltern = still.
-   - Lesen geht vor: in Lese-Runden (und auf den Bildschirmen tandem, funk-lesen) halbe Lautstaerke, dumpfer und ohne Melodie.
+   - Abwechslung (0.6.0, erste Rueckmeldung: "zu laut und langweilig"): TOEPFE = mehrere Stuecke je Stimmung, der zweite Durchlauf klingt anders
+     (andere Klangfarbe, ein Ton hoeher), nach etwa einer Minute kommt das naechste Stueck.
+   - Lesen geht vor: in Lese-Runden (und auf den Bildschirmen tandem, funk-lesen) halbe Lautstaerke, dumpfer, und die Melodie spielt nur
+     leise und jeden zweiten Zweitakter (ganz ohne war es langweilig).
      Spricht Piko (LB.fx.sag, LB.ton.sprich), wird es fuer mindestens 2,5 Sekunden noch leiser.
    - Von aussen: LB.musik.spiele(name), .stopp(), .leise(), .jetzt(), .stuecke(); zum Nachsehen .zustand() und .plan(name).
-   - Schalter: LB.stand.einstellungen.musik (fehlt = an) und .ton (aus = alles still); beides wird laufend nachgesehen.
+   - Lautstaerke: Regler im Elternbereich (LB.ton.kanal('musik')); LB.stand.einstellungen.musik = false heisst aus und wird laufend nachgesehen.
    - Start erst nach der ersten Beruehrung; Seite im Hintergrund = still.
    Aufbau: ST = die Stuecke als Text, bau() uebersetzt sie, maschine(ac) spielt auf einem beliebigen Tongenerator
    (der Test nimmt einen OfflineAudioContext), der Rest unten ist die Steuerung fuer die App. */
@@ -171,9 +174,162 @@
                 m: 'G4 - Bb4 - Eb5 -|Bb4 - - - G4 -|Ab4 - C5 - Eb5 -|Bb4 - - - - -|C5 - Eb5 - G5 -|Eb5 - C5 - Ab4 -|Bb4 - D5 - F5 -|D5 - - - Bb4 -|' +
                    'G4 - Bb4 - Eb5 -|G5 - - - Eb5 -|Ab5 - Eb5 - C5 -|Bb4 - - - G4 -|C5 - Eb5 - C5 -|Bb4 - D5 - Bb4 -|Eb5 - - - - -|. . . . Bb4 -' },
             perc: {}
+        },
+
+        /* ===== Seit 0.6.0: Abwechslung. Eigene Stuecke, keine Vorlagen. Hangar, Spass, Tor und Lese-Runden haben je einen Topf (TOEPFE). ===== */
+        /* Hangar 2: Funk mit springendem Bass. e-Moll, 104 */
+        'hangar-funk': {
+            tonart: 'e-Moll', leiter: 'E F# G A B C D', bpm: 104, takt: 16, teiler: 4, laut: 1.2,
+            akk: 'Em|C|G|D|Em|Am|C|D',
+            pad: { form: 'warm', laut: 0.03, an: 0.05, tief: 55 },
+            bass: { form: 'warm', laut: 0.15, kurz: 0.6, tief: 40, m: '1..1..8.1.5.1.8.|1..1..8.1.5.3.1.' },
+            lead: { form: 'square', laut: 0.045, kurz: 0.6, an: 0.005,
+                m: 'E5 . G5 A5 . B5 A5 G5|E5 . G5 . E5 D5 E5 .|D5 . G5 B5 . A5 G5 D5|F#5 . A5 . F#5 E5 D5 .|' +
+                   'B5 . B5 A5 G5 . E5 .|C6 . B5 A5 . G5 A5 .|G5 . E5 G5 C6 . B5 G5|A5 - F#5 . D5 . . .' },
+            perc: { k: 'x.....x...x.....', s: '....x.......x..o', h: 'x.o.x.o.x.o.x.o.' }
+        },
+        /* Hangar 3: schaukelnd wie am Strand, Bass mit Luft. C-Dur, 78 */
+        'hangar-strand': {
+            tonart: 'C-Dur', leiter: 'C D E F G A B', bpm: 78, takt: 16, teiler: 4, laut: 1.2,
+            akk: 'C|F|C|G|Am|F|G|C',
+            echo: { zeit: 3, rueck: 0.3, nass: 0.3 },
+            pad: { form: 'sine', laut: 0.03, an: 0.2, tief: 55 },
+            bass: { form: 'warm', laut: 0.15, kurz: 0.8, tief: 36, m: '..1...1.5...3...|1.....5.1.3.5...' },
+            arp: { form: 'triangle', laut: 0.04, okt: 1, kurz: 0.5, m: '....0..1....2..1' },
+            lead: { form: 'sine', laut: 0.09, kurz: 0.8, an: 0.01,
+                m: 'G5 - . E5 G5 . A5 .|C6 - . A5 F5 . A5 .|G5 - . E5 C5 . E5 .|D5 . G5 . B4 . D5 .|' +
+                   'C5 . E5 . A5 - G5 .|F5 . A5 . C6 - A5 .|B5 . A5 . G5 . D5 .|E5 - C5 - . . G4 .' },
+            perc: { w: '....x.......x...', r: 'o.o.o.o.o.o.o.o.', k: 'x.......x.......' }
+        },
+        /* Hangar 4: wie ein altes Videospiel, aber gemuetlich. A-Dur, 116 */
+        'hangar-pixel': {
+            tonart: 'A-Dur', leiter: 'A B C# D E F# G#', bpm: 116, takt: 16, teiler: 4, laut: 1.2,
+            akk: 'A|F#m|D|E|A|F#m|Bm|E',
+            pad: { form: 'triangle', laut: 0.03, an: 0.05, tief: 57 },
+            bass: { form: 'warm', laut: 0.13, kurz: 0.5, tief: 40, m: '1...1...5...8...|1...1...8...5...' },
+            arp: { form: 'square', laut: 0.014, okt: 1, kurz: 0.6, m: '0.1.2.3.2.1.0.1.' },
+            lead: { form: 'square', laut: 0.04, kurz: 0.7, an: 0.005,
+                m: 'E5 - C#5 E5 A5 - G#5 A5|F#5 - C#5 F#5 A5 - F#5 .|F#5 - D5 F#5 B5 - A5 F#5|G#5 - E5 G#5 B5 - - .|' +
+                   'C#6 - A5 C#6 B5 - A5 E5|A5 - F#5 C#5 F#5 - - .|D6 - C#6 B5 F#5 - B5 .|G#5 B5 E5 G#5 E5 - - .' },
+            perc: { k: 'x.......x..o....', h: '..x...x...x...x.', s: '............x...' }
+        },
+        /* Spass 2: Rock mit treibendem Bass, fuer Helden. h-Moll, 150 */
+        'spass-rock': {
+            tonart: 'h-Moll', leiter: 'B C# D E F# G A', bpm: 150, takt: 16, teiler: 4, laut: 1.1,
+            akk: 'B5|B5|G5|A5|B5|D5|G5|A5',
+            pad: { form: 'sawtooth', laut: 0.02, an: 0.01, tief: 47 },
+            bass: { form: 'warm', laut: 0.16, kurz: 0.8, tief: 35, m: '1.1.1.1.1.1.1.1.|1.1.1.1.1.1.5.8.' },
+            lead: { form: 'sawtooth', laut: 0.05, kurz: 0.8, an: 0.008,
+                m: 'B4 . B4 D5 . E5 F#5 .|F#5 E5 D5 . E5 D5 B4 .|G5 . F#5 D5 . E5 D5 .|E5 . C#5 . A4 . A4 C#5|' +
+                   'B4 . D5 F#5 . B5 A5 F#5|A5 . F#5 D5 . F#5 A5 .|B5 . A5 G5 . F#5 D5 .|E5 F#5 E5 C#5 A5 - - .' },
+            perc: { k: 'x..x..x.x..x....', s: '....x.......x...*7|....x.......xxxx', h: 'x.x.x.x.x.x.x.x.', z: 'x...............|................*3' }
+        },
+        /* Spass 3: Pixel-Rennen. C-Dur, 144 */
+        'spass-pixel': {
+            tonart: 'C-Dur', leiter: 'C D E F G A B', bpm: 144, takt: 16, teiler: 4, laut: 1.2,
+            akk: 'C|G|Am|F|C|G|F G|C',
+            pad: { form: 'triangle', laut: 0.02, an: 0.02, tief: 55 },
+            bass: { form: 'warm', laut: 0.14, kurz: 0.5, tief: 36, m: '1.8.5.8.1.8.5.8.' },
+            arp: { form: 'square', laut: 0.013, okt: 1, kurz: 0.5, m: '012.012.012.012.' },
+            lead: { form: 'square', laut: 0.045, kurz: 0.6, an: 0.005,
+                m: 'E5 . G5 . C6 . G5 E5|D5 . G5 . B5 . G5 .|C6 . B5 . A5 . E5 .|F5 A5 C6 . A5 . F5 .|' +
+                   'G5 G5 E5 . G5 . C6 .|B5 B5 G5 . D5 . G5 .|A5 . F5 A5 B5 . G5 B5|C6 - - . G5 . E5 .' },
+            perc: { k: 'x...x...x...x...', s: '....x.......x..x', h: '..o...o...o...o.' }
+        },
+        /* Spass 4: huepfend, mit Schlaegen zwischen den Zaehlzeiten. G-Dur, 160 */
+        'spass-huepf': {
+            tonart: 'G-Dur', leiter: 'G A B C D E F#', bpm: 160, takt: 16, teiler: 4, laut: 1.2,
+            akk: 'G|Em|C|D|G|Em|C D|G',
+            pad: { form: 'triangle', laut: 0.018, an: 0.02, tief: 55 },
+            bass: { form: 'warm', laut: 0.15, kurz: 0.7, tief: 38, m: '1...3...5...3...' },
+            arp: { form: 'square', laut: 0.02, okt: 1, kurz: 0.4, m: '..1...2...1...2.' },
+            lead: { form: 'triangle', laut: 0.1, kurz: 0.8, an: 0.008,
+                m: 'D5 . B4 D5 G5 . F#5 G5|E5 . B4 E5 G5 . E5 .|E5 . C5 E5 G5 . A5 G5|F#5 . D5 F#5 A5 - - .|' +
+                   'B5 . A5 G5 D5 . G5 .|B5 . G5 E5 B4 . E5 .|C6 . A5 G5 F#5 . A5 F#5|G5 . D5 . G5 - - .' },
+            perc: { k: 'x.......x.......', s: '....x.......x...', h: '..x...x...x...x.' }
+        },
+        /* Spass 5: Trommeln und schnelle Schritte ueber die Daecher. d-Moll-Pentatonik, 126 */
+        'spass-dach': {
+            tonart: 'd-Moll pentatonisch', leiter: 'D F G A C', bpm: 126, takt: 16, teiler: 4, laut: 0.9,
+            akk: 'D5|D5|C5|D5|F5|G5|C5|D5',
+            echo: { zeit: 3, rueck: 0.2, nass: 0.2 },
+            pad: { form: 'warm', laut: 0.032, an: 0.02, tief: 50 },
+            bass: { form: 'warm', laut: 0.15, kurz: 0.6, tief: 38, m: '1..1..1.1..1..8.' },
+            lead: { form: 'triangle', laut: 0.11, kurz: 0.8, an: 0.01, bieg: 2,
+                m: 'D5 F5 G5 . A5 . G5 F5|D5 . C5 D5 . . A4 .|C5 D5 F5 . G5 . F5 D5|C5 . A4 C5 D5 - - .|' +
+                   'A5 . C6 A5 G5 . F5 .|G5 . A5 G5 F5 . D5 .|G5 F5 D5 . C5 . D5 F5|D5 . A4 . D5 - - .' },
+            perc: { b: 'x.....x...x.....', w: '..x..x..x..x..x.', s: '....x.......x...', c: '............x...' }
+        },
+        /* Lesen 1: entspannter Takt. F-Dur, 76 */
+        'lese-sofa': {
+            tonart: 'F-Dur', leiter: 'F G A Bb C D E', bpm: 76, takt: 16, teiler: 4, laut: 1.2,
+            akk: 'Fmaj7|Dm7|Gm7|C7|Am7|Dm7|Gm7|C7',
+            pad: { form: 'triangle', laut: 0.04, an: 0.1, tief: 53 },
+            bass: { form: 'warm', laut: 0.13, kurz: 0.9, tief: 41, m: '1-----..5-..1-..|1-----..5-..3-..' },
+            lead: { form: 'sine', laut: 0.08, kurz: 0.95, an: 0.02, nach: 0.2,
+                m: 'A5 - . C6 . A5 G5 -|F5 - - . A5 - . .|Bb5 - . A5 G5 - D5 -|E5 - - . G5 - . .|' +
+                   'C6 - . A5 G5 . E5 .|F5 - A5 - D5 - . .|G5 - . Bb5 A5 - G5 -|C5 - E5 - G5 - . .' },
+            perc: { k: 'x.......o.x.....', s: '....o.......o...', h: 'o.o.o.oxo.o.o.o.' }
+        },
+        /* Lesen 2: Karawane. g-Moll, 88 */
+        'lese-wueste': {
+            tonart: 'g-Moll', leiter: 'G A Bb C D Eb F F#', bpm: 88, takt: 16, teiler: 4, laut: 1.1,
+            akk: 'Gm|Gm|Eb|D|Gm|Cm|Eb|D',
+            pad: { form: 'warm', laut: 0.03, an: 0.3, tief: 55 },
+            bass: { form: 'warm', laut: 0.13, kurz: 0.7, tief: 38, m: '1.....1.5...1...' },
+            lead: { form: 'triangle', laut: 0.09, kurz: 0.9, an: 0.03, bieg: 1,
+                m: 'D5 - Eb5 D5 C5 - Bb4 -|A4 - Bb4 - G4 - . .|G5 - - F5 Eb5 - D5 -|D5 - F#5 - A5 - . .|' +
+                   'Bb5 - A5 G5 D5 - G5 -|Eb5 - D5 - C5 - . .|Bb4 - Eb5 - G5 - F5 -|F#5 - - - D5 - . .' },
+            perc: { b: 'x.......o.o.....', r: '..o.o.o...o.o.o.', w: '......o.......o.' }
+        },
+        /* Lesen 3: Wellen. E-Dur im Zwoelfachtel, 66 */
+        'lese-wellen': {
+            tonart: 'E-Dur', leiter: 'E F# G# A B C# D#', bpm: 66, takt: 12, teiler: 3, laut: 1.2,
+            akk: 'E|C#m7|A|B|E|G#m|Amaj7|B',
+            echo: { zeit: 3, rueck: 0.3, nass: 0.3 },
+            pad: { form: 'sine', laut: 0.045, an: 0.5, ab: 0.4, tief: 52 },
+            bass: { form: 'warm', laut: 0.11, kurz: 0.95, tief: 40, m: '1-----5-----' },
+            arp: { form: 'sine', laut: 0.04, okt: 1, kurz: 1, glocke: true, nach: 0.3, m: '0..1..2..1..' },
+            lead: { form: 'sine', laut: 0.08, kurz: 1, an: 0.005, glocke: true, nach: 0.5,
+                m: 'B5 - G#5 - E5 -|G#5 - - E5 C#5 -|C#5 - E5 - A5 -|F#5 - - - D#5 -|' +
+                   'G#5 - B5 - E6 -|D#6 - - B5 G#5 -|C#6 - A5 - E5 -|F#5 - - - . .' },
+            perc: { d: '......o.....|...o........', r: 'o.....o.....' }
+        },
+        /* Lesen 4: Uhrwerk. D-Dur, 96 */
+        'lese-uhrwerk': {
+            tonart: 'D-Dur', leiter: 'D E F# G A B C#', bpm: 96, takt: 16, teiler: 4, laut: 1.2,
+            akk: 'D|G|D|A|Bm|G|Em|A',
+            pad: { form: 'triangle', laut: 0.03, an: 0.1, tief: 57 },
+            bass: { form: 'warm', laut: 0.12, kurz: 0.6, tief: 38, m: '1...5...1...5...' },
+            arp: { form: 'triangle', laut: 0.035, okt: 1, kurz: 0.6, m: '0.1.2.1.0.1.2.1.' },
+            lead: { form: 'triangle', laut: 0.085, kurz: 0.8, an: 0.008,
+                m: 'F#5 - A5 . D5 . . .|B5 - A5 G5 D5 . . .|F#5 - D5 . A4 . D5 .|E5 - C#5 . E5 . . .|' +
+                   'D5 - F#5 . B5 . A5 .|G5 - B5 . D5 . . .|E5 - G5 . B5 - A5 G5|A5 - E5 . C#5 . . .' },
+            perc: { t: 'x...o...x...o...', u: '..o...o...o...o.', k: 'x.......o.......' }
+        },
+        /* Tor 2: Jagd. a-Moll, 120 */
+        'tor-jagd': {
+            tonart: 'a-Moll', leiter: 'A B C D E F G G#', bpm: 120, takt: 16, teiler: 4, laut: 1.1,
+            akk: 'Am|Am|F|E|Am|Dm|F|E',
+            pad: { form: 'warm', laut: 0.035, an: 0.1, tief: 52 },
+            bass: { form: 'warm', laut: 0.14, kurz: 0.5, tief: 40, m: '1.11..1.1.11..5.' },
+            arp: { form: 'triangle', laut: 0.03, okt: 1, kurz: 0.6, m: '0.2.1.2.0.2.1.2.' },
+            lead: { form: 'square', laut: 0.045, kurz: 0.85, an: 0.01,
+                m: 'A4 . C5 E5 . D5 C5 .|A5 - E5 . C5 . E5 .|F5 . A5 F5 . E5 C5 .|E5 - G#5 . B5 - - .|' +
+                   'C6 . B5 A5 . E5 A5 .|F5 . A5 D6 . C6 A5 .|A5 . G5 F5 . C5 F5 .|E5 - B4 - G#4 - E5 .' },
+            perc: { b: 'x.......x.x.....', t: '..o.o.o...o.o.o.', s: '............x.xo' }
         }
     };
     var GEBIETE = ['werkstatt', 'hoehle', 'nebel', 'himmel', 'stern'];
+    /* Je Stimmung ein Topf. Bei jedem neuen Betreten und nach etwa einer Minute kommt das naechste Stueck daraus.
+       lesen: abwechselnd das Stueck des Gebiets und eines aus diesem Topf */
+    var TOEPFE = {
+        hangar: ['hangar', 'hangar-funk', 'hangar-strand', 'hangar-pixel'],
+        spass: ['spass', 'spass-rock', 'spass-pixel', 'spass-huepf', 'spass-dach'],
+        lesen: ['lese-uhrwerk', 'lese-sofa', 'lese-wueste', 'lese-wellen'],
+        tor: ['tor', 'tor-jagd']
+    };
+    var LANGE = 50;             /* so viele Sekunden laeuft ein Stueck mindestens, dann wechselt es am Ende seines Durchlaufs */
 
     /* ---------- Uebersetzen: aus dem Text wird je Takt und Schritt, was zu spielen ist ---------- */
     function takte(text, n, was) {
@@ -235,7 +391,7 @@
     /* ---------- Die Maschine: spielt Stuecke auf einem Tongenerator (echt oder offline) ---------- */
     var HELL = 3600, DUMPF = 2300;
     function maschine(ac, ziel) {
-        var M = { ohneLead: false, merk: null, weit: 0 }, master = ac.createGain(), filter = ac.createBiquadFilter();
+        var M = { leadLeise: false, merk: null, weit: 0 }, master = ac.createGain(), filter = ac.createBiquadFilter();
         var decks = [], aktiv = [], rausch = null, warm = null;
         master.gain.value = 0;
         filter.type = 'lowpass'; filter.frequency.value = HELL; filter.Q.value = 0.6;
@@ -304,27 +460,31 @@
         }
         /* alles, was in Takt b auf Schritt s beginnt */
         function schritt(d, b, s, t) {
-            var P = d.p, R = P.roh, sd = P.sd, ak = P.akk[b], halb = P.S / ak.length, a = ak[Math.floor(s / halb)], e, i, m, k;
+            var P = d.p, R = P.roh, sd = P.sd, ak = P.akk[b], halb = P.S / ak.length, a = ak[Math.floor(s / halb)], e, i, m, k, form, laut;
+            var lauf = Math.floor(d.i / P.S / P.takte), hoch = Math.floor(lauf / 2) % 2 * 2, anders = lauf % 2 === 1;      /* jeder zweite Durchlauf andere Klangfarbe, dritter und vierter einen Ton hoeher */
             if (R.pad && s % halb === 0) {
                 for (i = 0; i < a.toene.length; i++) {
-                    osz(d, 'pad', d.aus, R.pad.form, hz(a.toene[i]), 0, t, halb * sd * 0.98, R.pad.laut, { an: R.pad.an, ab: R.pad.ab || 0.25, m: a.toene[i] });
+                    osz(d, 'pad', d.aus, R.pad.form, hz(a.toene[i] + hoch), 0, t, halb * sd * 0.98, R.pad.laut, { an: R.pad.an, ab: R.pad.ab || 0.25, m: a.toene[i] });
                 }
             }
             e = P.bass[b][s];
             if (e) {
                 m = a.grund + (e.z === '3' ? a.terz : STUFE[e.z]);
-                osz(d, 'bass', d.aus, R.bass.form, hz(m), 0, t, e.len * sd * (R.bass.kurz || 0.9), R.bass.laut, { an: 0.012, ab: 0.06, m: m });
+                osz(d, 'bass', d.aus, R.bass.form, hz(m + hoch), 0, t, e.len * sd * (R.bass.kurz || 0.9), R.bass.laut, { an: 0.012, ab: 0.06, m: m });
             }
             e = P.arp[b][s];
             if (e) {
                 k = parseInt(e.z, 10); m = a.toene[k % a.toene.length] + 12 * Math.floor(k / a.toene.length) + 12 * (R.arp.okt || 0);
-                osz(d, 'arp', d.hall, R.arp.form, hz(m), 0, t, e.len * sd * (R.arp.kurz || 0.9) + (R.arp.nach || 0), R.arp.laut, { an: 0.006, glocke: R.arp.glocke, m: m });
+                osz(d, 'arp', d.hall, R.arp.form, hz(m + hoch), 0, t, e.len * sd * (R.arp.kurz || 0.9) + (R.arp.nach || 0), R.arp.laut, { an: 0.006, glocke: R.arp.glocke, m: m });
             }
             e = P.lead[b][s];
-            if (e && !M.ohneLead) {
-                m = e.m;
-                osz(d, 'lead', d.hall, R.lead.form, R.lead.bieg ? hz(m - R.lead.bieg) : hz(m), R.lead.bieg ? hz(m) : 0, t,
-                    e.len * sd * (R.lead.kurz || 0.9) + (R.lead.nach || 0), R.lead.laut, { an: R.lead.an, glocke: R.lead.glocke, gleit: 0.07, m: m });
+            if (e && (!M.leadLeise || b % 4 < 2)) {
+                m = e.m + hoch; form = R.lead.form; laut = R.lead.laut * (M.leadLeise ? 0.55 : 1);
+                if (anders) {           /* gleiche Lautheit, andere Farbe */
+                    if (form === 'square' || form === 'sawtooth') { form = 'triangle'; laut *= 2; } else { form = 'warm'; laut *= 0.8; }
+                }
+                osz(d, 'lead', d.hall, form, R.lead.bieg ? hz(m - R.lead.bieg) : hz(m), R.lead.bieg ? hz(m) : 0, t,
+                    e.len * sd * (R.lead.kurz || 0.9) + (R.lead.nach || 0), laut, { an: R.lead.an, glocke: R.lead.glocke, gleit: 0.07, m: m });
             }
             for (i = 0; i < P.perc.length; i++) {
                 e = P.perc[i].m[b][s];
@@ -395,6 +555,11 @@
         M.fegen = function () { decks.slice().forEach(function (d) { if (d.tot) { deckFrei(d); } }); };
         M.zu = function () { decks.slice().forEach(deckFrei); try { master.disconnect(); filter.disconnect(); } catch (e) { /* egal */ } };
         M.spielt = function () { var d = lebend(); return d ? d.p.name : ''; };
+        /* wie lange laeuft das Stueck, und ist gerade das Ende eines Durchlaufs? */
+        M.reif = function (jetzt, mindestens) {
+            var d = lebend(), l = d ? jetzt - d.t0 : 0;
+            return !!d && !d.p.roh.einmal && l >= mindestens && l % d.p.dauer > d.p.dauer - 0.4;
+        };
         M.stimmen = function () { return aktiv.length; };
         M.oszis = function () { return aktiv.filter(function (v) { return v.osz; }).length; };
         M.decks = function () { return decks.length; };
@@ -411,12 +576,24 @@
        Musik des Hangars, aber leise und ohne Melodie wie in einer Lese-Runde. Andere koennen LB.musik.leise() rufen. */
     var LESEND = { tandem: 1, 'funk-lesen': 1 };
     var ac = null, M = null, timer = null, entsperrt = false;
-    var schirm = null, leise = false, leseStueck = '', dreh = -1, hand = '', halt = false, siegVorbei = false, einmalTimer = null;
-    var laeuft = '', starts = 0, geduckt = false, duckTimer = null, pegelSoll = -1, fehler = '';
+    var schirm = null, leise = false, leseStueck = '', dreh = -1, stelle = {}, stimmungAlt = '', fest = false, hand = '', halt = false, siegVorbei = false, einmalTimer = null;
+    var betreten = {};
+    Object.keys(TOEPFE).forEach(function (s) { stelle[s] = Math.floor(Math.random() * TOEPFE[s].length); });       /* nicht jeder Start mit demselben Stueck */
+    var laeuft = '', gebietAlt = '', leseZahl = 0, starts = 0, geduckt = false, duckTimer = null, pegelSoll = -1, fehler = '';
 
-    function an() { var e = LB.stand && LB.stand.einstellungen; return !!e && e.ton !== false && e.musik !== false; }
+    function an() { var e = LB.stand && LB.stand.einstellungen; return !!e && e.musik !== false; }
     function sicher(fn) { try { fn(); } catch (e) { fehler = String(e && e.message || e); if (window.console) { console.error(e); } } }   /* Musik ist nie ein Grund fuer einen Absturz */
 
+    /* Das Stueck aus dem Topf einer Stimmung; naechstes() rueckt weiter */
+    function ausTopf(s) { var T = TOEPFE[s]; return fest ? T[0] : T[(stelle[s] || 0) % T.length]; }
+    function naechstes(s) { stelle[s] = ((stelle[s] || 0) + 1) % TOEPFE[s].length; }
+    /* Stimmung des Bildschirms, soweit sie einen Topf hat */
+    function stimmung() {
+        var n = schirm && schirm.name, a = schirm && schirm.art;
+        if (!schirm || n === 'eltern' || a === 'eltern' || n === 'disco' || n === 'feierabend' || n === 'intro') { return ''; }
+        if (n === 'tor') { return 'tor'; }
+        return a === 'lesen' ? 'lesen' : (a === 'spass' ? 'spass' : 'hangar');
+    }
     /* Welches Stueck soll jetzt laufen? '' = still */
     function wunsch() {
         var n, a;
@@ -425,12 +602,12 @@
         if (!schirm) { return ''; }
         n = schirm.name; a = schirm.art;
         if (n === 'eltern' || a === 'eltern' || n === 'disco') { return ''; }      /* die Disco spielt ihre eigene Musik */
-        if (n === 'tor') { return 'tor'; }
-        if (n === 'sieg') { return siegVorbei ? 'hangar' : 'sieg'; }
+        if (n === 'tor') { return ausTopf('tor'); }
+        if (n === 'sieg') { return siegVorbei ? ausTopf('hangar') : 'sieg'; }
         if (n === 'feierabend' || n === 'intro') { return 'nacht'; }
         if (a === 'lesen') { return leseStueck || 'werkstatt'; }
-        if (a === 'spass') { return 'spass'; }
-        return 'hangar';        /* hangar, werkstatt, mission, spielhalle, karte, album, zeigen und alles andere dazwischen */
+        if (a === 'spass') { return ausTopf('spass'); }
+        return ausTopf('hangar');        /* hangar, werkstatt, mission, spielhalle, karte, album, zeigen und alles andere dazwischen */
     }
     /* Lese-Runde: das Stueck des Gebiets, in dem die Geschichte gerade spielt; nach dem fuenften Gebiet reihum */
     function gebietStueck(vor) {
@@ -441,11 +618,21 @@
         dreh = dreh < 0 ? ((S && S.zaehler && S.zaehler.leseRunden) || 0) : dreh + 1;
         return GEBIETE[dreh % GEBIETE.length];
     }
+    /* das naechste Stueck derselben Stimmung */
+    function weiter() {
+        var s = stimmung(), g;
+        if (!s) { return; }
+        if (s !== 'lesen') { return naechstes(s); }
+        g = GEBIETE.indexOf(leseStueck) >= 0;
+        if (g) { gebietAlt = leseStueck; leseStueck = ausTopf('lesen'); naechstes('lesen'); } else { leseStueck = gebietAlt || GEBIETE[0]; }
+    }
     function pegelZiel() { return BASIS * (leise ? LESEN : 1) * (geduckt ? DUCK : 1); }
     function abgleich() {
         var w, t, soll, P;
         if (!M || !ac) { return; }
-        w = wunsch(); t = ac.currentTime;
+        t = ac.currentTime;
+        if (laeuft && !hand && !fest && stimmung() && laeuft === wunsch() && M.reif(t, LANGE)) { weiter(); }
+        w = wunsch();
         if (w !== laeuft) {
             if (einmalTimer) { clearTimeout(einmalTimer); einmalTimer = null; }
             if (!w) { M.still(t, document.hidden || halt ? 0.12 : 0.6); }
@@ -465,7 +652,7 @@
             }
             laeuft = w;
         }
-        M.ohneLead = leise;
+        M.leadLeise = leise;
         soll = pegelZiel();
         if (soll !== pegelSoll) {
             M.pegel(soll, t, pegelSoll < 0 ? 0 : (soll < pegelSoll ? 0.06 : 0.35));
@@ -496,7 +683,7 @@
             else { c = ac; }
             if (!c) { return; }
             if (c.state !== 'running' && c.resume) { p = c.resume(); if (p && p.catch) { p.catch(function () { /* naechste Beruehrung */ }); } }
-            if (c !== ac) { if (M) { M.zu(); } ac = c; M = maschine(ac, ac.destination); pegelSoll = -1; laeuft = ''; }
+            if (c !== ac) { if (M) { M.zu(); } ac = c; M = maschine(ac, LB.ton && LB.ton.kanal ? LB.ton.kanal('musik') : ac.destination); pegelSoll = -1; laeuft = ''; }
             if (!timer) { tick(); } else { abgleich(); }
         });
     }
@@ -515,11 +702,18 @@
     window.addEventListener('pageshow', sichtbar);
 
     LB.an('schirm', function (d) {
-        var vor = schirm, name = d && d.name, art = d && d.art;
+        var vor = schirm, name = d && d.name, art = d && d.art, g;
         hand = ''; halt = false;
-        if (art === 'lesen' && name !== 'tor') { leseStueck = gebietStueck(vor); }
+        if (art === 'lesen' && name !== 'tor' && !(vor && vor.art === 'lesen' && vor.name !== 'tor' && leseStueck && !fest)) {
+            leseStueck = gebietAlt = gebietStueck(vor);
+            if (!fest && leseZahl++ % 2) { leseStueck = ausTopf('lesen'); naechstes('lesen'); }          /* jede zweite Runde ein Stueck aus dem Topf */
+        }
         if (name === 'sieg' && (!vor || vor.name !== 'sieg')) { siegVorbei = false; }
-        schirm = { name: name, art: art }; leise = art === 'lesen' || LESEND[name] === 1;
+        schirm = { name: name, art: art };
+        g = stimmung();                     /* neu im Hangar, im Spass-Spiel, am Tor: das naechste Stueck. Innerhalb einer Stimmung laeuft es weiter */
+        if (g && g !== 'lesen' && g !== stimmungAlt && !fest) { if (betreten[g]) { naechstes(g); } betreten[g] = 1; }
+        stimmungAlt = g;
+        leise = art === 'lesen' || LESEND[name] === 1;
         sicher(abgleich);
     });
 
@@ -560,6 +754,9 @@
         leise: function (ein) { leise = ein !== false; sicher(abgleich); },
         jetzt: function () { return laeuft; },                      /* Name des Stuecks, das laeuft; '' = still */
         stuecke: function () { return Object.keys(ST); },
+        toepfe: TOEPFE,
+        weiter: function () { hand = ''; weiter(); sicher(abgleich); return laeuft; },      /* naechstes Stueck derselben Stimmung */
+        fest: function (ein) { fest = ein !== false; sicher(abgleich); },                  /* Tests: immer das erste Stueck, kein Wechsel */
         /* fuer Elternbereich und Tests */
         zustand: function () {
             return { entsperrt: entsperrt, an: an(), wunsch: wunsch(), stueck: laeuft, lesen: leise, melodie: !leise, pegel: M ? pegelSoll : 0, geduckt: geduckt,

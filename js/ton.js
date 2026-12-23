@@ -1,4 +1,4 @@
-/* Ton und Effekte: Geraeusche aus dem Tongenerator des Browsers (keine Dateien), Sprache ueber die Stimme des Geraets,
+/* Ton und Effekte: Geraeusche aus dem Tongenerator des Browsers (keine Dateien), Sprache mit Pikos eingebauter Stimme (stimme/) oder der des Geraets,
    Funken und Konfetti als kleine Elemente. Alles abschaltbar im Elternbereich. */
 (function () {
     'use strict';
@@ -15,6 +15,37 @@
         if (ctx.state === 'suspended') { ctx.resume(); }
         return ctx;
     }
+    /* Drei Kanaele mit eigenem Regler im Elternbereich: ton (Geraeusche), sprache (Piko, Familie), musik. Alles, was klingt, geht durch LB.ton.kanal(…).
+       Reglerstellung 0–100: 70 = so laut, wie es gebaut ist, 0 = aus, 100 = doppelt. Quadratisch, damit der Weg gleichmaessig klingt. */
+    var REGLER = { ton: ['lautTon', 70], sprache: ['lautSprache', 70], musik: ['lautMusik', 40] }, kanaele = {};
+    function laut(was) {
+        var E = (LB.stand && LB.stand.einstellungen) || {}, r = REGLER[was], v = E[r[0]];
+        if (E[was] === false) { return 0; }
+        return LB.klemm(typeof v === 'number' && isFinite(v) ? v : r[1], 0, 100);
+    }
+    function pegel(was) { return Math.pow(laut(was) / 70, 2); }
+    /* ueber 0,8 weich begrenzen: ein aufgedrehter Regler soll nicht kratzen */
+    function weich(c) {
+        var w = c.createWaveShaper(), k = new Float32Array(1025), i, x, b;
+        for (i = 0; i < 1025; i++) { x = (i - 512) / 512 * 2.5; b = Math.abs(x); k[i] = (b <= 0.8 ? b : 0.8 + 0.19 * Math.tanh((b - 0.8) / 0.19)) * (x < 0 ? -1 : 1); }
+        w.curve = k; return w;
+    }
+    function kanal(was, auf) {          /* auf = fremder Tongenerator (Tests rechnen offline) */
+        var c = auf || audio(), k, w;
+        if (!c) { return null; }
+        if (auf && auf !== ctx && !auf.createWaveShaper) { return auf.destination; }
+        k = kanaele[was];
+        if (!k || k.c !== c) {
+            k = { c: c, g: c.createGain(), soll: pegel(was) }; w = weich(c);
+            if (!auf || auf === ctx) { kanaele[was] = k; }
+            k.vor = c.createGain(); k.vor.gain.value = 1 / 2.5;
+            k.g.gain.value = pegel(was); k.g.connect(k.vor); k.vor.connect(w); w.connect(c.destination);
+        }
+        if (k.soll !== pegel(was)) { k.soll = pegel(was); k.g.gain.setTargetAtTime(k.soll, c.currentTime, 0.03); }
+        return k.g;
+    }
+    function regle() { Object.keys(kanaele).forEach(function (w) { kanal(w); }); }
+
     /* Ein Ton: Frequenz von-nach, Dauer, Wellenform, Lautstaerke, Beginn */
     function ton(f1, f2, dauer, form, laut, ab) {
         var c = audio(); if (!c) { return; }
@@ -25,7 +56,7 @@
         g.gain.setValueAtTime(0.0001, t0);
         g.gain.exponentialRampToValueAtTime(laut || 0.2, t0 + 0.015);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer);
-        o.connect(g); g.connect(c.destination);
+        o.connect(g); g.connect(kanal('ton'));
         o.start(t0); o.stop(t0 + dauer + 0.03);
     }
     function rauschen(dauer, laut, ab) {
@@ -33,7 +64,7 @@
         var n = Math.floor(c.sampleRate * dauer), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0), i;
         for (i = 0; i < n; i++) { d[i] = (Math.random() * 2 - 1) * (1 - i / n); }
         var s = c.createBufferSource(), g = c.createGain();
-        s.buffer = buf; g.gain.value = laut || 0.15; s.connect(g); g.connect(c.destination); s.start(c.currentTime + (ab || 0));
+        s.buffer = buf; g.gain.value = laut || 0.15; s.connect(g); g.connect(kanal('ton')); s.start(c.currentTime + (ab || 0));
     }
     var KLANG = {
         klick: function () { ton(520, 700, 0.07, 'square', 0.08); },
@@ -55,12 +86,79 @@
         jubel: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { ton(f, f, 0.16, 'triangle', 0.2, i * 0.11); }); }
     };
     function spiel(name) {
-        if (!ein('ton') || !KLANG[name]) { return; }
+        if (!laut('ton') || !KLANG[name]) { return; }
         try { KLANG[name](); } catch (e) { /* Ton ist nie ein Grund fuer einen Absturz */ }
     }
 
-    /* Sprache: deutsche Stimme des Geraets. Fehlt sie, bleibt es still (Text steht immer auch da). */
-    var stimme = null;
+    /* ---------- Sprache 1: Pikos eingebaute Stimme ----------
+       Fertig gesprochene Saetze und Woerter in stimme/s*.bin (MP3 hintereinander), Verzeichnis in stimme/index.js: LB.clips = { b: Dateien, k: Schluessel, n: Laengen }.
+       Erzeugt von tools/stimme/ (computererzeugt mit Supertonic 3). Ein Text wird nach . ! ? : in Saetze geteilt; fehlt einer davon, spricht das Geraet den ganzen Text.
+       einstellungen.stimme: '' = eingebaute Stimme, 'geraet' = beste Stimme des Geraets, sonst voiceURI einer Stimme des Geraets. */
+    var verz = null, buendel = {}, fertigeTeile = {}, fertigeReihe = [], sprechLauf = 0, quellen = [], redetBis = 0, ohneClip = [];
+    function schluessel(t) { return t.toLowerCase().replace(/[-–—]/g, ' ').replace(/[^a-zäöüß0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
+    function saetze(t) { return String(t).replace(/([.!?:…])\s+/g, '$1\n').split('\n').map(schluessel).filter(Boolean); }
+    function verzeichnis() {
+        var C = LB.clips;
+        if (!C) { return null; }
+        if (verz && verz.von === C) { return verz; }
+        verz = { von: C, wo: {} };
+        C.b.forEach(function (datei, nr) {
+            var ab = 0;
+            C.k[nr].split('|').forEach(function (k, i) { verz.wo[k] = [datei, ab, C.n[nr][i]]; ab += C.n[nr][i]; });
+        });
+        return verz;
+    }
+    function eingebaut() { return !!LB.clips && !(LB.stand && LB.stand.einstellungen.stimme) && !!(window.AudioContext || window.webkitAudioContext); }
+    function teileFuer(text) {
+        var v = verzeichnis(), s = saetze(text), t;
+        if (!v || !s.length) { return null; }
+        t = s.map(function (k) { return v.wo[k]; });
+        if (t.every(Boolean)) { return t; }
+        s.forEach(function (k, i) { if (!t[i] && ohneClip.indexOf(k) < 0) { ohneClip.push(k); } });
+        return null;
+    }
+    function holeBuendel(datei) {
+        var alle;
+        if (!buendel[datei]) {
+            alle = Object.keys(buendel); if (alle.length > 5) { delete buendel[alle[0]]; }
+            buendel[datei] = fetch('stimme/' + datei).then(function (r) { if (!r.ok) { throw new Error('Stimme ' + r.status); } return r.arrayBuffer(); });
+            buendel[datei].catch(function () { delete buendel[datei]; });
+        }
+        return buendel[datei];
+    }
+    function holeTeil(c, t) {
+        var id = t[0] + ':' + t[1];
+        if (fertigeTeile[id]) { return Promise.resolve(fertigeTeile[id]); }
+        return holeBuendel(t[0]).then(function (b) {
+            return new Promise(function (ok, nein) { var p = c.decodeAudioData(b.slice(t[1], t[1] + t[2]), ok, nein); if (p && p.catch) { p.catch(nein); } });
+        }).then(function (ton) {
+            fertigeTeile[id] = ton; fertigeReihe.push(id);
+            if (fertigeReihe.length > 60) { delete fertigeTeile[fertigeReihe.shift()]; }
+            return ton;
+        });
+    }
+    function sprichClips(teile, tempo, sonst) {
+        var c = audio(), lauf = ++sprechLauf;
+        if (!c) { return sonst(); }
+        redetBis = Date.now() + 2500;               /* laedt noch: gilt schon als "redet" */
+        Promise.all(teile.map(function (t) { return holeTeil(c, t); })).then(function (toene) {
+            var ab;
+            if (lauf !== sprechLauf) { return; }
+            if (c.state !== 'running') { redetBis = 0; return sonst(); }      /* noch keine Beruehrung */
+            ab = c.currentTime + 0.03;
+            quellen = toene.map(function (ton) {
+                var q = c.createBufferSource();
+                q.buffer = ton; q.playbackRate.value = tempo; q.connect(kanal('sprache')); q.start(ab);
+                ab += ton.duration / tempo + 0.14;
+                return q;
+            });
+            redetBis = Date.now() + (ab - c.currentTime) * 1000;
+        }).catch(function () { if (lauf === sprechLauf) { redetBis = 0; sonst(); } });
+    }
+    function clipsStill() { sprechLauf += 1; redetBis = 0; quellen.forEach(function (q) { try { q.stop(); } catch (e) { /* schon zu Ende */ } }); quellen = []; }
+
+    /* ---------- Sprache 2: deutsche Stimme des Geraets. Fehlt sie, bleibt es still (Text steht immer auch da). ---------- */
+    var stimme = null, letzterSatz = null, abgebrochen = 0;
     /* Alle deutschen Stimmen des Geraets, die besten zuerst: geladene Stimmen in hoeherer Qualitaet (im Namen steht
        Premium / Enhanced / Erweitert / Neural / Natural) vor den einfachen; Stimmen auf dem Geraet vor Netz-Stimmen. */
     function stimmen() {
@@ -85,20 +183,38 @@
         sucheStimme();
         if (window.speechSynthesis.addEventListener) { window.speechSynthesis.addEventListener('voiceschanged', sucheStimme); }
     }
+    /* Spricht gerade jemand? (Spiele warten darauf, statt dazwischenzureden) */
+    function redet() {
+        try { return Date.now() < redetBis || !!(window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)); } catch (e) { return false; }
+    }
     function sprich(text) {
-        if (!ein('sprache') || !window.speechSynthesis || !text) { return; }
+        var E = (LB.stand && LB.stand.einstellungen) || {}, teile;
+        if (!laut('sprache') || !text) { return; }
+        still();
+        teile = eingebaut() ? teileFuer(text) : null;
+        if (teile) { return sprichClips(teile, LB.klemm((E.stimmTempo || 0.95) / 0.95, 0.8, 1.15), function () { sprichGeraet(text); }); }
+        sprichGeraet(text);
+    }
+    function sprichGeraet(text) {
+        var warte = Date.now() - abgebrochen < 120 ? 120 : 0;       /* direkt nach einem Abbruch verschluckt das iPad den Anfang des naechsten Satzes */
+        if (!window.speechSynthesis) { return; }
+        if (warte) { var lauf = sprechLauf; return setTimeout(function () { if (lauf === sprechLauf) { sprichJetzt(text); } }, warte); }
+        sprichJetzt(text);
+    }
+    function sprichJetzt(text) {
         try {
             sucheStimme();                                  /* jedes Mal: die Wahl im Elternbereich gilt sofort */
             if (!stimme) { return; }
-            window.speechSynthesis.cancel();
-            var u = new SpeechSynthesisUtterance(text), E = (LB.stand && LB.stand.einstellungen) || {};
+            var u = letzterSatz = new SpeechSynthesisUtterance(text), E = (LB.stand && LB.stand.einstellungen) || {};
             u.voice = stimme; u.lang = stimme.lang;
-            u.rate = E.stimmTempo || 0.95;                  /* 0.8 langsam … 1.1 flott */
+            u.rate = (E.stimmTempo || 0.95) * (/\s/.test(text) ? 1 : 0.8);     /* ein einzelnes Wort langsamer: "Uhr" war kaum zu hoeren */
+            /* stimmTempo: 0.8 langsam … 1.1 flott */
+            u.volume = Math.min(1, pegel('sprache'));       /* lauter als normal kann die Stimme des Geraets nicht */
             u.pitch = E.stimmHoehe || 1.0;                  /* 1.0 natuerlich, 1.25 Roboter */
             window.speechSynthesis.speak(u);
         } catch (e) { /* still */ }
     }
-    function still() { try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); } } catch (e) { /* egal */ } }
+    function still() { clipsStill(); try { if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) { window.speechSynthesis.cancel(); abgebrochen = Date.now(); } } catch (e) { /* egal */ } }
 
     /* Lob: nie zweimal dasselbe hintereinander. Benennt nur, was wirklich passiert ist. */
     var LOB = {
@@ -165,6 +281,7 @@
         var b = LB.el('div', { class: 'fx-blase' + (opt.gross ? ' gross' : '') }, '<span class="piko">🤖</span><span class="txt"></span>');
         b.querySelector('.txt').textContent = text;
         if (LB.figur) { b.querySelector('.piko').innerHTML = LB.figur.piko(); }
+        if (LB.figur && /Krakel/.test(text)) { b.insertBefore(LB.el('span', { class: 'krk' }, LB.figur.krakel('kr-frech')), b.querySelector('.txt')); }     /* wer ist gemeint? */
         if (document.querySelector('.rd')) { b.classList.add('oben'); }   /* in Lese-Runden direkt unter der Kopfzeile, nie ueber dem Spielfeld-Text unten */
         document.body.appendChild(b);
         if (opt.sprich !== false) { sprich(text); }
@@ -172,7 +289,9 @@
         return b;
     }
 
-    LB.ton = { spiel: spiel, sprich: sprich, still: still, lob: lob, audio: audio, hatStimme: function () { sucheStimme(); return !!stimme; },
+    LB.an('stand', regle);        /* anderes Kind: seine Regler */
+    LB.ton = { kanal: kanal, laut: laut, regle: regle, REGLER: REGLER, spiel: spiel, sprich: sprich, still: still, lob: lob, audio: audio, redet: redet, eingebaut: eingebaut, teileFuer: teileFuer, ohneClip: ohneClip, holeBuendel: holeBuendel,
+        hatStimme: function () { if (eingebaut()) { return true; } sucheStimme(); return !!stimme; },
         stimmen: stimmen, stimmeJetzt: function () { sucheStimme(); return stimme; } };
     LB.fx = { funken: funken, funkenAn: funkenAn, konfetti: konfetti, ruettel: ruettel, sag: sag };
 })();

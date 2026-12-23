@@ -257,7 +257,7 @@
                     LB.robot.svg(S.robot, { klasse: kindVorn ? 'rb-jubel' : 'rb-idle' }) + '</div></div>' +
                     '<div class="hk-stand"><b style="color:' + KB + '">' + kind.tore + '</b><i>:</i><b style="color:' + P2 + '">' + papa.tore + '</b></div>' +
                     '<div class="hk-wer' + (kindVorn ? '' : ' vorn') + '"><span class="hk-pokal">🏆</span><div class="hk-gegner">' + (zwei ? '🧔' : '🤖') + '</div></div></div>' +
-                    '<div class="hk-unten">' + (teil ? '<span class="hk-kapsel">📦</span>' : '') +
+                    '<div class="hk-unten">' + (teil || LB.belohnung.kapselWartet() ? '<span class="hk-kapsel">📦</span>' : '') +
                     '<button class="knopf los hk-weiter"><span class="ic">▶</span><span class="wort">Weiter</span></button></div>');
                 F.feld.appendChild(o);
                 LB.q('.hk-weiter', o).addEventListener('click', function () { LB.ton.spiel('klick'); F.ende(false); });

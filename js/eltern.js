@@ -35,6 +35,7 @@
                 '<div class="el-leiste"></div><div class="el-inhalt"></div></div>';
             B.addEventListener('click', klick);
             B.addEventListener('change', aenderung);
+            B.addEventListener('input', function (e) { if (e.target.dataset.laut) { lautSetzen(e.target, false); } });
             mal();
         }
         function inhalt() { return LB.q('.el-inhalt', B); }
@@ -73,7 +74,7 @@
         function malBuchstaben() {
             var bek = {}, w, sil, m;
             S.grapheme.bekannt.forEach(function (g) { bek[g] = 1; });
-            w = LB.inhalt.woerter(S.grapheme.bekannt); sil = LB.inhalt.silben(S.grapheme.bekannt); m = LB.lernen.moeglich();
+            w = LB.inhalt.woerter(S.grapheme.bekannt); sil = LB.inhalt.silben(S.grapheme.bekannt); m = LB.lernen.moeglich('kran');
             inhalt().innerHTML =
                 (daten.erst ? '<p class="el-info"><b>Einmal einrichten:</b> Welche Buchstaben sind sicher bekannt? Maßgeblich ist die Fibel. Das lässt sich jederzeit hier ändern und wird im Spielstand gespeichert.</p>' : '') +
                 '<p>Das Spiel zeigt nur Texte, die sich aus den markierten Zeichen bilden lassen. Groß- und Kleinbuchstabe gelten zusammen.</p>' +
@@ -100,6 +101,7 @@
 
         /* ---------- Einstellungen ---------- */
         function wahl(key, werte, zahl) {
+            if (zahl && !werte.some(function (w) { return w[0] === S.einstellungen[key]; })) { werte = werte.concat([[S.einstellungen[key], String(S.einstellungen[key])]]); }      /* aelterer Wert: bleibt sichtbar */
             return '<select data-set="' + key + '"' + (zahl ? ' data-zahl="1"' : '') + '>' + werte.map(function (w) {
                 return '<option value="' + w[0] + '"' + (String(S.einstellungen[key]) === String(w[0]) ? ' selected' : '') + '>' + w[1] + '</option>';
             }).join('') + '</select>';
@@ -107,36 +109,57 @@
         function schalter(key, text) {
             return '<label class="el-zeile"><span>' + text + '</span><input type="checkbox" data-set="' + key + '"' + (S.einstellungen[key] ? ' checked' : '') + '></label>';
         }
+        /* Lautstaerke: drei Regler, 0 = aus. Beim Loslassen klingt eine Probe. */
+        function regler(was, text) {
+            var v = LB.ton.laut(was);
+            return '<label class="el-zeile el-regler"><span>' + text + '</span><input type="range" min="0" max="100" step="5" value="' + v + '" data-laut="' + was + '" aria-label="Lautstärke ' + text + '"><output>' + lautText(v) + '</output></label>';
+        }
+        function lautText(v) { return Number(v) ? v + ' %' : 'aus'; }
+        var musikProbe = null;
+        function lautSetzen(t, fertig) {
+            var was = t.dataset.laut, v = parseInt(t.value, 10), E = S.einstellungen;
+            E[LB.ton.REGLER[was][0]] = v; E[was] = v > 0;
+            t.parentNode.querySelector('output').textContent = lautText(v);
+            LB.ton.regle();
+            if (was === 'musik') {          /* im Elternbereich ist es sonst still: beim Schieben laeuft ein Stueck zur Probe */
+                if (musikProbe) { clearTimeout(musikProbe); } else { LB.musik.spiele('hangar'); }
+                musikProbe = setTimeout(function () { musikProbe = null; if (LB.app.aktuell() === 'eltern') { LB.musik.stopp(); } }, 6000);
+            }
+            if (!fertig) { return; }
+            if (was === 'ton') { LB.ton.spiel('gut'); }
+            if (was === 'sprache') { LB.ton.sprich('Super!'); }
+            LB.speicher.ereignis('einstellung', { was: LB.ton.REGLER[was][0], wert: v }); LB.speicher.sichern();
+        }
         /* Stimme: alle deutschen Stimmen, die das Geraet anbietet (beste zuerst), mit Hoerprobe */
         function stimmeHtml() {
             var alle = LB.ton.stimmen(), jetzt = LB.ton.stimmeJetzt(), E = S.einstellungen;
-            if (!alle.length) { return '<p class="el-klein">Auf diesem Gerät wurde keine deutsche Stimme gefunden – Piko bleibt stumm, die Texte stehen trotzdem da.</p>'; }
             function auswahl(key, werte) {
                 return '<select data-set="' + key + '" data-komma="1">' + werte.map(function (w) {
                     return '<option value="' + w[0] + '"' + (Number(E[key] || w[2]) === w[0] ? ' selected' : '') + '>' + w[1] + '</option>';
                 }).join('') + '</select>';
             }
             return '<h3>Pikos Stimme</h3>' +
-                '<label class="el-zeile"><span>Stimme (' + alle.length + ' deutsche auf diesem Gerät; oben stehen die besseren)</span><select data-set="stimme">' +
-                '<option value="">automatisch: ' + LB.esc(alle[0].name) + '</option>' + alle.map(function (v) {
-                    return '<option value="' + LB.esc(v.voiceURI) + '"' + (E.stimme === v.voiceURI ? ' selected' : '') + '>' + LB.esc(v.name) + (v.localService ? '' : ' (braucht Internet)') + '</option>';
+                '<label class="el-zeile"><span>Stimme</span><select data-set="stimme"><option value="">Piko, eingebaut (empfohlen)</option>' +
+                (alle.length ? '<option value="geraet"' + (E.stimme === 'geraet' ? ' selected' : '') + '>Gerät, automatisch: ' + LB.esc(alle[0].name) + '</option>' : '') + alle.map(function (v) {
+                    return '<option value="' + LB.esc(v.voiceURI) + '"' + (E.stimme === v.voiceURI ? ' selected' : '') + '>Gerät: ' + LB.esc(v.name) + (v.localService ? '' : ' (braucht Internet)') + '</option>';
                 }).join('') + '</select></label>' +
                 '<label class="el-zeile"><span>Sprechtempo</span>' + auswahl('stimmTempo', [[0.8, 'langsam', 0.95], [0.95, 'normal', 0.95], [1.1, 'flott', 0.95]]) + '</label>' +
-                '<label class="el-zeile"><span>Stimmlage</span>' + auswahl('stimmHoehe', [[0.85, 'tief', 1], [1, 'natürlich', 1], [1.25, 'hell (Roboter)', 1]]) + '</label>' +
+                (E.stimme ? '<label class="el-zeile"><span>Stimmlage</span>' + auswahl('stimmHoehe', [[0.85, 'tief', 1], [1, 'natürlich', 1], [1.25, 'hell (Roboter)', 1]]) + '</label>' : '') +
                 '<div class="reihe"><button class="el-knopf" data-probe="1">Probe hören</button></div>' +
-                '<p class="el-klein">Jetzt spricht: ' + LB.esc(jetzt ? jetzt.name : '–') + '. Bessere Stimmen lassen sich in den Einstellungen des iPads laden (dort nach „Stimmen“ suchen); danach erscheinen sie hier in der Liste. ' +
+                '<p class="el-klein">Pikos eingebaute Stimme ist computererzeugt (Supertonic 3, Lizenz OpenRAIL-M) und funktioniert ohne Internet. Nur frei erfundene Namen spricht das Gerät' + (jetzt ? ' (' + LB.esc(jetzt.name) + ')' : '') + '. Kein Ton? Dann ist am iPad oft der Stummmodus im Kontrollzentrum an. ' +
                 'Am natürlichsten klingt echtes Lob: Reiter „Stimmen“.</p>';
         }
         function malEinstellungen() {
             inhalt().innerHTML =
                 '<label class="el-zeile"><span>Name des Kindes (bleibt auf diesem Gerät, wird nie übertragen)</span><input type="text" data-name="1" maxlength="20" value="' + LB.esc(S.name) + '"></label>' +
                 '<h3>Lesen</h3>' +
-                '<label class="el-zeile"><span>Stufe</span>' + wahl('lesestufe', [['auto', 'automatisch (empfohlen)'], ['buchstabe', 'nur Buchstaben'], ['silbe', 'nur Silben'], ['wort', 'nur Wörter']]) + '</label>' +
+                '<label class="el-zeile"><span>Stufe</span>' + wahl('lesestufe', [['auto', 'automatisch (empfohlen)'], ['buchstabe', 'nur Buchstaben'], ['silbe', 'nur Silben'], ['wort', 'nur Wörter'], ['satz', 'kleine Sätze, wo es geht']]) + '</label>' +
+                '<label class="el-zeile"><span>Längster Satz</span>' + wahl('satzMax', [[5, '5 Wörter'], [7, '7 Wörter'], [0, 'beliebig (auch lange Witze)']], true) + '</label>' +
                 '<label class="el-zeile"><span>Lesemomente je Runde</span>' + wahl('runde', [[3, '3'], [4, '4'], [5, '5'], [6, '6'], [8, '8']], true) + '</label>' +
                 '<label class="el-zeile"><span>Schriftgröße</span>' + wahl('schrift', [[0, 'kleiner'], [1, 'normal'], [2, 'größer']], true) + '</label>' +
                 '<h3>Wenn lange nichts passiert</h3>' +
-                '<label class="el-zeile"><span>Piko wiederholt die Anleitung nach</span>' + wahl('wiederholNach', [[0, 'nie'], [8, '8 Sekunden'], [12, '12 Sekunden'], [20, '20 Sekunden'], [30, '30 Sekunden']], true) + '</label>' +
-                '<label class="el-zeile"><span>Piko zeigt die Lösung nach (wird in der Auswertung als Hilfe gezählt)</span>' + wahl('hilfeNach', [[0, 'nie'], [20, '20 Sekunden'], [30, '30 Sekunden'], [45, '45 Sekunden'], [60, '60 Sekunden']], true) + '</label>' +
+                '<label class="el-zeile"><span>Piko wiederholt die Anleitung nach</span>' + wahl('wiederholNach', [[0, 'nie'], [12, '12 Sekunden'], [24, '24 Sekunden'], [40, '40 Sekunden'], [60, '60 Sekunden']], true) + '</label>' +
+                '<label class="el-zeile"><span>Piko zeigt die Lösung nach (wird in der Auswertung als Hilfe gezählt)</span>' + wahl('hilfeNach', [[0, 'nie'], [30, '30 Sekunden'], [60, '60 Sekunden'], [90, '90 Sekunden'], [120, '2 Minuten'], [180, '3 Minuten']], true) + '</label>' +
                 '<h3>Feierabend</h3>' +
                 '<label class="el-zeile"><span>Feierabend nach … Lese-Runden am Tag (dann bringt Piko den Roboter in die Ladestation; Bauen, Album und Spaß-Spiele bleiben)</span>' +
                 wahl('feierabend', [[0, 'aus'], [2, '2'], [3, '3'], [4, '4'], [6, '6']], true) + '</label>' +
@@ -144,7 +167,9 @@
                 '<h3>Spaß-Spiele</h3>' +
                 '<label class="el-zeile"><span>Akkus je Lese-Runde (ein Akku = eine Runde Spaß-Spiel)</span>' + wahl('akkuJeRunde', [[1, '1'], [2, '2']], true) + '</label>' +
                 '<label class="el-zeile"><span>Höchstens gespeicherte Akkus</span>' + wahl('akkuMax', [[1, '1'], [2, '2'], [3, '3'], [5, '5']], true) + '</label>' +
-                '<h3>Ton und Bild</h3>' + schalter('ton', 'Geräusche') + schalter('musik', 'Musik') + schalter('sprache', 'Piko spricht (Stimme des Geräts)') + schalter('effekte', 'Funken, Konfetti, Rütteln') +
+                '<h3>Lautstärke</h3>' + regler('ton', 'Effekte') + regler('sprache', 'Sprache') + regler('musik', 'Musik') +
+                '<p class="el-klein">Ganz links ist aus. Beim Loslassen hören Sie eine Probe.</p>' +
+                '<h3>Bild</h3>' + schalter('effekte', 'Funken, Konfetti, Rütteln') +
                 stimmeHtml();
         }
 
@@ -206,7 +231,7 @@
                 return;
             }
             inhalt().innerHTML =
-                '<p>Der Spielstand liegt nur auf diesem Gerät, im Speicher dieser App. Wer die Websitedaten löscht, löscht ihn. Deshalb ab und zu sichern.' +
+                '<p>Der Spielstand liegt nur auf diesem Gerät, im Speicher dieser App. Updates ändern daran nichts. Weg ist er nur, wenn das Symbol vom Home-Bildschirm oder die Websitedaten gelöscht werden – deshalb vorher und ab und zu sichern.' +
                 (S.name ? ' Gesichert, geladen und gelöscht wird hier der Stand von <b>' + LB.esc(S.name) + '</b> (weitere Kinder: Reiter „Kinder“).' : ' Bei mehreren Kindern gilt das für das Kind, das gerade spielt.') + '</p>' +
                 '<div class="reihe"><button class="el-knopf haupt" data-export="1">Spielstand sichern (Datei)</button>' +
                 '<label class="el-knopf">Spielstand laden<input type="file" accept="application/json,.json" data-import="1" hidden></label></div>' +
@@ -222,6 +247,7 @@
         }
         function meldung(t) { var m = LB.q('.el-meldung', B); if (m) { m.textContent = t; } }
 
+        function hand() { if (LB.check) { LB.check.vonHand(); } }          /* die Eltern fuehren die Tafel jetzt selbst */
         function klick(e) {
             var k = e.target.closest('button'); if (!k) { return; }
             if (k.dataset.reiter) { reiter = k.dataset.reiter; return mal(); }
@@ -232,6 +258,7 @@
                 return daten.erst ? LB.app.weiter() : LB.app.zeige('hangar');      /* beim ersten Mal ueber weiter(): dort wartet die Eroeffnung */
             }
             if (k.dataset.vorschlag) {
+                hand();
                 if (S.grapheme.bekannt.indexOf(k.dataset.vorschlag) < 0) { S.grapheme.bekannt.push(k.dataset.vorschlag); }
                 LB.speicher.ereignis('grapheme', { bekannt: S.grapheme.bekannt.slice(), woerter: LB.inhalt.woerter(S.grapheme.bekannt).length, woher: 'vorschlag', zeichen: k.dataset.vorschlag });
                 LB.speicher.sichern(); return malBuchstaben();
@@ -257,14 +284,17 @@
                     if (i < 0) { return LB.fx.ruettel(k); }                  /* Fokus nur auf bekannte Zeichen */
                     if (fi >= 0) { S.grapheme.fokus.splice(fi, 1); } else { S.grapheme.fokus.push(z); }
                     LB.speicher.ereignis('fokus', { zeichen: S.grapheme.fokus.slice() });
-                } else if (i >= 0) { S.grapheme.bekannt.splice(i, 1); if (fi >= 0) { S.grapheme.fokus.splice(fi, 1); } } else { S.grapheme.bekannt.push(z); }
+                } else {
+                    hand();
+                    if (i >= 0) { S.grapheme.bekannt.splice(i, 1); if (fi >= 0) { S.grapheme.fokus.splice(fi, 1); } } else { S.grapheme.bekannt.push(z); }
+                }
                 LB.speicher.sichern(); return malBuchstaben();
             }
             if (k.dataset.vorlesen) { return LB.app.zeige('vorlesen'); }
             if (k.dataset.check) { return LB.app.zeige('check'); }
             if (k.dataset.fokus) { fokusModus = !fokusModus; return malBuchstaben(); }
-            if (k.dataset.alle) { S.grapheme.bekannt = LB.inhalt.alleZeichen(); LB.speicher.sichern(); return malBuchstaben(); }
-            if (k.dataset.keine) { S.grapheme.bekannt = []; LB.speicher.sichern(); return malBuchstaben(); }
+            if (k.dataset.alle) { hand(); S.grapheme.bekannt = LB.inhalt.alleZeichen(); LB.speicher.sichern(); return malBuchstaben(); }
+            if (k.dataset.keine) { hand(); S.grapheme.bekannt = []; LB.speicher.sichern(); return malBuchstaben(); }
             if (k.dataset.probe) { return LB.ton.sprich('Hallo! Ich bin Piko. Dein Roboter wartet auf dich!'); }
             if (k.dataset.zeit) { zeitraum = parseInt(k.dataset.zeit, 10); return malAuswertung(); }
             if (k.dataset.fokusvorschlag) {
@@ -298,8 +328,10 @@
         }
         function aenderung(e) {
             var t = e.target;
+            if (t.dataset.laut) { return lautSetzen(t, true); }
             if (t.dataset.checkauto) { return LB.check.elternAuto(t.checked); }
             if (t.dataset.bis) {
+                hand();
                 var neu = LB.inhalt.bisZeichen(t.value).filter(function (z) { return S.grapheme.bekannt.indexOf(z) < 0; });
                 S.grapheme.bekannt = S.grapheme.bekannt.concat(neu);
                 LB.speicher.ereignis('grapheme', { bekannt: S.grapheme.bekannt.slice(), woerter: LB.inhalt.woerter(S.grapheme.bekannt).length, woher: 'bis', zeichen: t.value });
@@ -317,14 +349,7 @@
             if (t.dataset.name) { S.name = t.value.trim().slice(0, 20); LB.speicher.sichern(); return; }
             if (t.dataset.kindname) { LB.speicher.profilName(t.dataset.kindname, t.value).then(function () { meldung('Name gespeichert.'); }, function (err) { meldung(err.message); }); return; }
             if (t.dataset.import) {
-                var f = t.files && t.files[0]; if (!f) { return; }
-                if (f.size > 20 * 1024 * 1024) { return meldung('Die Datei ist zu groß.'); }
-                var rd = new FileReader();
-                rd.onload = function () {
-                    var o; try { o = JSON.parse(rd.result); } catch (x) { return meldung('Die Datei ist kein gültiger Spielstand.'); }
-                    LB.speicher.importiere(o).then(function () { location.reload(); }, function (err) { meldung(err.message); });
-                };
-                rd.readAsText(f);
+                LB.speicher.ausDatei(t.files && t.files[0], meldung);
             }
         }
 

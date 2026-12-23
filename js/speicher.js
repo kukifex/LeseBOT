@@ -2,6 +2,9 @@
    Kein Netz, kein Konto. Sicherung als Datei ueber den Elternbereich.
    Profile: bis zu drei Kinder. Der Schluessel 'haupt' ist das erste Kind (so bleiben alte Spielstaende gueltig), weitere
    liegen unter 'profil-2' und 'profil-3'. Jedes Ereignis traegt pid = Profil; Ereignisse ohne pid gehoeren zu 'haupt'.
+   Zweite Kopie: jeder Stand liegt zusaetzlich im localStorage ('lesebot-kopie-<Profil>', mit Stempel). Fehlt der Stand in der Datenbank,
+   ist er dort aelter oder antwortet sie nicht, wird die Kopie genommen – Einstellungen, Buchstaben und Teile ueberstehen das.
+   Beides liegt im Speicher DIESER App auf DIESEM Geraet: Wer das Symbol vom Home-Bildschirm loescht, loescht beides (dagegen hilft nur die Datei).
    Besuch (Gast): ein frischer Stand nur im Arbeitsspeicher – nichts wird geschrieben, keine Ereignisse bleiben. */
 (function () {
     'use strict';
@@ -12,6 +15,29 @@
     var aktiv = 'haupt';
     var ohne = {};          /* ohne Datenbank: die Staende der anderen Profile, nur im Arbeitsspeicher */
     var gast = null;        /* Besuch spielt: { stand: der echte Stand, ereignisse: [] } */
+
+    /* ---------- Zweite Kopie im localStorage ---------- */
+    var DEMO = location.protocol === 'file:' && /[?&]demo=/.test(location.search), KOPIE = 'lesebot-kopie-', kopieZeit = 0, geholt = [];
+    function kopieLies(id) {
+        if (DEMO) { return null; }
+        try { return pruefe(JSON.parse(window.localStorage.getItem(KOPIE + id) || 'null')); } catch (e) { return null; }
+    }
+    function kopieWeg(id) { if (!DEMO) { try { window.localStorage.removeItem(KOPIE + id); } catch (e) { /* egal */ } } }
+    function kopieLeg(id, s) {
+        var t;
+        if (DEMO || !id || !s || s.gast || !s.grapheme || !s.grapheme.eingerichtet) { return; }     /* ein leerer Anfang ueberschreibt nie eine Kopie */
+        try { t = JSON.stringify(s); window.localStorage.setItem(KOPIE + id, t); }
+        catch (e) {     /* zu wenig Platz: ohne das gemalte Bild noch einmal */
+            try { t = JSON.parse(t); delete t.lack; window.localStorage.setItem(KOPIE + id, JSON.stringify(t)); } catch (x) { /* dann ohne Kopie */ }
+        }
+    }
+    /* Der neuere von beiden gewinnt; fehlt einer, der andere */
+    function besserer(id, s) {
+        var k = kopieLies(id);
+        if (!k || (s && (s.stempel || 0) >= (k.stempel || 0))) { return s; }
+        geholt.push(id);
+        return k;
+    }
 
     function neuerStand() {
         return {
@@ -24,16 +50,18 @@
             einstellungen: {
                 ton: true, sprache: true, effekte: true,
                 musik: true,            /* Musik und Hangar-Klang (liest das Musik-Modul) */
-                lesestufe: 'auto',      /* auto | buchstabe | silbe | wort */
+                lautTon: 70, lautSprache: 70, lautMusik: 40,      /* Regler 0–100, 70 = wie gebaut (LB.ton.kanal) */
+                lesestufe: 'auto',      /* auto | buchstabe | silbe | wort | satz */
+                satzMax: 5,             /* laengster Satz in Woertern (0 = beliebig) */
                 runde: 5,               /* Lesemomente je Runde */
                 akkuJeRunde: 1,         /* Akkus je Lese-Runde */
                 akkuMax: 3,
                 feierabend: 3,          /* nach so vielen Lese-Runden am Tag geht der Roboter schlafen (0 = aus) */
                 schrift: 1,             /* 0 klein, 1 normal, 2 gross */
-                stimme: '',             /* gewaehlte Stimme (voiceURI), leer = die beste des Geraets */
+                stimme: '',             /* leer = Pikos eingebaute Stimme, 'geraet' = die beste des Geraets, sonst voiceURI */
                 stimmTempo: 0.95, stimmHoehe: 1,
-                wiederholNach: 12,      /* Sekunden ohne Tippen, dann sagt Piko die Anleitung noch einmal (0 = aus) */
-                hilfeNach: 30           /* Sekunden ohne Tippen, dann zeigt Piko die Loesung (0 = aus) */
+                wiederholNach: 24,      /* Sekunden ohne Tippen, dann sagt Piko die Anleitung noch einmal (0 = aus) */
+                hilfeNach: 60           /* Sekunden ohne Tippen, dann zeigt Piko die Loesung (0 = aus) */
             },
             robot: null,                /* wird beim ersten Start aus den Starterteilen gesetzt */
             besitz: [],
@@ -45,6 +73,8 @@
             zaehler: { leseRunden: 0, spassRunden: 0, lesemomente: 0 },
             heute: { tag: '', runden: 0, feierabend: 0, wach: false },   /* Kalendertag: Lese-Runden, Feierabend gezeigt, von Eltern geweckt (LB.heute) */
             gesehen: {},
+            stimme2: 1,
+            zeiten2: 1,                 /* Hilfe-Zeiten schon auf dem Stand von 0.6.0 */
             sicherung: { zuletzt: 0 }
         };
     }
@@ -56,22 +86,41 @@
         });
     }
 
+    function anlegen(d) {
+        if (!d.objectStoreNames.contains('stand')) { d.createObjectStore('stand'); }
+        if (!d.objectStoreNames.contains('ereignisse')) { d.createObjectStore('ereignisse', { autoIncrement: true }); }
+        if (!d.objectStoreNames.contains('kopien')) { d.createObjectStore('kopien'); }
+    }
+    /* Die Datenbank antwortet erst, als das Spiel schon ohne sie laeuft. Gehoert ihr Stand zum laufenden Spiel (gleiche profilId) oder ist
+       sie leer, wird ab jetzt wieder gespeichert. Liegt dort ein anderer Stand, laeuft gerade ein falscher Anfang: einmal neu laden. */
+    function spaetDa(d) {
+        anfrage(d.transaction('stand').objectStore('stand').get(aktiv)).then(function (s) {
+            s = pruefe(s);
+            if (!s || (LB.stand && s.profilId === LB.stand.profilId)) { db = d; ohneDb = false; merkEreignisse = alleImSpeicher.concat([]); alleImSpeicher = []; return schreibe(); }
+            if (!window.sessionStorage.getItem('lesebot-neu')) { window.sessionStorage.setItem('lesebot-neu', '1'); location.reload(); }
+        }).catch(function () { /* dann eben ohne */ });
+    }
+    /* iPadOS trennt die Verbindung manchmal, waehrend die App im Hintergrund liegt: neu verbinden und noch einmal schreiben */
+    function verbindeNeu() {
+        return new Promise(function (ok) {
+            var req;
+            try { req = window.indexedDB.open(DBNAME, DBVER); } catch (e) { return ok(false); }
+            req.onupgradeneeded = function () { anlegen(req.result); };
+            req.onsuccess = function () { db = req.result; ok(true); };
+            req.onerror = req.onblocked = function () { ok(false); };
+        });
+    }
+
     function oeffne() {
         return new Promise(function (fertig) {
             var req = null;
             /* ?demo=… (nur als Datei geoeffnet): ohne Datenbank, damit Bildschirmfotos nichts hinterlassen */
-            var demo = location.protocol === 'file:' && /[?&]demo=/.test(location.search);
-            try { if (!demo) { req = window.indexedDB.open(DBNAME, DBVER); } } catch (e) { req = null; }
+            try { if (!DEMO) { req = window.indexedDB.open(DBNAME, DBVER); } } catch (e) { req = null; }
             if (!req) { ohneDb = true; return fertig(); }
             /* Antwortet die Datenbank nicht, startet das Spiel trotzdem (ohne Speichern; der Elternbereich zeigt das an) */
             setTimeout(function () { if (!db && !ohneDb) { ohneDb = true; LB.fehler.push('Datenbank antwortet nicht'); fertig(); } }, 5000);
-            req.onupgradeneeded = function () {
-                var d = req.result;
-                if (!d.objectStoreNames.contains('stand')) { d.createObjectStore('stand'); }
-                if (!d.objectStoreNames.contains('ereignisse')) { d.createObjectStore('ereignisse', { autoIncrement: true }); }
-                if (!d.objectStoreNames.contains('kopien')) { d.createObjectStore('kopien'); }
-            };
-            req.onsuccess = function () { if (ohneDb) { return; } db = req.result; fertig(); };
+            req.onupgradeneeded = function () { anlegen(req.result); };
+            req.onsuccess = function () { if (ohneDb) { return spaetDa(req.result); } db = req.result; fertig(); };
             req.onerror = function () { ohneDb = true; fertig(); };
             req.onblocked = function () { ohneDb = true; fertig(); };
         }).then(function () {
@@ -82,12 +131,21 @@
             var s = null, i, gut;
             if (r) {
                 /* das zuletzt gewaehlte Kind; fehlt sein Stand, das erste vorhandene */
-                gut = PROFILE.filter(function (id, n) { return !!pruefe(r[n + 1]); });
+                PROFILE.forEach(function (id, n) { r[n + 1] = besserer(id, pruefe(r[n + 1])); });
+                gut = PROFILE.filter(function (id, n) { return !!r[n + 1]; });
                 aktiv = (r[0] && gut.indexOf(r[0].aktiv) >= 0) ? r[0].aktiv : (gut[0] || 'haupt');
                 i = PROFILE.indexOf(aktiv);
-                s = pruefe(r[i + 1]);
+                s = r[i + 1];
+                /* was aus der zweiten Kopie kam, gehoert zurueck in die Datenbank (der eigene Stand gleich mit dem naechsten Schreiben) */
+                geholt.forEach(function (id) { if (id !== aktiv) { leg(id, r[PROFILE.indexOf(id) + 1]); } });
+            } else if (!DEMO) {     /* keine Datenbank: aus den Kopien weiterspielen */
+                PROFILE.forEach(function (id) { ohne[id] = besserer(id, null); });
+                try { aktiv = window.localStorage.getItem(KOPIE + 'aktiv') || 'haupt'; } catch (e) { aktiv = 'haupt'; }
+                if (!ohne[aktiv]) { aktiv = PROFILE.filter(function (id) { return !!ohne[id]; })[0] || 'haupt'; }
+                s = ohne[aktiv]; delete ohne[aktiv];
             }
             LB.stand = s || neuerStand();
+            if (geholt.length) { ereignis('kopie', { was: 'geholt', profile: geholt.slice(), ohneDb: ohneDb }); }
             if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) { /* egal */ } }
             return LB.stand;
         });
@@ -104,6 +162,9 @@
         if (!s.grapheme.fokus) { s.grapheme.fokus = []; }
         if (!s.heute || typeof s.heute !== 'object') { s.heute = n.heute; }
         if (!s.gesehen || typeof s.gesehen !== 'object') { s.gesehen = {}; }
+        /* 23.12.2026: Hilfe kam zu frueh – wer noch die alten Vorgaben hat, bekommt einmalig die doppelten Zeiten */
+        if (!s.zeiten2) { if (s.einstellungen.hilfeNach === 30) { s.einstellungen.hilfeNach = 60; } if (s.einstellungen.wiederholNach === 12) { s.einstellungen.wiederholNach = 24; } s.zeiten2 = 1; }
+        if (!s.stimme2) { s.einstellungen.stimme = ''; s.einstellungen.stimmTempo = 0.95; s.stimme2 = 1; }        /* seit 0.6.0 gibt es die eingebaute Stimme: einmalig fuer alle */
         delete s.gast;              /* ein Besuch-Stand wird nie zum Spielstand */
         s.schema = SCHEMA;
         return s;
@@ -112,15 +173,24 @@
     /* Stand schreiben – gebuendelt, damit schnelles Tippen nicht hundert Schreibvorgaenge ausloest */
     function sichern(sofort) {
         if (timer) { clearTimeout(timer); timer = null; }
-        if (sofort) { return schreibe(); }
-        timer = setTimeout(schreibe, 250);
+        if (sofort) { sofortKopie = true; return schreibe(); }
+        timer = setTimeout(function () { schreibe(); }, 250);
         return Promise.resolve();
     }
-    function schreibe() {
+    var sofortKopie = false;
+    function schreibe(nochmal) {
         timer = null;
-        if (gast || ohneDb || !db || !aktiv) { return Promise.resolve(false); }       /* Besuch: nichts wird geschrieben */
+        if (gast || !aktiv || !LB.stand) { return Promise.resolve(false); }       /* Besuch: nichts wird geschrieben */
+        LB.stand.stempel = LB.jetzt();
+        if (LB.stand.stempel - kopieZeit > 3000 || sofortKopie) { kopieZeit = LB.stand.stempel; sofortKopie = false; kopieLeg(aktiv, LB.stand); }
+        if (ohneDb || !db) { return Promise.resolve(false); }
         return new Promise(function (ok) {
-            var tx = db.transaction(['stand', 'ereignisse'], 'readwrite');
+            var tx;
+            try { tx = db.transaction(['stand', 'ereignisse'], 'readwrite'); }
+            catch (e) {
+                if (nochmal) { LB.fehler.push('Speichern fehlgeschlagen'); return ok(false); }
+                return verbindeNeu().then(function (da) { return da ? schreibe(true) : false; }).then(ok);
+            }
             tx.objectStore('stand').put(LB.stand, aktiv);
             var liste = merkEreignisse; merkEreignisse = [];
             liste.forEach(function (e) { tx.objectStore('ereignisse').add(e); });
@@ -135,8 +205,7 @@
         var e = { t: LB.jetzt(), typ: typ, sid: LB.sitzung || '', pid: aktiv }, k;
         for (k in (daten || {})) { e[k] = daten[k]; }
         if (gast) { gast.ereignisse.push(e); return e; }       /* Besuch: nur fuer diese Sitzung, landet nie in der Auswertung des Kindes */
-        merkEreignisse.push(e);
-        if (ohneDb) { alleImSpeicher.push(e); }
+        if (ohneDb) { alleImSpeicher.push(e); } else { merkEreignisse.push(e); }
         sichern();
         return e;
     }
@@ -192,7 +261,7 @@
         ev.forEach(function (e) { e.pid = pid; });
         if (timer) { clearTimeout(timer); timer = null; }
         merkEreignisse = merkEreignisse.filter(function (e) { return !von(pid)(e); });
-        LB.stand = s;
+        LB.stand = s; s.stempel = LB.jetzt(); kopieLeg(pid, s);
         if (ohneDb || !db) { alleImSpeicher = alleImSpeicher.filter(function (e) { return !von(pid)(e); }).concat(ev); return Promise.resolve(true); }
         return new Promise(function (ok, nein) {
             var tx = db.transaction(['stand', 'ereignisse'], 'readwrite'), st = tx.objectStore('ereignisse');
@@ -207,7 +276,7 @@
         var pid = aktiv;
         if (gast) { return Promise.resolve(false); }
         if (timer) { clearTimeout(timer); timer = null; }
-        LB.stand = neuerStand();
+        LB.stand = neuerStand(); kopieWeg(pid);
         merkEreignisse = merkEreignisse.filter(function (e) { return !von(pid)(e); });
         alleImSpeicher = alleImSpeicher.filter(function (e) { return !von(pid)(e); });
         return andere().then(function (rest) {
@@ -231,6 +300,7 @@
         return anfrage(db.transaction('stand').objectStore('stand').get(id)).then(pruefe);
     }
     function leg(id, s) {
+        if (id !== 'meta') { s.stempel = LB.jetzt(); kopieLeg(id, s); }
         if (ohneDb || !db) { ohne[id] = s; return Promise.resolve(true); }
         return new Promise(function (ok, nein) {
             var tx = db.transaction('stand', 'readwrite');
@@ -240,6 +310,7 @@
         });
     }
     function merkeAktiv() {
+        if (!DEMO) { try { window.localStorage.setItem(KOPIE + 'aktiv', aktiv); } catch (e) { /* egal */ } }
         if (ohneDb || !db) { return Promise.resolve(true); }
         return leg('meta', { aktiv: aktiv });
     }
@@ -300,6 +371,7 @@
             rest = l.filter(function (p) { return p.id !== id; }).map(function (p) { return p.id; });
             merkEreignisse = merkEreignisse.filter(function (e) { return !von(id)(e); });
             alleImSpeicher = alleImSpeicher.filter(function (e) { return !von(id)(e); });
+            kopieWeg(id);
             if (ohneDb || !db) { delete ohne[id]; return true; }
             return new Promise(function (ok, nein) {
                 var tx = db.transaction(['stand', 'ereignisse', 'kopien'], 'readwrite'), ko = tx.objectStore('kopien'), kk = ko.getAllKeys();
@@ -334,7 +406,7 @@
             s.grapheme = { bekannt: echt.grapheme.bekannt.slice(), eingerichtet: true, fokus: [] };
             s.einstellungen = JSON.parse(JSON.stringify(echt.einstellungen));
             s.einstellungen.feierabend = 0;         /* Besuch wird nicht ins Bett geschickt */
-            s.gesehen = { intro: 1 };
+            s.gesehen = { intro: 1, krakel: 1 };
             s.gast = true;
             gast = { stand: echt, ereignisse: [] };
             LB.stand = s;
@@ -360,12 +432,26 @@
         return Promise.resolve();
     }
 
-    window.addEventListener('pagehide', function () { if (LB.stand) { schreibe(); } });
-    document.addEventListener('visibilitychange', function () { if (document.hidden && LB.stand) { schreibe(); } });
+    /* Sicherungsdatei einlesen (Elternbereich, allererster Start): danach startet die App mit diesem Stand neu */
+    function ausDatei(f, meldung) {
+        var rd;
+        if (!f) { return; }
+        if (f.size > 20 * 1024 * 1024) { return meldung('Die Datei ist zu groß.'); }
+        rd = new FileReader();
+        rd.onload = function () {
+            var o; try { o = JSON.parse(rd.result); } catch (x) { return meldung('Die Datei ist kein gültiger Spielstand.'); }
+            importiere(o).then(function () { location.reload(); }, function (err) { meldung(err.message); });
+        };
+        rd.readAsText(f);
+    }
+
+    window.addEventListener('pagehide', function () { if (LB.stand) { sichern(true); } });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && LB.stand) { sichern(true); } });
 
     LB.speicher = {
         oeffne: oeffne, sichern: sichern, ereignis: ereignis, ereignisse: ereignisse, tageskopie: tageskopie,
-        exportiere: exportiere, importiere: importiere, allesLoeschen: allesLoeschen, gibDatei: gibDatei,
+        exportiere: exportiere, importiere: importiere, allesLoeschen: allesLoeschen, gibDatei: gibDatei, ausDatei: ausDatei,
+        kopie: { lies: kopieLies, weg: kopieWeg, geholt: function () { return geholt.slice(); } },
         neuerStand: neuerStand, pruefe: pruefe, ohneDb: function () { return ohneDb; },
         /* Kinder und Besuch */
         PROFILE: PROFILE, profil: function () { return aktiv; }, profile: profile, profilNeu: profilNeu, profilName: profilName,

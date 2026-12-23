@@ -113,7 +113,7 @@
         g.gain.exponentialRampToValueAtTime(laut, t + 0.02);
         g.gain.setValueAtTime(laut, t + o.d * 0.7);
         g.gain.exponentialRampToValueAtTime(0.0001, t + o.d);
-        os.connect(g); g.connect(c.destination); os.start(t); os.stop(t + o.d + 0.05);
+        os.connect(g); g.connect(LB.ton.kanal('ton', c)); os.start(t); os.stop(t + o.d + 0.05);
     }
     function klang(liste) {
         if (LB.stand && LB.stand.einstellungen.ton === false) { return; }
@@ -157,6 +157,12 @@
     HUPEN.forEach(function (h) { VORRAT.push({ id: 'hupe-' + h[0], art: 'hupe', n: h[1], bild: h[2], ton: h[3] }); });
     JUBEL.forEach(function (j) { VORRAT.push({ id: 'jubel-' + j[0], art: 'jubel', n: j[1], bild: j[2], farben: j[3], zeichen: j[4] }); });
     VORRAT.forEach(function (x) { EXTRA[x.id] = x; });
+    /* Weitere Sorten von anderen Dateien (js/mod/show.js: Effekte, Hintergruende, Kunststuecke).
+       A = { art, n, bild, an, gruppe } – gruppe = Reiter in der Werkstatt (ohne: 'extras'); jedes Extra darf ein ziel haben (Erfolg). */
+    function dazu(A, liste) {
+        ARTEN.push(A);
+        liste.forEach(function (x) { x.art = A.art; VORRAT.push(x); EXTRA[x.id] = x; });
+    }
     function artVon(art) { return ARTEN.filter(function (a) { return a.art === art; })[0]; }
 
     /* Album-Seiten: jedes Wort aus LB.inhalt.WOERTER steht auf genau einer Seite (13 Seiten).
@@ -310,6 +316,13 @@
             return '<svg class="rb ex-bild" viewBox="-86 -92 172 132" style="' + stil + '" aria-hidden="true">' +
                 '<path class="d" d="M-40,40 L-40,16 Q-40,0 0,0 Q40,0 40,16 L40,40Z"/>' + x.svg + '</svg>';
         }
+        if (x.art === 'hintergrund') { return '<span class="ex-hi">' + LB.show.szene(x.id) + '</span>'; }
+        if (x.art === 'effekt') {        /* der Effekt um einen einfachen Umriss */
+            return '<span class="ex-effekt"><svg class="rb" viewBox="-200 -260 400 530" style="' + stil + '" aria-hidden="true"><g class="ef">' + x.hinten + '</g>' +
+                '<rect class="d" x="-46" y="-196" width="92" height="84" rx="26"/><rect class="g" x="-30" y="-168" width="60" height="18" rx="9"/><rect class="d" x="-66" y="-100" width="132" height="150" rx="30"/>' +
+                '<rect class="d" x="-108" y="-92" width="34" height="140" rx="17"/><rect class="d" x="74" y="-92" width="34" height="140" rx="17"/><rect class="d" x="-56" y="58" width="44" height="170" rx="16"/><rect class="d" x="12" y="58" width="44" height="170" rx="16"/>' +
+                '<g class="ef">' + (x.vorn || '') + '</g></svg></span>';
+        }
         if (x.art === 'sticker') { return '<svg class="rb ex-bild" viewBox="-27 -27 54 54" style="' + stil + '" aria-hidden="true">' + x.svg + '</svg>'; }
         return '<span class="ex-emoji">' + x.bild + '</span>';
     }
@@ -326,13 +339,18 @@
         LB.speicher.sichern();
         return true;
     }
-    /* Welches Extra kommt als naechstes? Die ersten vier sind je eines jeder Sorte, danach bunt gemischt. Fester Vorrat, keine Stufen. */
+    /* Welches Extra kommt als naechstes? Zuerst ein erreichter Erfolg (x.ziel), dann von jeder Sorte eines, dann bunt gemischt.
+       Was ein Ziel hat, kommt nie per Zufall. Fester Vorrat, keine Stufen. */
+    var FOLGE = ['hut', 'bewegung', 'effekt', 'hintergrund', 'hupe', 'sticker', 'jubel'];
     function naechstes() {
-        var X = E(), frei = VORRAT.filter(function (x) { return X.besitz.indexOf(x.id) < 0; }), art, topf;
+        var X = E(), frei = VORRAT.filter(function (x) { return X.besitz.indexOf(x.id) < 0; }), erfolg, art, arten;
+        erfolg = frei.filter(function (x) { return x.ziel && LB.show.erreicht(x); })[0];
+        if (erfolg) { return erfolg.id; }
+        frei = frei.filter(function (x) { return !x.ziel; });
         if (!frei.length) { return null; }
-        art = ['hut', 'hupe', 'sticker', 'jubel'][X.besitz.length];
-        topf = art ? frei.filter(function (x) { return x.art === art; }) : [];
-        return LB.wahl(topf.length ? topf : frei).id;
+        arten = FOLGE.filter(function (a) { return frei.some(function (x) { return x.art === a; }); });
+        art = arten.filter(function (a) { return !X.besitz.some(function (id) { return EXTRA[id].art === a; }); })[0] || LB.wahl(arten);
+        return LB.wahl(frei.filter(function (x) { return x.art === art; })).id;
     }
     /* Anziehen / ablegen / auswaehlen. id = null legt ab. */
     function trage(art, id, wo) {
@@ -376,9 +394,9 @@
     LB.fx.funken = function (x, y, zeichen, n) { var j = jubel(); return altFunken(x, y, zeichen || (j ? j.zeichen : null), n); };
     LB.fx.funkenAn = function (el, zeichen, n) { var j = jubel(); return altFunkenAn(el, zeichen || (j ? j.zeichen : null), n); };
 
-    /* Nach jeder fertigen Lese-Runde: genau ein Extra, das noch fehlt */
+    /* Nach jeder fertigen Lese-Runde genau eine neue Sache: gab es kein neues Teil, dann ein Extra, das noch fehlt */
     LB.an('runde', function (d) {
-        var id = naechstes();
+        var id = LB.belohnung.teilDran() ? null : naechstes();
         if (id && gib(id, d && d.spiel ? d.spiel : 'runde')) { E().zeig.push(id); LB.speicher.sichern(); }
     });
     /* Das neue Extra steht als Karte auf dem Abschluss-Bildschirm der Runde (spiele.js): Tippen setzt es gleich auf,
@@ -391,9 +409,11 @@
         X.zeig = []; LB.speicher.sichern();        /* hiermit vorgestellt; aeltere stehen mit "Neu" im Werkstatt-Reiter Extras */
         return {
             rang: 50,
-            html: '<span class="eg-bild ex-eg-' + x.art + '">' + bild(x) + '</span><span class="wort">' + LB.esc(x.n) + '</span><span class="neu">Extra</span>',
+            html: '<span class="eg-bild ex-eg-' + x.art + '">' + bild(x) + '</span><span class="wort">' + LB.esc(x.n) + '</span><span class="neu">' + (x.ziel ? '🏆 Erfolg' : 'Extra') + '</span>',
             klick: function (el) {
                 var an = el.classList.contains('an');
+                /* der Rahmen zeichnet den Roboter nach dem Tippen neu: erst danach vormachen */
+                if (x.art === 'bewegung') { delete X.frisch[id]; el.classList.add('an'); setTimeout(function () { LB.show.bewege(LB.q('.eg-rob svg'), x); }, 30); return; }
                 if (x.art === 'hupe') { trage('hupe', id, 'neu'); klang(x.ton); el.classList.add('an'); altFunkenAn(el, ['🎵', '🎶', '💨'], 10); return; }
                 if (x.art === 'jubel') {
                     trage('jubel', an ? null : id, 'neu');
@@ -412,6 +432,7 @@
         A = artVon(x.art);
         if (x.art === 'hut') { vor = '<div class="ex-vor">' + LB.robot.svg(mitExtras(id, X.sticker), { klasse: 'rb-jubel' }) + '</div>'; }
         else if (x.art === 'sticker') { vor = '<div class="ex-vor">' + LB.robot.svg(mitExtras(X.hut, id), { klasse: 'rb-jubel' }) + '</div>'; }
+        else if (x.art === 'effekt') { vor = '<div class="ex-vor">' + LB.robot.svg({ teile: LB.stand.robot.teile, farben: LB.stand.robot.farben, extras: { hut: X.hut, sticker: X.sticker, effekt: id } }, { klasse: 'rb-jubel' }) + '</div>'; }
         else { vor = '<button class="ex-gross" aria-label="' + LB.esc(x.n) + '">' + bild(x) + '</button>'; }
         B.innerHTML = '<div class="extraneu ex-neu-' + x.art + '"><div class="strahlen"></div><h2>Ein Extra!</h2>' + vor +
             '<div class="ex-name">' + (x.art === 'hut' || x.art === 'sticker' ? '<span class="ex-mini">' + bild(x) + '</span>' : '<span class="ex-mini leer">' + A.bild + '</span>') +
@@ -434,22 +455,27 @@
 
     /* ---------- Werkstatt: Reiter "Extras" ---------- */
     function malExtras(el, neuMalen) {
-        var X = E();
+        var X = E(), gruppe = this.id;
         el.innerHTML = '';
-        if (!X.besitz.length) {
-            el.appendChild(LB.el('div', { class: 'ex-leer' }, '<span class="riesig">🎁</span><b>Nach jedem Einsatz bekommst du ein Extra!</b>'));
+        if (gruppe === 'extras' && !inGruppe(gruppe).some(function (x) { return X.besitz.indexOf(x.id) >= 0; })) {
+            el.appendChild(LB.el('div', { class: 'ex-leer' }, '<span class="riesig">🎁</span><b>Extras findest du bei den Einsätzen!</b>'));
             return;
         }
         ARTEN.forEach(function (A) {
-            var alle = VORRAT.filter(function (x) { return x.art === A.art; });
+            if ((A.gruppe || 'extras') !== gruppe) { return; }
+            var alle = VORRAT.filter(function (x) { return x.art === A.art; }), zufall;
             var meine = alle.filter(function (x) { return X.besitz.indexOf(x.id) >= 0; });
+            meine.sort(function (a, b) { return (X.frisch[b.id] ? 1 : 0) - (X.frisch[a.id] ? 1 : 0); });         /* Neues zuerst */
+            meine.forEach(function (x) { if (X.frisch[x.id] && !blick[x.id]) { blick[x.id] = 1; X.frisch[x.id] += 1; } });
             el.appendChild(LB.el('div', { class: 'ex-titel' }, '<span>' + A.bild + '</span><b>' + A.n + '</b><i>' + meine.length + ' von ' + alle.length + '</i>'));
             meine.forEach(function (x) {
                 var an = X[A.art] === x.id;
-                var k = LB.el('button', { class: 'karte ex-karte ex-k-' + A.art + (an ? ' an' : ''), 'aria-label': x.n },
+                var k = LB.el('button', { class: 'karte ex-karte ex-k-' + A.art + (an ? ' an' : '') + (X.frisch[x.id] ? ' frisch' : ''), 'data-extra': x.id, 'aria-label': x.n },
                     bild(x) + '<span class="wort">' + LB.esc(x.n) + '</span>' + (X.frisch[x.id] ? '<span class="neu">Neu</span>' : ''));
                 k.addEventListener('click', function () {
                     var oben = el.scrollTop, werk = el.closest('.werk'), ziel;
+                    delete X.frisch[x.id];
+                    if (A.art === 'bewegung') { neuMalen(); el.scrollTop = oben; LB.speicher.sichern(); return LB.show.bewege(LB.q('.wk-fig svg', werk), x); }
                     if (A.art === 'hupe') { trage('hupe', x.id, 'werkstatt'); klang(x.ton); }
                     else if (A.art === 'jubel') { trage('jubel', an ? null : x.id, 'werkstatt'); if (!an) { konfettiIn(x.farben); LB.ton.spiel('stern'); } else { LB.ton.spiel('klick'); } }
                     else { trage(A.art, an ? null : x.id, 'werkstatt'); LB.ton.spiel(an ? 'klick' : 'einrasten'); }
@@ -459,18 +485,37 @@
                 });
                 el.appendChild(k);
             });
-            if (meine.length < alle.length) {
-                el.appendChild(LB.el('div', { class: 'karte ex-karte ex-offen' }, '<span class="ex-emoji">🎁</span><span class="wort">noch ' + (alle.length - meine.length) + '</span>'));
+            zufall = alle.filter(function (x) { return !x.ziel && X.besitz.indexOf(x.id) < 0; }).length;
+            if (zufall) {
+                el.appendChild(LB.el('div', { class: 'karte ex-karte ex-offen' }, '<span class="ex-emoji">🎁</span><span class="wort">noch ' + zufall + '</span>'));
             }
+            /* Erfolge: was es wofuer gibt und wie weit es ist */
+            alle.filter(function (x) { return x.ziel && X.besitz.indexOf(x.id) < 0; }).forEach(function (x) {
+                var f = LB.show.fort(x), k = LB.el('button', { class: 'karte ex-karte ex-ziel ex-k-' + A.art, 'aria-label': x.n, 'data-ziel': x.id },
+                    bild(x) + '<span class="ex-stand">' + f.bild + ' ' + f.ist + ' / ' + f.soll + '</span><span class="ex-balken"><i style="width:' + Math.round(100 * f.ist / f.soll) + '%"></i></span>');
+                k.addEventListener('click', function () { LB.ton.spiel('ziel'); LB.fx.ruettel(k); LB.fx.sag(LB.show.erreicht(x) ? 'Geschafft! Nach dem nächsten Einsatz ist es da!' : LB.show.hinweis(x), { dauer: 2600 }); });
+                el.appendChild(k);
+            });
         });
-        if (Object.keys(X.frisch).length) { X.frisch = {}; LB.speicher.sichern(); }      /* gesehen */
+        LB.speicher.sichern();
     }
+    /* "Neu" bleibt an einem Extra, bis es angetippt wird – oder bis man es bei drei Besuchen in der Werkstatt gesehen hat.
+       X.frisch[id] = 1 + Besuche; blick = in diesem Besuch schon gezaehlt */
+    var blick = {};
+    function inGruppe(g) { return VORRAT.filter(function (x) { return (artVon(x.art).gruppe || 'extras') === g; }); }
+    function neuIn(g) { var X = E(); return inGruppe(g).filter(function (x) { return X.frisch[x.id] && X.besitz.indexOf(x.id) >= 0; }).length; }
+    LB.an('schirm', function (d) {
+        var X;
+        if (d.name === 'werkstatt' || !LB.stand) { return; }
+        X = E(); blick = {};
+        Object.keys(X.frisch).forEach(function (id) { if (X.frisch[id] > 3 || !EXTRA[id]) { delete X.frisch[id]; } });
+    });
 
     /* ---------- Werkstatt: Reiter "Merken" (drei Designs) ---------- */
-    function designCfg(d) { return { teile: d.teile, farben: d.farben, extras: { hut: d.hut, sticker: d.sticker } }; }
+    function designCfg(d) { return { teile: d.teile, farben: d.farben, extras: { hut: d.hut, sticker: d.sticker, effekt: d.effekt } }; }
     function merke(i) {
         var X = E(), S = LB.stand;
-        X.designs[i] = { teile: kopie(S.robot.teile), farben: kopie(S.robot.farben), hut: X.hut, sticker: X.sticker, t: LB.jetzt() };
+        X.designs[i] = { teile: kopie(S.robot.teile), farben: kopie(S.robot.farben), hut: X.hut, sticker: X.sticker, effekt: X.effekt || null, hintergrund: X.hintergrund || null, t: LB.jetzt() };
         LB.speicher.ereignis('design', { was: 'gemerkt', platz: i + 1, hut: X.hut, sticker: X.sticker });
         LB.speicher.sichern();
     }
@@ -488,6 +533,7 @@
         ['c1', 'c2', 'c3'].forEach(function (k) { if (d.farben && d.farben[k]) { S.robot.farben[k] = d.farben[k]; } });
         X.hut = d.hut && X.besitz.indexOf(d.hut) >= 0 ? d.hut : null;
         X.sticker = d.sticker && X.besitz.indexOf(d.sticker) >= 0 ? d.sticker : null;
+        ['effekt', 'hintergrund'].forEach(function (a) { if (a in d) { X[a] = d[a] && X.besitz.indexOf(d[a]) >= 0 ? d[a] : null; } });
         LB.speicher.ereignis('design', { was: 'geholt', platz: i + 1, fehlt: fehlt });
         LB.speicher.sichern();
         return true;
@@ -527,7 +573,8 @@
         });
         el.appendChild(box);
     }
-    LB.werkstatt.reiter({ id: 'extras', bild: '🎩', wort: 'Extras', mal: malExtras });
+    LB.werkstatt.reiter({ id: 'extras', bild: '🎩', wort: 'Extras', mal: malExtras, neu: function () { return neuIn('extras'); } });
+    LB.werkstatt.reiter({ id: 'show', bild: '🤸', wort: 'Show', mal: malExtras, neu: function () { return neuIn('show'); } });
     LB.werkstatt.reiter({ id: 'merken', bild: '💾', wort: 'Merken', mal: malMerken });
 
     /* ====================================================================================================
@@ -574,7 +621,7 @@
 
     /* ---------- Das Album liest zurueck (Plan 3.6): ein kleiner Satz aus ZWEI gefundenen Woertern ----------
        "Das Lama hat eine Limo." · "Der Hund mag den Ball." · "Die Oma will einen Keks." · "Hier ist ein Affe mit einer Banane." ·
-       "Hier ist ein Hut und da ist die Sonne." – nur, wenn jedes Wort des Satzes mit den freigegebenen Zeichen lesbar ist.
+       "Hier ist ein Hut. Da ist die Sonne." – hoechstens so lang wie eingestellt (satzMax, Vorgabe 5 Woerter) und nur, wenn jedes Wort des Satzes mit den freigegebenen Zeichen lesbar ist.
        Die Woerter tragen ihren Begleiter (art: der / die / das); gebeugt wird hier:
          wer (1. Fall)  der  die  das   ·  ein   eine  ein
          wen (4. Fall)  den  die  das   ·  einen eine  ein
@@ -614,7 +661,7 @@
             }
         }
         wer(a, b); wer(b, a);
-        if (!aus.length) { aus.push(['da', 'Hier ist ' + einOderDer(a) + ' und da ist ' + einOderDer(b) + '.']); }
+        if (!aus.length) { aus.push(['da', 'Hier ist ' + einOderDer(a) + '. Da ist ' + einOderDer(b) + '.']); }
         return aus;
     }
     function satzLesbar(text) { return text.replace(/[.!?,]/g, '').split(' ').every(function (t) { return LB.lernen.lesbar(t); }); }
@@ -626,12 +673,12 @@
         if (!a) { return null; }
         liste = LB.misch((opt.gefunden || Object.keys(E().album)).filter(function (x) { return x !== id && !!WORT[x]; }), rnd);
         if (!opt.gefunden && !E().album[id]) { return null; }
-        /* lieber ein Satz, in dem jemand etwas tut; "Hier ist … und da ist …" nur, wenn sich sonst nichts Lesbares findet */
+        /* lieber ein Satz, in dem jemand etwas tut; "Hier ist … Da ist …" nur, wenn sich sonst nichts Lesbares findet */
         for (i = 0; i < liste.length && i < 60; i++) {
             b = WORT[liste[i]];
             f = LB.misch(satzFormen(a, b), rnd);
             for (j = 0; j < f.length; j++) {
-                if (!satzLesbar(f[j][1])) { continue; }
+                if (!satzLesbar(f[j][1]) || !LB.satz.kurz(f[j][1])) { continue; }
                 if (f[j][0] !== 'da') { return { text: f[j][1], mit: b.id, form: f[j][0] }; }
                 if (!notfalls) { notfalls = { text: f[j][1], mit: b.id, form: 'da' }; }
             }
@@ -772,8 +819,11 @@
         }
         fig.addEventListener('click', function () {
             if (LB.q('.zg-tast', B)) { return; }
-            nr = (nr + 1) % POSEN.length; zahl.posen += 1;
-            malFig(POSEN[nr]); LB.ton.spiel(POSEN[nr].ton); LB.fx.funkenAn(fig, null, 10);
+            var kann = LB.show.kann(), p;
+            nr = (nr + 1) % (POSEN.length + kann.length); zahl.posen += 1; p = POSEN[nr];
+            malFig(p || null);
+            if (p) { LB.ton.spiel(p.ton); } else { LB.show.bewege(LB.q('svg', fig), kann[nr - POSEN.length]); }        /* nach den Posen kommen seine Kunststuecke */
+            LB.fx.funkenAn(fig, null, 10);
         });
         LB.q('.zg-konfetti', B).addEventListener('click', function () {
             zahl.konfetti += 1; LB.fx.konfetti(); LB.ton.spiel('jubel');
@@ -841,6 +891,8 @@
     });
 
     LB.extras = {
+        GRAMMATIK: { WER: WER, HABBAR: HABBAR, KOERPER: KOERPER, OHNE_EIN: OHNE_EIN, SCHWACH: SCHWACH },
+        dazu: dazu, nach: function (id) { return EXTRA[id] || null; }, neuIn: neuIn,
         VORRAT: VORRAT, ARTEN: ARTEN, SEITEN: SEITEN, POSEN: POSEN, KOPF: KOPF,
         stand: E, hat: hat, gib: gib, naechstes: naechstes, trage: trage, hupen: hupen, bild: bild,
         fund: fund, seiteVon: function (id) { return SEITE_VON[id] || null; }, anzahl: anzahl, marke: albumMarke,

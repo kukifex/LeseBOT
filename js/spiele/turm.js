@@ -164,7 +164,7 @@
             o.type = form || 'sine'; o.frequency.setValueAtTime(f1, t0);
             if (f2 !== f1) { o.frequency.exponentialRampToValueAtTime(f2, t0 + dauer); }
             g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(laut, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer);
-            o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dauer + 0.03);
+            o.connect(g); g.connect(LB.ton.kanal('ton', c)); o.start(t0); o.stop(t0 + dauer + 0.03);
         } catch (e) { /* Ton ist nie ein Grund fuer einen Absturz */ }
     }
 

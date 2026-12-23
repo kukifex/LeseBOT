@@ -127,6 +127,7 @@
         return reiter().then(function () {
             var box = LB.q('.el-inhalt .wo', B()), text = box ? box.textContent : '';
             t('Reiter „Woche“ ist da und gewählt', !!LB.q('.el-reiter button.an[data-reiter="woche"]', B()) && !!box);
+            t('Reiter „Nutzung“ ist auch da (fehlte bis 0.5.0 in den Seiten)', !!window.NUTZUNG && !!LB.q('.el-reiter button[data-reiter="nutzung"]', B()));
             return LB.speicher.ereignisse().then(function (ev) {
                 t('Erfundenes Jahr geladen: ' + ev.length + ' Ereignisse', ev.length > 1000);
                 t('Seite: 7 Tageskästen, 4 Kacheln, Tabelle mit 6 Zeilen, eine Empfehlung', LB.qa('.wo-tag', box).length === 7 && LB.qa('.wo-kacheln .st-kachel', box).length === 4 && LB.qa('.wo-tab tr', box).length === 7 && LB.qa('.wo-rat', box).length === 1,

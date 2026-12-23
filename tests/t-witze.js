@@ -114,6 +114,7 @@
     /* ---------- ganzer Durchlauf ---------- */
     async function lauf() {
         var S = LB.stand, Wz = LB.witze, alle = Wz.WITZE, G = S.grapheme, bekanntAlle = G.bekannt.slice();
+        S.einstellungen.satzMax = 0;            /* hier zaehlen alle Witze; die Vorgabe (hoechstens fuenf Woerter je Satz) prueft t-satz.js */
         var je = { 1: 0, 2: 0, 3: 0 }, ids = {}, schlecht = [], v1, v2, vA, id, x, k, lg, t, i, n, alt, gesehen, erste;
         ruhe();
 

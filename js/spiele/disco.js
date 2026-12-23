@@ -95,13 +95,13 @@
         var ac = null, master = null, filt = null, rausch = null, naechst = 0, M = { zahl: 0, stumm: false };
         function bereit() {
             var i, d;
-            if (M.stumm || !LB.stand || LB.stand.einstellungen.ton === false) { return false; }
+            if (M.stumm || !LB.stand || !LB.ton.laut('musik')) { return false; }
             try {
                 if (!ac) {
                     ac = LB.ton.audio(); if (!ac) { return false; }
                     master = ac.createGain(); master.gain.value = 0.85;
                     filt = ac.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 16000;
-                    master.connect(filt); filt.connect(ac.destination);
+                    master.connect(filt); filt.connect(LB.ton.kanal('musik', ac));
                     rausch = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); d = rausch.getChannelData(0);
                     for (i = 0; i < d.length; i++) { d[i] = Math.random() * 2 - 1; }
                 }

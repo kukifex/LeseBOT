@@ -63,7 +63,7 @@
             je[s.st] += 1;
             if (ids[s.id] || !/^sz-[a-z-]+$/.test(s.id)) { doppelt.push(s.id); } ids[s.id] = 1;
             /* der Satz sagt genau das, was die Daten als Ziel fuehren */
-            soll = s.nicht ? 'Es ist nicht ' + I.wo(s.nicht.typ, s.nicht.rel, s.nicht.farbe) + '. Es ist ' + I.wo(T.typ, T.rel, T.farbe) + '.' : gross(I.wo(T.typ, T.rel, T.farbe)) + '.';
+            soll = s.nicht ? 'Nicht ' + I.wo(s.nicht.typ, s.nicht.rel, s.nicht.farbe) + '. ' + gross(I.wo(T.typ, T.rel, T.farbe)) + '.' : gross(I.wo(T.typ, T.rel, T.farbe)) + '.';
             if (soll !== s.t || !O[T.typ].p[T.rel] || (s.nicht && !O[s.nicht.typ].p[s.nicht.rel]) || !LB.lernen.lesbar(s.t)) { text.push(s.id + ' "' + s.t + '" / "' + soll + '"'); }
             if (/Aufgabe|Übung|richtig|falsch|Level|Lesen|Lernen/i.test(s.t)) { text.push(s.id + ' verbotenes Wort'); }
             /* 40 Szenen je Satz: genau ein Ziel, 5 bis 6 Verstecke, keines doppelt, alle Schilder lesbar, "nicht"-Versteck vorhanden und nicht das Ziel */

@@ -100,6 +100,25 @@
         pruef('Reihenfolge von selbst (' + folge.length + '): ' + folge.join(' '), folge.length >= 30 && folge.every(function (x, i) { return folge.indexOf(x) === i; }));
         G.bekannt = I().START.slice(); G.fokus = [];
     }
+    /* Von Hand angekreuzte Buchstaben gewinnen: einmaliges Aufraeumen alter Staende und jede Aenderung an der Tafel */
+    function handregel() {
+        var S = LB.stand, G = S.grapheme, alt = JSON.stringify([S.check, S.grapheme]), k, zurueck;
+        function setze(bekannt, neu, mehr) {
+            S.check = { auto: true, neu: neu.map(function (z) { return { z: z, t: LB.jetzt(), woher: 'auto' }; }) };
+            Object.keys(mehr || {}).forEach(function (x) { S.check[x] = mehr[x]; });
+            G.bekannt = bekannt.slice(); G.eingerichtet = true; G.fokus = neu.slice(0, 1);
+            return LB.check.stand();
+        }
+        k = setze(['m', 'a', 'l', 'o', 'i', 'e', 's', 't', 'r', 'n'], ['r', 'n']);
+        pruef('alter Stand mit Handauswahl: selbst Dazugekommenes ist weg (' + G.bekannt.join(' ') + ')', G.bekannt.join('') === 'maloiest');
+        pruef('Automatik ist danach aus, die Eltern sehen was entfernt wurde', k.auto === false && k.entfernt.join() === 'r,n' && !G.fokus.length);
+        G.bekannt.push('r'); LB.check.stand();
+        pruef('laeuft nur ein einziges Mal', G.bekannt.indexOf('r') >= 0);
+        k = setze(I().START, []); pruef('nur die Startzeichen: Automatik bleibt an', k.auto === true && G.bekannt.length === I().START.length);
+        k = setze(['m', 'a', 'l', 'o', 'i', 'e', 's', 't', 'r'], ['r'], { erst: true }); pruef('"Das Spiel findet es heraus": nichts wird entfernt', k.auto === true && G.bekannt.length === 9);
+        LB.check.vonHand(); pruef('Eltern tippen die Tafel an: Automatik aus', LB.check.stand().auto === false);
+        zurueck = JSON.parse(alt); S.check = zurueck[0]; S.grapheme = zurueck[1];
+    }
     async function start() {
         var S = LB.stand, k = I().stand();
         S.grapheme = { bekannt: [], eingerichtet: false, fokus: [] }; S.zaehler.leseRunden = 0; k.erst = false; k.angebotenAm = ''; k.zuletzt = 0; k.neu = []; S.bauplan = S.bauplan || null;
@@ -143,7 +162,7 @@
     }
     window.addEventListener('load', function () {
         setTimeout(async function () {
-            try { stoff(); rechnung(); uebernahme(); await start(); await spiele(); pruef('keine Programmfehler ' + LB.fehler.join(' | '), !LB.fehler.length); T('ZU ENDE'); }
+            try { stoff(); rechnung(); uebernahme(); handregel(); await start(); await spiele(); pruef('keine Programmfehler ' + LB.fehler.join(' | '), !LB.fehler.length); T('ZU ENDE'); }
             catch (e) { T('ABBRUCH ' + e.message + ' ' + String(e.stack).split('\n')[1], false); }
         }, 700);
     });

@@ -199,22 +199,22 @@
         ['sz-gruen-truhe', 2, 'farbe', 'In der grünen Truhe.', 'truhe in gruen'],
         ['sz-gelb-hose', 2, 'farbe', 'In der gelben Hose.', 'hose in gelb'],
 
-        ['sz-nicht-fass-rohr', 3, 'ort', 'Es ist nicht im Fass. Es ist im Rohr.', 'rohr in', 'fass in'],
-        ['sz-nicht-eimer-topf', 3, 'ort', 'Es ist nicht im Eimer. Es ist im Topf.', 'topf in', 'eimer in'],
-        ['sz-nicht-auto-regal', 3, 'ort', 'Es ist nicht im Auto. Es ist im Regal.', 'regal in', 'auto in'],
-        ['sz-nicht-kiste-fass', 3, 'ort', 'Es ist nicht in der Kiste. Es ist im Fass.', 'fass in', 'kiste in'],
-        ['sz-nicht-topf-tonne', 3, 'ort', 'Es ist nicht im Topf. Es ist in der Tonne.', 'tonne in', 'topf in'],
-        ['sz-nicht-regal-kiste', 3, 'ort', 'Es ist nicht im Regal. Es ist in der Kiste.', 'kiste in', 'regal in'],
-        ['sz-nicht-auf-sofa', 3, 'lage', 'Es ist nicht auf dem Sofa. Es ist unter dem Sofa.', 'sofa unter', 'sofa auf'],
-        ['sz-nicht-unter-tisch', 3, 'lage', 'Es ist nicht unter dem Tisch. Es ist auf dem Tisch.', 'tisch auf', 'tisch unter'],
-        ['sz-nicht-im-auto', 3, 'lage', 'Es ist nicht im Auto. Es ist unter dem Auto.', 'auto unter', 'auto in'],
-        ['sz-nicht-hinter-tor', 3, 'lage', 'Es ist nicht hinter dem Tor. Es ist neben dem Tor.', 'tor neben', 'tor hinter'],
-        ['sz-nicht-auf-tonne', 3, 'lage', 'Es ist nicht auf der Tonne. Es ist hinter der Tonne.', 'tonne hinter', 'tonne auf'],
-        ['sz-nicht-im-fass', 3, 'lage', 'Es ist nicht im Fass. Es ist auf dem Fass.', 'fass auf', 'fass in'],
-        ['sz-nicht-neben-lampe', 3, 'lage', 'Es ist nicht neben der Lampe. Es ist unter der Lampe.', 'lampe unter', 'lampe neben'],
-        ['sz-nicht-auf-rohr', 3, 'lage', 'Es ist nicht auf dem Rohr. Es ist im Rohr.', 'rohr in', 'rohr auf'],
-        ['sz-nicht-rot-kiste', 3, 'farbe', 'Es ist nicht in der roten Kiste. Es ist in der blauen Kiste.', 'kiste in blau', 'kiste in rot'],
-        ['sz-nicht-blau-eimer', 3, 'farbe', 'Es ist nicht im blauen Eimer. Es ist im roten Eimer.', 'eimer in rot', 'eimer in blau']
+        ['sz-nicht-fass-rohr', 3, 'ort', 'Nicht im Fass. Im Rohr.', 'rohr in', 'fass in'],
+        ['sz-nicht-eimer-topf', 3, 'ort', 'Nicht im Eimer. Im Topf.', 'topf in', 'eimer in'],
+        ['sz-nicht-auto-regal', 3, 'ort', 'Nicht im Auto. Im Regal.', 'regal in', 'auto in'],
+        ['sz-nicht-kiste-fass', 3, 'ort', 'Nicht in der Kiste. Im Fass.', 'fass in', 'kiste in'],
+        ['sz-nicht-topf-tonne', 3, 'ort', 'Nicht im Topf. In der Tonne.', 'tonne in', 'topf in'],
+        ['sz-nicht-regal-kiste', 3, 'ort', 'Nicht im Regal. In der Kiste.', 'kiste in', 'regal in'],
+        ['sz-nicht-auf-sofa', 3, 'lage', 'Nicht auf dem Sofa. Unter dem Sofa.', 'sofa unter', 'sofa auf'],
+        ['sz-nicht-unter-tisch', 3, 'lage', 'Nicht unter dem Tisch. Auf dem Tisch.', 'tisch auf', 'tisch unter'],
+        ['sz-nicht-im-auto', 3, 'lage', 'Nicht im Auto. Unter dem Auto.', 'auto unter', 'auto in'],
+        ['sz-nicht-hinter-tor', 3, 'lage', 'Nicht hinter dem Tor. Neben dem Tor.', 'tor neben', 'tor hinter'],
+        ['sz-nicht-auf-tonne', 3, 'lage', 'Nicht auf der Tonne. Hinter der Tonne.', 'tonne hinter', 'tonne auf'],
+        ['sz-nicht-im-fass', 3, 'lage', 'Nicht im Fass. Auf dem Fass.', 'fass auf', 'fass in'],
+        ['sz-nicht-neben-lampe', 3, 'lage', 'Nicht neben der Lampe. Unter der Lampe.', 'lampe unter', 'lampe neben'],
+        ['sz-nicht-auf-rohr', 3, 'lage', 'Nicht auf dem Rohr. Im Rohr.', 'rohr in', 'rohr auf'],
+        ['sz-nicht-rot-kiste', 3, 'farbe', 'Nicht in der roten Kiste. In der blauen Kiste.', 'kiste in blau', 'kiste in rot'],
+        ['sz-nicht-blau-eimer', 3, 'farbe', 'Nicht im blauen Eimer. Im roten Eimer.', 'eimer in rot', 'eimer in blau']
     ].map(function (z) {
         function teil(x) { var t = x.split(' '); return { typ: t[0], rel: t[1], farbe: t[2] || null }; }
         return { id: z[0], st: z[1], art: z[2], t: z[3], ziel: teil(z[4]), nicht: z[5] ? teil(z[5]) : null, g: LB.inhalt.braucht(z[3]) };

@@ -1,9 +1,17 @@
 /* Belohnung: Besitz an Teilen, Wunsch-Bauplan, Energiezellen, Akku, Kapseln, freigeschaltete Spiele.
-   Regel: Zellen gibt es nur fuer geloeste Lesemomente. Ein Akku = eine Runde Spass-Spiel. */
+   Regel: Zellen gibt es nur fuer geloeste Lesemomente. Ein Akku = eine Runde Spass-Spiel.
+   Takt (Wunsch vom 23.12.2026: der Vorrat soll lange reichen): hoechstens ZWEI Vorschlaege, hoechstens EIN neues Teil je Lese-Runde.
+   Kommt eine Kapsel dazu, waehrend es in dieser Runde schon ein Teil gab, wartet sie (S.kapselWartet) und geht nach einer
+   spaeteren Runde ohne neues Teil auf. S.teilRunde = Nummer der Lese-Runde, zu der das letzte Teil gehoert. */
 (function () {
     'use strict';
     var LB = window.LB;
     var START_STILE = ['hightech', 'ninja', 'dino'];
+    var WAHL = 2;               /* so viele Bauplaene stehen zur Wahl */
+    var WARTE_MAX = 5;          /* so viele Kapseln warten hoechstens */
+    /* Zellen je Bauplan: am Anfang schnell, dann braucht ein Teil mehr als eine Runde. In den Runden dazwischen gibt es ein Extra
+       oder einen Erfolg (js/extras.js, js/mod/show.js) – je Runde EINE neue Sache */
+    function bedarf() { var n = LB.stand.teileGebaut || 0; return n === 0 ? 3 : (n < 4 ? 5 : (n < 12 ? 8 : 10)); }
 
     /* Spiele. braucht = Teil, dessen BESITZ das Spiel freischaltet (Tragen ist nicht noetig). */
     /* Teile mit Faehigkeit (schalten ein Spass-Spiel frei) kommen in dieser Reihenfolge als erster Vorschlag */
@@ -53,17 +61,20 @@
         return topf.length ? LB.wahl(topf, rnd) : null;
     }
 
-    /* Drei Vorschlaege aus verschiedenen Plaetzen; bleibt gespeichert, bis gewaehlt wurde */
+    /* Hoechstens zwei Vorschlaege aus verschiedenen Plaetzen; bleibt gespeichert, bis gewaehlt wurde */
     function angebot() {
         var S = LB.stand, frei = fehlend(), aus = [], plaetze = {}, id, n = 0;
-        if (S.angebot && S.angebot.length && S.angebot.every(function (x) { return R().teil(x) && !hat(x); })) { return S.angebot; }
+        if (S.angebot && S.angebot.length && S.angebot.every(function (x) { return R().teil(x) && !hat(x); })) {
+            if (S.angebot.length > WAHL) { S.angebot = S.angebot.slice(0, WAHL); }        /* Spielstand aus der Zeit mit drei Vorschlaegen */
+            return S.angebot;
+        }
         VORRANG.forEach(function (v) { if (!aus.length && frei.indexOf(v) >= 0) { aus.push(v); plaetze[R().alle[v].platz] = 1; } });
-        while (aus.length < 3 && n < 300) {
+        while (aus.length < WAHL && n < 300) {
             n++;
             id = gewichtet(frei);
             if (!id) { break; }
             if (aus.indexOf(id) >= 0) { continue; }
-            if (plaetze[R().alle[id].platz] && n < 200) { continue; }   /* moeglichst drei verschiedene Plaetze */
+            if (plaetze[R().alle[id].platz] && n < 200) { continue; }   /* moeglichst verschiedene Plaetze */
             aus.push(id); plaetze[R().alle[id].platz] = 1;
         }
         S.angebot = aus;
@@ -73,14 +84,13 @@
     function waehle(id) {
         var S = LB.stand;
         if (!R().teil(id) || hat(id)) { return null; }
-        S.bauplan = { id: id, fort: 0, bedarf: S.teileGebaut === 0 ? 3 : 5 };
+        S.bauplan = { id: id, fort: 0, bedarf: bedarf() };
         S.angebot = null;
         LB.speicher.ereignis('bauplan', { teil: id, platz: R().alle[id].platz, stil: R().alle[id].st });
-        /* angesparte Zellen einsetzen */
-        var fertig = null;
-        while (S.zellen > 0 && S.bauplan) { S.zellen -= 1; fertig = zelleEinsetzen() || fertig; }
+        /* angesparte Zellen einsetzen – eine fehlt danach immer noch: fertig wird ein Teil nur beim Lesen, nie schon beim Aussuchen */
+        while (S.zellen > 0 && S.bauplan.fort < S.bauplan.bedarf - 1) { S.zellen -= 1; S.bauplan.fort += 1; }
         LB.speicher.sichern();
-        return fertig;
+        return null;
     }
 
     function zelleEinsetzen() {
@@ -90,6 +100,7 @@
         if (b.fort < b.bedarf) { return null; }
         id = b.id;
         if (!hat(id)) { S.besitz.push(id); }
+        S.teilRunde = S.zaehler.leseRunden + 1;         /* gehoert zur laufenden Runde (gezaehlt wird sie erst an ihrem Ende) */
         S.teileGebaut += 1; S.bauplan = null; S.neu = (S.neu || []).concat([id]); S.zeigen = (S.zeigen || []).concat([id]);
         LB.speicher.ereignis('teil', { teil: id, woher: 'bauplan', besitz: S.besitz.length });
         return id;
@@ -108,8 +119,12 @@
         var S = LB.stand, E = S.einstellungen;
         S.zaehler.leseRunden += 1;
         S.akku = Math.min(E.akkuMax, S.akku + E.akkuJeRunde);
+        if (S.kapselWartet > 0 && !teilDran()) { S.kapselWartet -= 1; if (!kapsel('gewartet')) { S.kapselWartet = 0; } }
         LB.speicher.sichern();
     }
+    /* Gab es zu dieser Lese-Runde schon ein neues Teil? */
+    function teilDran() { return (S0().teilRunde || 0) >= Math.max(1, S0().zaehler.leseRunden); }
+    function S0() { return LB.stand; }
     function akkuNehmen() {
         var S = LB.stand;
         if (S.akku < 1) { return false; }
@@ -117,10 +132,12 @@
         return true;
     }
 
-    /* Kapsel aus einem Spass-Spiel: ein zufaelliges Teil, das noch fehlt */
+    /* Kapsel (Spass-Spiel, Gebiet, Album …): ein zufaelliges Teil, das noch fehlt. null = nichts mehr da oder die Kapsel wartet (kapselWartet()) */
     function kapsel(woher) {
         var S = LB.stand, frei = fehlend().filter(function (id) { return !S.bauplan || S.bauplan.id !== id; }), id = gewichtet(frei);
-        if (!id) { return null; }
+        if (!id) { S.kapselWartet = 0; return null; }
+        if (teilDran()) { S.kapselWartet = Math.min(WARTE_MAX, (S.kapselWartet || 0) + 1); LB.speicher.sichern(); return null; }
+        S.teilRunde = S.zaehler.leseRunden || 1;
         S.besitz.push(id); S.neu = (S.neu || []).concat([id]); S.zeigen = (S.zeigen || []).concat([id]);
         if (S.angebot && S.angebot.indexOf(id) >= 0) { S.angebot = null; }
         LB.speicher.ereignis('teil', { teil: id, woher: woher || 'kapsel', besitz: S.besitz.length });
@@ -140,6 +157,6 @@
     LB.belohnung = {
         START_STILE: START_STILE, VORRANG: VORRANG,
         start: start, hat: hat, fehlend: fehlend, angebot: angebot, waehle: waehle, schritt: schritt,
-        leseRundeFertig: leseRundeFertig, akkuNehmen: akkuNehmen, kapsel: kapsel, spiele: spiele, schaltetFrei: schaltetFrei
+        leseRundeFertig: leseRundeFertig, akkuNehmen: akkuNehmen, kapsel: kapsel, kapselWartet: function () { return LB.stand.kapselWartet || 0; }, teilDran: teilDran, bedarf: bedarf, WAHL: WAHL, spiele: spiele, schaltetFrei: schaltetFrei
     };
 })();

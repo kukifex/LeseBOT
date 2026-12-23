@@ -147,19 +147,21 @@
         /* Beginn der Runde. Hat die Geschichte einen Satz fuer diese Runde (LB.kampagne.spruch(), etwa jede zweite), sagt Piko erst
            den und danach – nach 3,5 s – was zu tun ist; die Kampagne schweigt dann von selbst. Beim allerersten Mal in einem Spiel
            geht dessen eigene Einleitung vor. Hat das Kind in der Zwischenzeit schon getippt, kommt die spaete Ansage nicht mehr dazwischen
-           (das Ohr sagt sie jederzeit). Die Uhren fuer Wiederholen und Hilfe laufen unveraendert ab dem Start. */
+           (das Ohr sagt sie jederzeit). Die Uhren fuer Wiederholen und Hilfe laufen erst, wenn die Ansage vorbei ist (ab): Denkzeit ist
+           die Zeit, in der niemand redet. */
         R.start = function () {
             var satz = '';
+            function ab() { ruhe = LB.jetzt() + 3000; }
             opt.neu(R);
             try { satz = (LB.kampagne && LB.kampagne.spruch && LB.kampagne.spruch()) || ''; } catch (e) { satz = ''; }
-            if (opt.intro && !S.gesehen[opt.spiel]) { S.gesehen[opt.spiel] = 1; R.spaeter(function () { LB.fx.sag(opt.intro, { dauer: 4200 }); }, 500); }
+            if (opt.intro && !S.gesehen[opt.spiel]) { S.gesehen[opt.spiel] = 1; R.spaeter(function () { LB.fx.sag(opt.intro, { dauer: 4200 }); ab(); }, 500); }
             else if (satz && anleitung) {
                 beruehrt = false;
                 R.spaeter(function () { LB.fx.sag(satz, { dauer: 3200 }); }, 500);
-                R.spaeter(function () { if (!beruehrt && R.nr === 0) { LB.fx.sag(anleitung, { dauer: 3200 }); } }, 4000);
+                R.spaeter(function () { if (!beruehrt && R.nr === 0) { LB.fx.sag(anleitung, { dauer: 3200 }); ab(); } }, 4000);
             }
             else if (satz) { R.spaeter(function () { LB.fx.sag(satz, { dauer: 3200 }); }, 500); }
-            else if (anleitung) { R.spaeter(function () { LB.fx.sag(anleitung, { dauer: 3200 }); }, 500); }   /* jede Runde beginnt mit der Ansage */
+            else if (anleitung) { R.spaeter(function () { LB.fx.sag(anleitung, { dauer: 3200 }); ab(); }, 500); }   /* jede Runde beginnt mit der Ansage */
         };
         return R;
     }
@@ -209,7 +211,7 @@
             if (abbruch || !opt.dauer) { return LB.app.weiter(); }
             LB.ton.spiel(geschafft ? 'jubel' : 'akku'); if (geschafft) { LB.fx.konfetti(); }
             var o = LB.el('div', { class: 'sp-ende' }, '<h2>' + (opt.zeichen || '🔩') + ' ' + F.punkte + '</h2><p>' +
-                (opt.ziel ? (geschafft ? (teil ? 'Kapsel verdient!' : 'Ziel geschafft!') : 'Noch ' + (opt.ziel - F.punkte) + ' bis zur Kapsel.') : 'Geschafft!') +
+                (opt.ziel ? (geschafft ? (teil ? 'Kapsel verdient!' : (LB.belohnung.kapselWartet() ? 'Kapsel verdient! Sie geht nach einem Einsatz auf.' : 'Ziel geschafft!')) : 'Noch ' + (opt.ziel - F.punkte) + ' bis zur Kapsel.') : 'Geschafft!') +
                 '</p><button class="knopf los"><span class="ic">▶</span><span class="wort">Weiter</span></button>');
             wurzel.appendChild(o);
             o.querySelector('button').addEventListener('click', function () { LB.ton.spiel('klick'); LB.app.weiter(); });

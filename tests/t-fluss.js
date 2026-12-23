@@ -147,7 +147,7 @@
             alt = JSON.stringify(S.robot.teile[LB.robot.teil(id).platz]);
             LB.app.zeige('ergebnis'); fertigLaufen();
             k = LB.q('.eg-teil[data-teil="' + id + '"]', B());
-            t('Zugabe-Zelle macht das Teil fertig: Karte, Orden und Bauplan-Wahl auf einem Bild', !!k && !!LB.q('.ta-orden', B()) && LB.qa('[data-plan]', B()).length === 3 && LB.belohnung.hat(id) && !S.bauplan);
+            t('Zugabe-Zelle macht das Teil fertig: Karte, Orden und Bauplan-Wahl auf einem Bild', !!k && !!LB.q('.ta-orden', B()) && LB.qa('[data-plan]', B()).length === 2 && LB.belohnung.hat(id) && !S.bauplan);
             ziele('Abschluss'); worte('Abschluss');
             t('alles im Bild: Roboter, Karten, Baupläne, Weiter', [LB.q('.eg-rob', B()), k, LB.q('.eg-wahl', B()), LB.q('[data-w]', B())].every(drin));
             klick(k);
@@ -158,10 +158,11 @@
             klick(LB.q('[data-w]', B()));
             t('Weiter ohne Bauplan: gleich Hangar ohne Bauplan, Knopf „Neues Teil“ – kein Bildschirm dazwischen', LB.app.aktuell() === 'hangar' && !S.bauplan && !!LB.q('[data-wahl]', B()) && !(S.zeigen || []).length, LB.app.aktuell());
             klick(LB.q('[data-wahl]', B()));
-            t('der Knopf im Hangar öffnet die Bauplan-Wahl wie bisher', LB.app.aktuell() === 'wahl' && LB.qa('.wahlkarte', B()).length === 3);
+            t('der Knopf im Hangar öffnet die Bauplan-Wahl wie bisher', LB.app.aktuell() === 'wahl' && LB.qa('.wahlkarte', B()).length === 2);
             klick(LB.q('.wahlkarte', B())); await warte(700);
             t('gewählt: zurück im Hangar mit Bauplan', LB.app.aktuell() === 'hangar' && !!S.bauplan);
             /* alte Wege bleiben: Kapsel aus einem Spass-Spiel, Abbruch */
+            t('in dieser Runde gab es schon ein Teil: die Kapsel wartet', LB.belohnung.kapsel('test') === null && LB.belohnung.kapselWartet() === 1); S.kapselWartet = 0; S.teilRunde = 0;
             n = LB.belohnung.kapsel('test');
             LB.app.weiter();
             t('Kapsel außerhalb einer Runde: „Neues Teil“ erscheint wie bisher', LB.app.aktuell() === 'teil' && !!n, LB.app.aktuell());

@@ -1,7 +1,10 @@
 /* Service Worker: legt alle Dateien der App auf dem Geraet ab, damit sie ohne Internet laeuft.
    Bei jeder neuen Fassung VERSION hochzaehlen (gleich wie LB.VERSION in js/kern.js) – sonst bleibt das iPad auf dem alten Stand. */
-var VERSION = '0.5.0';
+var VERSION = '0.6.0';
 var CACHE = 'lesebot-' + VERSION;
+/* Pikos Stimme liegt in einem eigenen Speicher: die Dateinamen tragen eine Pruefsumme, eine neue Fassung der App laedt sie also nicht noch einmal */
+var STIMME = 'lesebot-stimme';
+var STIMMEN = ['stimme/s0-abec25b7.bin', 'stimme/s1-70f448d4.bin', 'stimme/s2-72d7af32.bin', 'stimme/s3-ddabdfe1.bin', 'stimme/s4-8b7a7bde.bin', 'stimme/s5-f0270620.bin', 'stimme/s6-a3f8347d.bin', 'stimme/s7-3a5392e4.bin', 'stimme/s8-e3a13c18.bin'];
 var DATEIEN = [
     './',
     'css/app.css',
@@ -35,6 +38,7 @@ var DATEIEN = [
     'css/s-scanner.css',
     'css/s-schatz.css',
     'css/s-schmiede.css',
+    'css/s-show.css',
     'css/s-tag.css',
     'css/s-tandem.css',
     'css/s-teppich.css',
@@ -75,6 +79,8 @@ var DATEIEN = [
     'js/mod/intro.js',
     'js/mod/musik.js',
     'js/mod/saison.js',
+    'js/mod/satz.js',
+    'js/mod/show.js',
     'js/mod/spur.js',
     'js/mod/tag.js',
     'js/mod/tandem.js',
@@ -128,14 +134,25 @@ var DATEIEN = [
     'js/teile/torso.js',
     'js/teile/visier.js',
     'js/ton.js',
-    'manifest.webmanifest'
+    'manifest.webmanifest',
+    'stimme/index.js'
 ];
 self.addEventListener('install', function (e) {
-    e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(DATEIEN); }).then(function () { return self.skipWaiting(); }));
+    e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(DATEIEN); }).then(stimmeHolen).then(function () { return self.skipWaiting(); }));
 });
+/* fehlende Stimm-Dateien holen, alte wegwerfen; klappt eine nicht, kommt sie beim ersten Gebrauch */
+function stimmeHolen() {
+    return caches.open(STIMME).then(function (c) {
+        return c.keys().then(function (da) {
+            var hat = da.map(function (r) { return new URL(r.url).pathname.replace(/^.*\/(stimme\/)/, '$1'); });
+            return Promise.all(da.filter(function (r, i) { return STIMMEN.indexOf(hat[i]) < 0; }).map(function (r) { return c.delete(r); }).concat(
+                STIMMEN.filter(function (s) { return hat.indexOf(s) < 0; }).map(function (s) { return c.add(s).catch(function () { /* spaeter */ }); })));
+        });
+    }).catch(function () { /* ohne Vorrat geht es auch */ });
+}
 self.addEventListener('activate', function (e) {
     e.waitUntil(caches.keys().then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return k.indexOf('lesebot-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+        return Promise.all(keys.filter(function (k) { return k.indexOf('lesebot-') === 0 && k !== CACHE && k !== STIMME; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
@@ -152,6 +169,10 @@ self.addEventListener('fetch', function (e) {
         return;
     }
     e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (treffer) {
-        return treffer || fetch(e.request);
+        if (treffer) { return treffer; }
+        return fetch(e.request).then(function (antwort) {
+            if (antwort && antwort.ok && /\/stimme\/[^/]+\.bin$/.test(pfad)) { var kopie = antwort.clone(); e.waitUntil(caches.open(STIMME).then(function (c) { return c.put(e.request, kopie); })); }
+            return antwort;
+        });
     }));
 });

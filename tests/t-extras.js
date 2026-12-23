@@ -200,13 +200,13 @@
                 if (!s) { kein += 1; return; }
                 n += 1; formen[s.form] = (formen[s.form] || 0) + 1; b = N[s.mit]; t = s.text;
                 if (!b || b === a) { schlecht.push(t + ' (zweites Wort)'); return; }
-                if (t.indexOf(a.text) < 0 || t.indexOf(b.text) < 0 || !/^[A-ZÄÖÜ][^.]*\.$/.test(t) || / {2}/.test(t)) { schlecht.push(t); return; }
+                if (t.indexOf(a.text) < 0 || t.indexOf(b.text) < 0 || !/^[A-ZÄÖÜ][^.]*\.( Da ist [^.]*\.)?$/.test(t) || / {2}/.test(t)) { schlecht.push(t); return; }
                 if (s.form === 'hat' || s.form === 'will' || s.form === 'mag') {
                     if (t !== soll(s.form, a, b) && t !== soll(s.form, b, a)) { schlecht.push(t + ' (Fall)'); }
                 } else if (s.form === 'mit') {
                     if (!new RegExp('^Hier ist (ein|eine|der|die|das) \\S+ mit (' + EIN(a.art, 3) + ' ' + a.text + '|' + EIN(b.art, 3) + ' ' + b.text + ')\\.$').test(t)) { schlecht.push(t + ' (3. Fall)'); }
                 } else if (s.form === 'da') {
-                    if (!/^Hier ist (ein|eine|der|die|das) \S+ und da ist (ein|eine|der|die|das) \S+\.$/.test(t)) { schlecht.push(t + ' (da)'); }
+                    if (!/^Hier ist (ein|eine|der|die|das) \S+\. Da ist (ein|eine|der|die|das) \S+\.$/.test(t)) { schlecht.push(t + ' (da)'); }
                 } else { schlecht.push(t + ' (Form ' + s.form + ')'); }
                 /* "einen" und "den" nur vor der-Wörtern, "eine" nur vor die-Wörtern */
                 t.replace(/\b(einen|den|einem|einer|eine|ein) (\S+?)[ .]/g, function (m, art, wort) {
@@ -274,7 +274,9 @@
             pruef('Hut ändert LB.robot.svg(LB.stand.robot)', LB.robot.svg(S.robot) !== vorher && LB.robot.svg(S.robot).indexOf('ex-' + id) > 0);
             pruef('fremder Bauplan bleibt ohne Hut', LB.robot.svg(LB.robot.standard()).indexOf('ex-hut') < 0);
             LB.melde('runde', { spiel: 'kran', n: 5, selbst: 3 });
-            pruef('zweite Runde: wieder genau eins, diesmal eine Hupe', X().besitz.length === 2 && /^hupe-/.test(X().besitz[1]) && X().hupe === X().besitz[1], X().besitz.join(','));
+            pruef('zweite Runde: wieder genau eins, diesmal ein Kunststück', X().besitz.length === 2 && /^trick-/.test(X().besitz[1]), X().besitz.join(','));
+            X().besitz.pop(); X().zeig = []; LB.extras.gib('hupe-troete', 'test'); X().zeig = ['hupe-troete'];
+            pruef('die erste Hupe ist gleich meine Hupe', X().hupe === 'hupe-troete');
             LB.app.zeige('ergebnis');
             karte = LB.q('.ergebnis .eg-eigen');
             pruef('Hupe steht als Karte da', !!karte && !!LB.q('.ex-eg-hupe', karte) && !X().zeig.length, karte ? karte.textContent : 'keine Karte');
@@ -423,6 +425,7 @@
         });
         schritt('ganzer Vorrat', function () {
             var n = 0, V = LB.extras.VORRAT.length, merk = {}, doppelt = 0;
+            S.zaehler.leseRunden = 100; S.zaehler.lesemomente = 1000; S.teileGebaut = 25; S.teilRunde = 0; S.kampagne = { gebiet: 5, mission: 0 }; LB.inhalt.WOERTER.slice(0, 120).forEach(function (w) { X().album[w.id] = X().album[w.id] || { n: 1, erst: 1 }; });       /* alle Erfolge erreicht */
             while (LB.extras.naechstes() && n < 200) { LB.melde('runde', { spiel: 'kran', n: 5, selbst: 5 }); n++; }
             X().besitz.forEach(function (id) { if (merk[id]) { doppelt++; } merk[id] = 1; });
             pruef('nach ' + V + ' Runden ist alles da, nichts doppelt', X().besitz.length === V && !doppelt, X().besitz.length + ' / ' + doppelt);
@@ -430,7 +433,8 @@
             pruef('danach kommt nichts mehr (kein Fehler)', X().besitz.length === V);
             X().zeig = [];
             LB.app.zeige('werkstatt'); klick(reiter('Extras'));
-            pruef('Reiter Extras zeigt alle ' + V + ' Karten', LB.qa('.wk-liste button.ex-karte').length === V && !LB.q('.wk-liste .ex-offen'), LB.qa('.wk-liste button.ex-karte').length);
+            n = LB.qa('.wk-liste button.ex-karte').length; klick(reiter('Show')); n += LB.qa('.wk-liste button.ex-karte').length;
+            pruef('Reiter Extras und Show zeigen zusammen alle ' + V + ' Karten', n === V && !LB.q('.wk-liste .ex-offen') && !LB.q('.wk-liste .ex-ziel'), n); klick(reiter('Extras'));
             klick(LB.qa('.wk-liste .ex-k-jubel')[0]);
             pruef('Jubel gewählt: Konfetti in seinen Farben', !!X().jubel);
             LB.app.zeige('hangar');

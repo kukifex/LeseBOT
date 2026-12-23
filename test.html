@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="css/s-scanner.css">
 <link rel="stylesheet" href="css/s-schatz.css">
 <link rel="stylesheet" href="css/s-schmiede.css">
+<link rel="stylesheet" href="css/s-show.css">
 <link rel="stylesheet" href="css/s-tag.css">
 <link rel="stylesheet" href="css/s-tandem.css">
 <link rel="stylesheet" href="css/s-teppich.css">
@@ -76,6 +77,7 @@
 <script src="js/lernen.js"></script>
 <script src="js/belohnung.js"></script>
 <script src="js/ton.js"></script>
+<script src="stimme/index.js"></script>
 <script src="js/statistik.js"></script>
 <script src="js/app.js"></script>
 <script src="js/spiele.js"></script>
@@ -121,12 +123,16 @@
 <script src="js/mod/intro.js"></script>
 <script src="js/mod/musik.js"></script>
 <script src="js/mod/saison.js"></script>
+<script src="js/mod/satz.js"></script>
+<script src="js/mod/show.js"></script>
 <script src="js/mod/spur.js"></script>
 <script src="js/mod/tag.js"></script>
 <script src="js/mod/tandem.js"></script>
 <script src="js/mod/vorlesen.js"></script>
 <script src="js/mod/witze.js"></script>
 <script src="js/mod/woche.js"></script>
+<script src="js/nutzung.js"></script>
+<script src="js/nutzung-app.js"></script>
 <!-- /SPIELE -->
 <script>
 /* Eroeffnung und Tagesauftrag gehoeren zum Rahmen und werden hier mitgeprueft. Stehen sie noch nicht in der Dateiliste oben
@@ -215,7 +221,7 @@
         t('Starter: 30 Teile (3 Stile × 10 Plätze)', vorher === 30 || Object.keys(R.alle).length < 300, vorher);
         S.bauplan = null; S.angebot = null; S.zellen = 0; S.zeigen = [];
         var ang = LB.belohnung.angebot();
-        t('Angebot: 3 fehlende Teile', ang.length === 3 && ang.every(function (id) { return !LB.belohnung.hat(id); }), ang.join(','));
+        t('Angebot: höchstens 2 fehlende Teile', ang.length === 2 && ang.every(function (id) { return !LB.belohnung.hat(id); }), ang.join(','));
         LB.belohnung.waehle(ang[0]);
         var bed = S.bauplan.bedarf, fertig = null;
         for (i = 0; i < bed; i++) { fertig = LB.belohnung.schritt(); }
@@ -290,15 +296,15 @@
                 if (passt) { gut = i; } else if (schlecht < 0) { schlecht = i; }
             });
             if (falschZuerst) {
-                p = p.then(function () { klick(kisten[schlecht]); klick(LB.q('.greif', B)); return warte(3800); });
+                p = p.then(function () { klick(kisten[schlecht]); return warte(5000); });
             }
-            return p.then(function () { klick(kisten[gut]); klick(LB.q('.greif', B)); return warte(2700); });
+            return p.then(function () { klick(kisten[gut]); return warte(4200); });
         }
         /* Warten: nach 12 s sagt Piko die Anleitung noch einmal, nach 30 s kommt die Hilfe (beides wird mitgeschrieben) */
         return warte(300).then(function () {
             t('Anleitung: Ohr-Knopf vorhanden', !!LB.q('.rd-ohr', B));
             klick(LB.q('.rd-ohr', B));
-            return warte(31500);
+            return warte(36000);      /* die Uhr beginnt drei Sekunden nach der Ansage */
         }).then(function () {
             t('Warten: Hilfe leuchtet nach 30 s', !!LB.q('.kr-kiste.tipp', B));
             return LB.speicher.ereignisse();
@@ -318,13 +324,11 @@
             var teil = LB.q('.ergebnis .eg-teil[data-teil="ruecken-flieger-s"]', B);
             plaene = LB.qa('.ergebnis [data-plan]', B);
             t('Abschluss: neues Teil als Karte', !!teil && /Neu/.test(teil.textContent), LB.qa('.eg-karte', B).length);
-            t('Abschluss: Extra als Karte', !!LB.q('.ergebnis .eg-eigen .ex-eg-hut', B) && S.extras.besitz.length === 1 && !S.extras.zeig.length, S.extras.besitz.join(','));
+            t('Abschluss: neues Teil, also kein Extra dazu (eine neue Sache je Runde)', !LB.q('.ergebnis [class*="ex-eg-"]', B) && LB.extras.stand().besitz.length === 0, S.extras.besitz.join(','));
             t('Abschluss: Tagesauftrag geschafft – Orden und eine Zelle Zugabe', !!LB.q('.ergebnis .ta-orden', B) && !!S.tag.fertig && S.tag.bonus === 0 && S.zellen === 1, JSON.stringify(S.tag) + ' Zellen ' + S.zellen);
-            t('Abschluss: drei Baupläne zur Wahl, ein Knopf Weiter', plaene.length === 3 && LB.qa('.ergebnis [data-w]', B).length === 1, plaene.length);
+            t('Abschluss: zwei Baupläne zur Wahl, ein Knopf Weiter', plaene.length === 2 && LB.qa('.ergebnis [data-w]', B).length === 1, plaene.length);
             klick(teil);
             t('Abschluss: Tipp auf die Karte baut das Teil an', S.robot.teile.ruecken === 'ruecken-flieger-s' && teil.classList.contains('an') && LB.q('.eg-rob', B).innerHTML.length > 500);
-            klick(LB.q('.ergebnis .ex-eg-hut', B).closest('.eg-karte'));
-            t('Abschluss: Tipp auf das Extra setzt den Hut auf', S.extras.hut === S.extras.besitz[0] && !!LB.q('.eg-rob .ex-hut', B), S.extras.hut);
             t('Abschluss: solange die Wahl aussteht, leuchten die Baupläne (Klasse „offen“)', LB.q('.ergebnis', B).classList.contains('offen'));
             klick(plaene[0]);
             t('Abschluss: Bauplan gewählt, die Zugabe-Zelle steckt schon drin', !!S.bauplan && S.bauplan.id === plaene[0].dataset.plan && S.bauplan.fort === 1 && !LB.q('[data-plan]', B) && LB.qa('.eg-bau .zellen i.voll', B).length === 1 && !LB.q('.ergebnis', B).classList.contains('offen'),
@@ -444,9 +448,9 @@
     function elternNeu() {
         var S = LB.stand, B = document.getElementById('buehne'), hatte = LB.lernen.vorschlag, alt = S.grapheme.bekannt.slice(), m;
         LB.app.zeige('eltern', { test: true, id: 'einstellungen' });
-        m = LB.q('input[data-set="musik"]', B);
-        t('Einstellungen: Musik (an) als Schalter', !!m && m.checked && S.einstellungen.musik === true);
-        m.checked = false; m.dispatchEvent(new Event('change', { bubbles: true }));
+        m = LB.q('input[data-laut="musik"]', B);
+        t('Einstellungen: Musik als Regler, leiser als Effekte', !!m && Number(m.value) === 40 && LB.ton.REGLER.ton[1] === 70 && LB.qa('input[data-laut]', B).length === 3);
+        m.value = 0; m.dispatchEvent(new Event('change', { bubbles: true }));
         t('Einstellungen: Musik lässt sich ausschalten', S.einstellungen.musik === false);
         S.einstellungen.musik = true;
         S.grapheme.bekannt = alt.filter(function (z) { return z !== 'm'; });

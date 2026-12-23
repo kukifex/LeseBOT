@@ -195,7 +195,7 @@
         return aus;
     }
     function spielbar(sz) { return stellen(sz).length > 0; }
-    function vorrat(st) { return SZENEN.filter(function (sz) { return (!st || sz.st === st) && spielbar(sz); }); }
+    function vorrat(st) { return SZENEN.filter(function (sz) { return (!st || sz.st === st) && LB.satz.kurz(sz.ziel) && spielbar(sz); }); }
     /* Wortbau-Stufe des Kindes (LB.lernen.pool): die Namenwoerter, die fuer es gerade dran sind – { Text: 1 } oder null */
     function poolMenge() {
         var p = null, m = {};

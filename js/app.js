@@ -45,6 +45,7 @@
         var S = LB.stand, i, z;
         if (opt && opt.ohneWahl) { ohneWahl = true; }
         if (!S.gesehen.intro && schirme.intro && !LB.app.ohneZwischen) { return LB.app.zeige('intro'); }   /* Eroeffnung, ein einziges Mal */
+        if (!S.gesehen.krakel && schirme.krakel && !LB.app.ohneZwischen) { return LB.app.zeige('krakel'); }   /* wer ist Krakel? ein einziges Mal */
         if (S.kampagne && S.kampagne.feier) { return LB.app.zeige('sieg'); }
         if (S.zeigen && S.zeigen.length) { return LB.app.zeige('teil', { id: S.zeigen[0] }); }
         if (!S.bauplan && !ohneWahl && LB.belohnung.fehlend().length) { return LB.app.zeige('wahl'); }
@@ -106,13 +107,14 @@
     function start() {
         LB.speicher.oeffne().then(function () {
             var p = new URLSearchParams(location.search), S = LB.stand;
-            if (p.get('demo') && location.protocol === 'file:') {   /* nur fuer Bildschirmfotos und Tests, nie auf der echten Adresse */
+            if (p.get('demo') && location.protocol === 'file:') {   S.einstellungen.hilfeNach = 30; S.einstellungen.wiederholNach = 12;      /* halbe Wartezeiten: die Tests warten wirklich */
+                /* nur fuer Bildschirmfotos und Tests, nie auf der echten Adresse */
                 /* demo=wenig: fuenf Zeichen; demo=dez: Buchstabenheft 2 bis zum D (Dezember der 1. Klasse); buchst=m.a.l…: eigener Stand */
                 S.grapheme.bekannt = p.get('buchst') ? p.get('buchst').split('.') : (p.get('demo') === 'wenig' ? ['m', 'a', 'l', 'o', 'i'] :
                     (p.get('demo') === 'dez' ? LB.inhalt.bisZeichen('d') : LB.inhalt.alleZeichen()));
                 S.grapheme.eingerichtet = true;
                 /* Im Demo-Betrieb stoeren Eroeffnung und Feierabend fremde Tests: nur auf Wunsch (&intro=1, &feierabend=3) */
-                if (!p.get('intro')) { S.gesehen.intro = 1; }
+                if (!p.get('intro')) { S.gesehen.intro = 1; S.gesehen.krakel = 1; }
                 S.einstellungen.feierabend = p.get('feierabend') ? parseInt(p.get('feierabend'), 10) : 0;
             }
             sitzungAuf();

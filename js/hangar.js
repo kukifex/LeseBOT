@@ -20,12 +20,15 @@
 
     /* Anmeldestellen fuer andere Dateien (damit niemand diese Datei aendern muss):
        LB.hangar.knopf({ bild, wort, klick(), sichtbar()?, marke()? })   kleiner Knopf im Hangar
-       LB.werkstatt.reiter({ id, bild, wort, mal(listeElement, neuMalen) })   eigener Reiter in der Werkstatt */
+       LB.werkstatt.reiter({ id, bild, wort, mal(listeElement, neuMalen), neu()? })   eigener Reiter in der Werkstatt; neu() = Zahl der neuen Dinge darin
+       LB.werkstatt.neu() = alles Neue zusammen (Zahl am Knopf "Bauen") */
     var hangarKnoepfe = [], werkReiter = [];
     var hangarDeko = [];
     LB.hangar = { knopf: function (k) { hangarKnoepfe.push(k); }, deko: function (fn) { hangarDeko.push(fn); },
         dekoHtml: function () { return hangarDeko.map(function (fn) { try { return fn() || ''; } catch (e) { return ''; } }).join(''); } };
-    LB.werkstatt = { reiter: function (r) { werkReiter.push(r); } };
+    function neuBei(r) { return r.neu ? r.neu() : 0; }
+    LB.werkstatt = { reiter: function (r) { werkReiter.push(r); },
+        neu: function () { return werkReiter.reduce(function (s, r) { return s + neuBei(r); }, (LB.stand.neu || []).filter(function (id) { return R().teil(id); }).length); } };
 
     /* ---------- Hangar ---------- */
     var FASSUNG_TEXT = 'Neue Fassung – beim nächsten Start dabei';
@@ -37,6 +40,7 @@
 
     LB.app.registriere('hangar', function (B) {
         var S = LB.stand, schlaeft = LB.heute.muede(), gast = LB.speicher.gast();
+        var neues = LB.werkstatt.neu();
         var offeneSpass = LB.spiele.spassspiele().filter(function (s) { return LB.spiele.offen(s); }).length;
         /* kleine Knoepfe, die andere Dateien anmelden (Karte, Album, Funk …) */
         var sichtbare = hangarKnoepfe.filter(function (k) { return !k.sichtbar || k.sichtbar(); });
@@ -51,7 +55,7 @@
         var kleinStil = '--hk-q:' + spalten(sichtbare.length || 1, 8) + ';--hk-h:' + spalten(sichtbare.length || 1, 6);
         /* Feierabend: der Roboter schlaeft in der Ladestation, statt "Los" haengt ein Schlaf-Schild; Bauen, Album, Spiele bleiben */
         B.innerHTML =
-            '<div class="hangar' + (schlaeft ? ' schlaeft' : '') + (gast ? ' besuch' : '') + '">' +
+            '<div class="hangar' + (schlaeft ? ' schlaeft' : '') + (gast ? ' besuch' : '') + '">' + LB.show.hinterHtml() +
             '<div class="hg-oben">' + akkuHtml() + '<h1>Lese<span>BOT</span></h1><button class="zahnrad" aria-label="Eltern">⚙</button></div>' +
             '<div class="hg-mitte"><div class="hg-deko">' + LB.hangar.dekoHtml() + '</div>' +
             (schlaeft ? '<div class="hg-mond">🌙</div><div class="hg-dock"><i></i><i></i><i></i></div>' : '') +
@@ -62,7 +66,7 @@
             '<div class="hg-unten">' +
             (schlaeft ? '<button class="knopf schlaf" data-schlaf="1"><span class="ic">😴</span><span class="wort">Bis morgen</span></button>'
                 : '<button class="knopf los" data-los="1"><span class="ic">▶</span><span class="wort">Los</span></button>') +
-            '<button class="knopf bau" data-bau="1"><span class="ic">🔧</span><span class="wort">Bauen</span>' + ((S.neu || []).length ? '<span class="neu">Neu</span>' : '') + '</button>' +
+            '<button class="knopf bau" data-bau="1"><span class="ic">🔧</span><span class="wort">Bauen</span>' + (neues ? '<span class="neu">' + neues + ' neu</span>' : '') + '</button>' +
             '<button class="knopf spass' + (S.akku > 0 ? '' : ' leer') + '" data-halle="1"><span class="ic">🎮</span><span class="wort">Spiele</span>' +
             (offeneSpass ? '<span class="preis">🔋</span>' : '') + '</button></div>' +
             '<div class="hg-klein' + (sichtbare.length > 6 ? ' viele' : '') + '" style="' + kleinStil + '">' + klein + '</div>' +
@@ -135,15 +139,31 @@
             '<div class="wk-rechts"><div class="wk-reiter"></div><div class="wk-seite"></div><div class="wk-liste"></div></div></div>';
         var fig = LB.q('.wk-fig', B), reiter = LB.q('.wk-reiter', B), liste = LB.q('.wk-liste', B), seiteBox = LB.q('.wk-seite', B);
 
-        function malRobot(klasse) { fig.innerHTML = R().svg(S.robot, { klasse: klasse || 'rb-idle' }); }
+        /* "Neu" bleibt an einem Teil, bis es angetippt wird – oder bis man es bei drei Besuchen gesehen hat (S.neuBlick: id -> Besuche) */
+        var blick = {}, zuerst;
+        S.neuBlick = S.neuBlick || {};
+        S.neu = (S.neu || []).filter(function (id) { return R().teil(id) && (S.neuBlick[id] || 0) < 3; });
+        Object.keys(S.neuBlick).forEach(function (id) { if (S.neu.indexOf(id) < 0) { delete S.neuBlick[id]; } });
+        function neuAm(p) { return S.neu.filter(function (id) { return R().teil(id).platz === p; }).length; }
+        /* gleich dort anfangen, wo etwas Neues liegt */
+        zuerst = R().REIHE.filter(neuAm)[0];
+        if (zuerst) { platz = zuerst; } else { werkReiter.some(function (r, i) { if (neuBei(r)) { modus = 'eigen' + i; return true; } return false; }); }
+
+        function malHinter() {
+            var alt = LB.q('.wk-robot > .hi', B), neu = LB.show.hinterHtml();
+            if (alt) { alt.remove(); }
+            if (neu) { LB.q('.wk-robot', B).insertAdjacentHTML('afterbegin', neu); }
+        }
+        function malRobot(klasse) { malHinter(); fig.innerHTML = R().svg(S.robot, { klasse: klasse || 'rb-idle' }); }
         function malReiter() {
+            function zahl(n) { return n ? '<span class="zahl">' + n + '</span>' : ''; }
             reiter.innerHTML = R().REIHE.map(function (p) {
-                var neu = (S.neu || []).some(function (id) { var t = R().teil(id); return t && t.platz === p; });
-                return '<button class="reiter' + (modus === 'teile' && p === platz ? ' an' : '') + '" data-platz="' + p + '"><span class="ic">' + ICON[p] +
-                    '</span><span class="wort">' + R().PLATZ[p].n + '</span>' + (neu ? '<span class="punkt"></span>' : '') + '</button>';
+                var neu = neuAm(p);
+                return '<button class="reiter' + (modus === 'teile' && p === platz ? ' an' : '') + (neu ? ' hatneu' : '') + '" data-platz="' + p + '"><span class="ic">' + ICON[p] +
+                    '</span><span class="wort">' + R().PLATZ[p].n + '</span>' + zahl(neu) + '</button>';
             }).join('') + '<button class="reiter' + (modus === 'farbe' ? ' an' : '') + '" data-farbe="1"><span class="ic">🎨</span><span class="wort">Farbe</span></button>' +
                 werkReiter.map(function (r, i) {
-                    return '<button class="reiter' + (modus === 'eigen' + i ? ' an' : '') + '" data-eigen="' + i + '"><span class="ic">' + r.bild + '</span><span class="wort">' + LB.esc(r.wort) + '</span></button>';
+                    return '<button class="reiter' + (modus === 'eigen' + i ? ' an' : '') + (neuBei(r) ? ' hatneu' : '') + '" data-eigen="' + i + '"><span class="ic">' + r.bild + '</span><span class="wort">' + LB.esc(r.wort) + '</span>' + zahl(neuBei(r)) + '</button>';
                 }).join('');
         }
         function malListe() {
@@ -154,11 +174,13 @@
                 return '<button class="seite' + (seite === i ? ' an' : '') + '" data-seite="' + i + '">' + n + '</button>';
             }).join('') : '';
             meine = alle.filter(function (t) { return LB.belohnung.hat(t.id); });
+            meine.sort(function (a, b) { return (S.neu.indexOf(b.id) >= 0 ? 1 : 0) - (S.neu.indexOf(a.id) >= 0 ? 1 : 0); });      /* Neues zuerst */
             fremd = alle.filter(function (t) { return !LB.belohnung.hat(t.id); });
             meine.forEach(function (t) {
                 var an = P.seiten ? (S.robot.teile[platz][0] === t.id || S.robot.teile[platz][1] === t.id) : S.robot.teile[platz] === t.id;
-                var neu = (S.neu || []).indexOf(t.id) >= 0;
-                s += '<button class="karte' + (an ? ' an' : '') + '" data-teil="' + t.id + '">' + R().bild(t.id, S.robot.farben) +
+                var neu = S.neu.indexOf(t.id) >= 0;
+                if (neu && !blick[t.id]) { blick[t.id] = 1; S.neuBlick[t.id] = (S.neuBlick[t.id] || 0) + 1; }
+                s += '<button class="karte' + (an ? ' an' : '') + (neu ? ' frisch' : '') + '" data-teil="' + t.id + '">' + R().bild(t.id, S.robot.farben) +
                     '<span class="wort">' + LB.esc(t.n) + '</span>' + (neu ? '<span class="neu">Neu</span>' : '') + '</button>';
             });
             if (fremd.length) { s += '<div class="noch"><span class="ic">🔒</span> noch ' + fremd.length + '</div>'; }
@@ -169,11 +191,6 @@
                     '<span class="schloss">' + (ziel ? '⭐' : '🔒') + '</span></button>';
             });
             liste.innerHTML = s;
-            /* gesehene neue Teile dieses Platzes abhaken */
-            if (S.neu && S.neu.length) {
-                S.neu = S.neu.filter(function (id) { var t = R().teil(id); return t && t.platz !== platz; });
-                LB.speicher.sichern();
-            }
         }
         function malFarben() {
             function reihe(titel, key, werte) {
@@ -204,8 +221,9 @@
                     if (seite === 2) { S.robot.teile[platz] = [id, id]; } else { S.robot.teile[platz][seite] = id; }
                 } else { S.robot.teile[platz] = id; }
                 LB.speicher.ereignis('umbau', { platz: platz, teil: id, stil: t.st, serie: t.se, seite: P.seiten ? seite : null });
+                S.neu = S.neu.filter(function (x) { return x !== id; });
                 LB.ton.spiel('einrasten');
-                malRobot(); malListe();
+                malRobot(); malReiter(); malListe();
                 var ziel = LB.q(platz === 'visier' ? '.rb-kopfanker' : ({ kopf: '.rb-kopfanker', torso: '.rb-torso', kern: '.rb-kern', beine: '.rb-beine', fuesse: '.rb-fussL', ruecken: '.rb-ruecken', arme: '.rb-armL', haende: '.rb-armL', schultern: '.rb-armL' })[platz], fig);
                 LB.fx.funkenAn(ziel || fig, ['✨', '⚡', '🔩'], 8);
                 return;
@@ -216,6 +234,8 @@
                 LB.ton.spiel('zelle'); malRobot(); return malListe();
             }
             if (k.classList.contains('test')) {
+                var trick = LB.show.naechster();
+                if (trick) { if (LB.show.bewege(LB.q('svg', fig), trick)) { LB.fx.funkenAn(fig, null, 14); } return; }
                 malRobot('rb-jubel'); LB.ton.spiel('jubel'); LB.fx.funkenAn(fig, null, 14);
                 setTimeout(function () { if (LB.app.aktuell() === 'werkstatt') { malRobot(); } }, 2200);
                 return;

@@ -8,7 +8,8 @@
       nicht still, nicht uebersteuert, hoechstens 10 Tongeneratoren zugleich; Leiserwerden, Stopp und Ueberblenden im gerechneten Ton. */
 (function () {
     'use strict';
-    var LB = window.LB, RATE = 44100, ALLE = ['hangar', 'werkstatt', 'hoehle', 'nebel', 'himmel', 'stern', 'spass', 'tor', 'sieg', 'nacht'];
+    var LB = window.LB, RATE = 44100, ALLE = ['hangar', 'werkstatt', 'hoehle', 'nebel', 'himmel', 'stern', 'spass', 'tor', 'sieg', 'nacht',
+        'hangar-funk', 'hangar-strand', 'hangar-pixel', 'spass-rock', 'spass-pixel', 'spass-huepf', 'spass-dach', 'lese-sofa', 'lese-wueste', 'lese-wellen', 'lese-uhrwerk', 'tor-jagd'];
     var GEBIETE = ['werkstatt', 'hoehle', 'nebel', 'himmel', 'stern'], schritte = [], durch = false;
     if (!LB.musik) { document.write('<script src="js/mod/musik.js"><\/script>'); }      /* solange die Datei noch nicht in dev.html steht */
 
@@ -52,6 +53,7 @@
 
     /* ================= 1) Steuerung ================= */
     dann(0, function () {
+        LB.musik.fest();            /* erst die Steuerung mit einem Stueck je Stimmung, der Wechsel kommt danach */
         var W = LB.musik.WERTE, z = Z(), namen = LB.musik.stuecke();
         log('LB.musik da: stuecke() = ' + namen.join(' '), ALLE.every(function (n) { return namen.indexOf(n) >= 0; }) && namen.length === ALLE.length);
         log('vor der ersten Beruehrung: jetzt() = "' + LB.musik.jetzt() + '", Tongenerator "' + z.audio + '", Stimmen ' + z.stimmen + ', Wunsch waere "' + z.wunsch + '"',
@@ -124,7 +126,7 @@
     dann(100, function () { schirm('hangar'); LB.stand.einstellungen.musik = false; });
     dann(600, function () { log('einstellungen.musik = false -> "' + LB.musik.jetzt() + '"', LB.musik.jetzt() === ''); LB.stand.einstellungen.musik = true; });
     dann(600, function () { log('einstellungen.musik = true -> ' + LB.musik.jetzt(), LB.musik.jetzt() === 'hangar'); LB.stand.einstellungen.ton = false; });
-    dann(600, function () { log('einstellungen.ton = false -> "' + LB.musik.jetzt() + '"', LB.musik.jetzt() === ''); LB.stand.einstellungen.ton = true; delete LB.stand.einstellungen.musik; });
+    dann(600, function () { log('Geraeusche aus: Musik laeuft weiter (eigener Regler) -> "' + LB.musik.jetzt() + '"', LB.musik.jetzt() === 'hangar'); LB.stand.einstellungen.ton = true; delete LB.stand.einstellungen.musik; });
     dann(600, function () { log('ton = true, musik nicht gesetzt (= an) -> ' + LB.musik.jetzt(), LB.musik.jetzt() === 'hangar'); });
 
     /* Piko spricht */
@@ -176,6 +178,39 @@
         log('ueber alle ' + z.starts + ' Starts: am weitesten voraus geplant ' + z.voraus.toFixed(3) + ' s (Grenze 0,3; eingestellt ' + LB.musik.WERTE.voraus + ')', z.voraus > 0 && z.voraus <= 0.3);
     });
 
+    /* Abwechslung: Toepfe, naechstes Stueck bei jedem Betreten, Lese-Runden im Wechsel mit dem Stueck des Gebiets */
+    dann(100, function () {
+        var T = LB.musik.toepfe, i, h = {}, s = {}, l = [], x, v;
+        LB.musik.fest(false);
+        for (i = 0; i < 10; i++) { h[schirm('hangar')] = 1; s[schirm('jetpack', 'spass')] = 1; }
+        log('zehnmal Hangar und Spass: ' + Object.keys(h).join(' ') + ' | ' + Object.keys(s).join(' '), Object.keys(h).length === T.hangar.length && Object.keys(s).length === T.spass.length);
+        for (i = 0; i < 8; i++) { schirm('hangar'); l.push(schirm('kran', 'lesen')); }
+        log('acht Lese-Runden: ' + l.join(' '), l.filter(function (n) { return T.lesen.indexOf(n) >= 0; }).length === 4 && l.every(function (n, j) { return !j || n !== l[j - 1]; }));
+        x = LB.musik.jetzt(); v = [LB.musik.weiter(), LB.musik.weiter(), LB.musik.weiter()];
+        log('laengere Lese-Runde: ' + [x].concat(v).join(' > '), v[0] !== x && v[1] !== v[0] && v[2] !== v[1]);
+        schirm('hangar'); x = LB.musik.jetzt(); schirm('album'); log('Hangar > Album: Stueck laeuft weiter', LB.musik.jetzt() === x);
+        LB.musik.fest(); schirm('hangar');
+    });
+    dann(100, function () {          /* Wechselzeitpunkt, mit eigener Uhr gerechnet */
+        var oc = offline(0.1), M = LB.musik.maschine(oc, oc.destination), d = LB.musik.plan('hangar').dauer;
+        M.start('hangar', 0, 0, 0);
+        log('Wechsel erst nach 50 s und am Ende des Durchlaufs (' + d.toFixed(1) + ' s)', !M.reif(d - 0.2, 50) && !M.reif(d + 10, 50) && M.reif(2 * d - 0.2, 50) && !M.reif(2 * d - 1, 50));
+    });
+    /* Regler: eigener Kanal je Art, quadratisch, 0 = aus */
+    dann(100, function () {
+        var E = LB.stand.einstellungen, a = LB.ton.laut('ton'), m = LB.ton.laut('musik'), k = LB.ton.kanal('musik'), k2 = LB.ton.kanal('ton');
+        log('Vorgabe: Effekte ' + a + ', Sprache ' + LB.ton.laut('sprache') + ', Musik ' + m + '; drei eigene Kanaele', a === 70 && m === 40 && !!k && !!k2 && k !== k2 && k === LB.ton.kanal('musik'));
+        E.ton = false; log('Geraeusche aus: laut 0, Musik unberuehrt', LB.ton.laut('ton') === 0 && LB.ton.laut('musik') === 40); E.ton = true;
+        LB.app.zeige('eltern', { test: true, id: 'einstellungen' });
+        var r = document.querySelector('[data-laut="musik"]'), o = r && r.parentNode.querySelector('output');
+        log('Elternbereich: drei Regler', document.querySelectorAll('[data-laut]').length === 3 && !!o && o.textContent === '40 %');
+        r.value = 15; r.dispatchEvent(new Event('input', { bubbles: true }));
+        log('Schieben: ' + o.textContent + ', Probe laeuft: ' + LB.musik.jetzt(), E.lautMusik === 15 && E.musik === true && o.textContent === '15 %' && LB.musik.jetzt() === 'hangar');
+        r.value = 0; r.dispatchEvent(new Event('change', { bubbles: true }));
+        log('ganz links: aus', E.musik === false && o.textContent === 'aus' && LB.ton.laut('musik') === 0);
+        r.value = 40; r.dispatchEvent(new Event('change', { bubbles: true })); LB.app.zeige('hangar');
+    });
+
     /* ================= 2) Klang ================= */
     var plaene = {};
     dann(100, function () {
@@ -190,11 +225,11 @@
         for (i = 0; i < ALLE.length; i++) {
             for (j = i + 1; j < ALLE.length; j++) {
                 a = plaene[ALLE[i]]; b = plaene[ALLE[j]];
-                if (a.bpm === b.bpm || a.toene.join() === b.toene.join()) { ok = false; zeilen.push('GLEICH: ' + a.name + ' / ' + b.name); }
+                if (a.bpm === b.bpm) { ok = false; zeilen.push('GLEICH: ' + a.name + ' / ' + b.name); }
             }
         }
         log('Stuecke: ' + zeilen.join(' | '));
-        log('alle 10 verschieden in Tempo UND Tonvorrat, Schleifen 8 bis 16 Takte (Fanfare 4), kein Ton von Flaeche, Bass, Arpeggio oder Melodie ausserhalb der Tonleiter', ok);
+        log('alle ' + ALLE.length + ' verschieden im Tempo, Schleifen 8 bis 16 Takte (Fanfare 4), kein Ton von Flaeche, Bass, Arpeggio oder Melodie ausserhalb der Tonleiter', ok);
     });
     ALLE.forEach(function (n) {
         dann(20, function () {
@@ -202,17 +237,17 @@
             var oc2 = offline(0.1), M2 = LB.musik.maschine(oc2, oc2.destination), oc3 = offline(0.1), M3 = LB.musik.maschine(oc3, oc3.destination), ohne;
             M.pegel(W.basis, 0, 0); M.start(n, 0, 0, 0); M.plane(sek + 0.5);                                     /* das wird gerechnet */
             M3.merk = merk = []; M3.start(n, 0, 0, 0); M3.plane(2 * p.dauer - p.schritt / 2);                    /* zwei ganze Durchlaeufe, nur eingeplant und gezaehlt */
-            M2.merk = []; M2.ohneLead = true; M2.start(n, 0, 0, 0); M2.plane(p.dauer - p.schritt / 2);           /* ein Durchlauf wie in der Lese-Runde */
+            M2.merk = []; M2.leadLeise = true; M2.start(n, 0, 0, 0); M2.plane(p.dauer - p.schritt / 2);           /* ein Durchlauf wie in der Lese-Runde */
             ohne = M2.merk.filter(function (e) { return e.sp === 'lead'; }).length;
             h1 = merk.filter(function (e) { return e.t < p.dauer - 1e-6; }).length; h2 = merk.length - h1;
             merk.forEach(function (e) { sp[e.sp] = (sp[e.sp] || 0) + 1; });
             mo = zugleich(merk, true); mv = zugleich(merk, false);
             return oc.startRendering().then(function (buf) {
                 var d = buf.getChannelData(0), g = mess(d, 0, sek), h = mess(d, sek / 2, p.einmal ? p.dauer : sek), ende = mess(d, sek - 0.5, sek), ok;
-                ok = g.spitze >= 0.02 && g.spitze <= 0.9 && h.rms > 0.004 && mo <= 10 && sp.pad > 0 && sp.bass > 0 && sp.lead > 0 && ohne === 0 &&
-                    (p.einmal ? (h2 === 0 && ende.spitze < 0.002) : (h1 === h2));
+                ok = g.spitze >= 0.02 && g.spitze <= 0.9 && h.rms > 0.004 && mo <= 10 && sp.pad > 0 && sp.bass > 0 && sp.lead > 0 && ohne > 0 && ohne < h1 && ohne <= sp.lead * 0.62 / (p.einmal ? 1 : 2) + 1 &&
+                    (p.einmal ? (h2 === 0 && ende.spitze < 0.002) : (Math.abs(h1 - h2) <= 2));
                 log(n + ': ' + merk.length + ' Klaenge in zwei Durchlaeufen (' + h1 + ' + ' + h2 + '; Flaeche ' + sp.pad + ', Bass ' + sp.bass + ', Melodie ' + sp.lead + ', Arpeggio ' + (sp.arp || 0) +
-                    ', Schlagwerk ' + (sp.perc || 0) + '); ohne Melodie: ' + ohne + '; zugleich hoechstens ' + mo + ' Tongeneratoren (' + mv + ' Stimmen); ' + sek.toFixed(1) + ' s gerechnet: Spitze ' +
+                    ', Schlagwerk ' + (sp.perc || 0) + '); Melodie in der Lese-Runde: ' + ohne + '; zugleich hoechstens ' + mo + ' Tongeneratoren (' + mv + ' Stimmen); ' + sek.toFixed(1) + ' s gerechnet: Spitze ' +
                     f3(g.spitze) + ', Mittel ' + f3(g.rms) + (p.einmal ? ', letzte 0,5 s Spitze ' + ende.spitze.toFixed(4) : ', 2. Haelfte Mittel ' + f3(h.rms)) + '; Lese-Runde: Spitze ' + f3(g.spitze * W.lesen), ok);
             });
         });

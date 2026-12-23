@@ -10,6 +10,7 @@
     var ANSAGE = {
         'bild-wort': 'Welcher Schlüssel passt zum Bild? Steck ihn ins Schloss.',
         'wort-bild': 'Schau, was auf dem Schloss steht. Steck den passenden Schlüssel hinein.',
+        'satz-bild': 'Was steht auf dem Schloss? Steck den passenden Schlüssel hinein.',
         silbe: 'Finde die gleiche Silbe. Steck den Schlüssel ins Schloss.',
         'gross-klein': 'Finde den gleichen Buchstaben. Steck den Schlüssel ins Schloss.',
         'klein-gross': 'Finde den gleichen Buchstaben. Steck den Schlüssel ins Schloss.'
@@ -105,7 +106,11 @@
                 function passt(breite, zeichen, hoechstens) { return (Math.max(28, Math.min(hoechstens * lf, Math.floor(breite / (zeichen * 0.66)))) / lf).toFixed(1) + 'px'; }
                 a.optionen.forEach(function (o) { if (!o.bild && o.text.length > maxLen) { maxLen = o.text.length; } });
                 if (k0) { keys.style.setProperty('--kz', passt(k0.clientWidth - 104, maxLen, 54)); }
-                if (zt) { anzeige.style.setProperty('--az', passt(anzeige.clientWidth - (a.zettel.sprich ? 110 : 30), zt.length, 64)); }
+                if (zt && a.stufe === 'satz') {            /* ein Satz darf in zwei Zeilen stehen: so gross, wie er in die Anzeige passt */
+                    var gs = 48;
+                    do { gs -= 2; anzeige.style.setProperty('--az', gs / lf + 'px'); } while (gs > 22 && (ainhalt.scrollWidth > anzeige.clientWidth - 24 || ainhalt.offsetHeight > anzeige.clientHeight - 4));
+                }
+                else if (zt) { anzeige.style.setProperty('--az', passt(anzeige.clientWidth - (a.zettel.sprich ? 110 : 30), zt.length, 64)); }
             }
             function nervoes(n) {
                 stufeK = n;
@@ -126,11 +131,11 @@
                 gschloss.classList.remove('offen', 'faellt', 'frisch'); void gschloss.offsetWidth; gschloss.classList.add('frisch');
                 gross.classList.remove('ziel');
                 kleine.forEach(function (x, n) { x.classList.toggle('dran', n === R.nr); });
-                ainhalt.className = 'to-ainhalt ' + (a.zettel.bild ? 'bild' : 'text lesetext');
+                ainhalt.className = 'to-ainhalt ' + (a.zettel.bild ? 'bild' : 'text lesetext') + (a.stufe === 'satz' ? ' satz' : '');
                 ainhalt.textContent = a.zettel.bild || a.zettel.text;
                 laut.hidden = !a.zettel.sprich;
                 keys.innerHTML = a.optionen.map(function (o, n) {
-                    return '<button class="to-key" data-i="' + n + '"><span class="to-kt ' + (o.bild ? 'bild' : 'text lesetext') + '">' + LB.esc(o.bild || o.text) + '</span></button>';
+                    return '<button class="to-key" data-i="' + n + '"><span class="to-kt ' + (o.bild ? 'bild' : 'text lesetext') + (a.stufe === 'satz' ? ' satz' : '') + '">' + LB.esc(o.bild || o.text) + '</span></button>';
                 }).join('');
                 schrift(); geometrie(false);
                 if (R.nr > 0) { LB.ton.spiel('ziel'); }

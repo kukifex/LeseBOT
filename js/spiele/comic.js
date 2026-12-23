@@ -591,59 +591,59 @@
 
     /* ----- Stufe 2: einfache ganze Saetze ----- */
     C('tomaten', 2, 'Tomaten', '🍅', 'W', 'a d e h i k l m n o r s t u', [
-        P('Krakel hat Tomaten in der Kiste.', 'was', 'K|kiste^tomate*3', 'K|kiste^rose*3', 'K|dose^tomate*3'),
-        P('Du holst den Salat und den Tee.', 'was', 'R+salat+tee|K', 'R+salat+limo|K', 'R+melone+tee|K'),
-        P('Krakel rast mit der Kiste los.', 'wer was', 'K+kiste/rast|R/staunt', 'K+dose/rast|R/staunt', 'dino+kiste/rast|R/staunt'),
-        P('Der Dino hat nun den Salat.', 'wer was', 'dino+salat|R/staunt', 'dino+tomate|R/staunt', 'lama+salat|R/staunt')
+        P('Krakel hat eine Kiste Tomaten.', 'was', 'K|kiste^tomate*3', 'K|kiste^rose*3', 'K|dose^tomate*3'),
+        P('Du holst Salat und Tee.', 'was', 'R+salat+tee|K', 'R+salat+limo|K', 'R+melone+tee|K'),
+        P('Krakel rast mit der Kiste.', 'wer was', 'K+kiste/rast|R/staunt', 'K+dose/rast|R/staunt', 'dino+kiste/rast|R/staunt'),
+        P('Der Dino hat den Salat.', 'wer was', 'dino+salat|R/staunt', 'dino+tomate|R/staunt', 'lama+salat|R/staunt')
     ], [
-        E('a', 'Du und der Dino trinken Tee.', 'R+tee|dino+tee'), E('b', 'Krakel holt dem Dino Tomaten.', 'K+tomate*2|dino/froh'), E('c', 'Der Dino rast hinter Krakel her.', 'K+kiste/rast|dino/rast')
+        E('a', 'Der Dino trinkt mit dir.', 'R+tee|dino+tee'), E('b', 'Krakel holt dem Dino Tomaten.', 'K+tomate*2|dino/froh'), E('c', 'Der Dino rast hinterher.', 'K+kiste/rast|dino/rast')
     ]);
     C('orden', 2, 'Der Orden', '🏅', 'S', 'a d e h i k l m n o r s t u', [
-        P('Der Orden ist in der Kiste.', 'was', 'kiste^orden|R', 'kiste^hut|R', 'dose^orden|R'),
-        P('Krakel holt den Orden und rast los.', 'wer was', 'K+orden/rast|kiste', 'K+hut/rast|kiste', 'dino+orden/rast|kiste'),
+        P('Da ist der Orden drin.', 'was', 'kiste^orden|R', 'kiste^hut|R', 'kiste^rose|R'),
+        P('Krakel rast mit dem Orden.', 'wer was', 'K+orden/rast|kiste', 'K+hut/rast|kiste', 'dino+orden/rast|kiste'),
         P('Du rast hinter Krakel her.', 'wer tut', 'K+orden/rast|R/rast', 'K+orden/rast|dino/rast', 'K+orden/rast|R/schlaeft'),
         P('Krakel ist nun im Hut.', 'wo', 'K@hut|R/staunt', 'K@kiste|R/staunt', 'K@tor|R/staunt'),
-        P('Nun hat der Dino den Orden.', 'wer was', 'dino+orden|K@hut', 'lama+orden|K@hut', 'dino+rose|K@hut')
+        P('Der Dino hat den Orden.', 'wer was', 'dino+orden|K@hut', 'lama+orden|K@hut', 'dino+rose|K@hut')
     ], [
-        E('a', 'Der Dino rast mit dem Orden los.', 'dino+orden/rast|K/staunt|R/staunt'), E('b', 'Du holst dem Dino Salat.', 'R+salat|dino+orden/froh'),
-        E('c', 'Der Dino hat nun den Hut und den Orden.', 'dino^hut+orden|K/staunt')
+        E('a', 'Der Dino rast los.', 'dino+orden/rast|K/staunt|R/staunt'), E('b', 'Du holst dem Dino Salat.', 'R+salat|dino+orden/froh'),
+        E('c', 'Dino hat Hut und Orden.', 'dino^hut+orden|K/staunt')
     ]);
     C('kristall', 2, 'Der Kristall', '💎', 'H', 'a b d e f g h i j k l m n o p r s t u w z ß ä ö au ch dd dh ei eu ie tz', [
-        P('In der Höhle leuchtet ein Kristall.', 'was wo', 'H:kristall.blau/leuchtet|R/staunt', 'H:stern/leuchtet|R/staunt', 'W:kristall.blau/leuchtet|R/staunt'),
-        P('Der Kristall ist blau und sehr groß.', 'farbe wie', 'kristall.blau/gross|R', 'kristall.rot/gross|R', 'kristall.blau/klein|R'),
+        P('Hier leuchtet ein Kristall.', 'was', 'H:kristall.blau/leuchtet|R/staunt', 'H:stern/leuchtet|R/staunt', 'H:mond/leuchtet|R/staunt'),
+        P('Er ist blau und groß.', 'farbe wie', 'kristall.blau/gross|R', 'kristall.rot/gross|R', 'kristall.blau/klein|R'),
         P('Krakel will den Kristall haben.', 'wer was', 'K~kristall.blau|kristall.blau/gross', 'K~keks|kristall.blau/gross', 'P~kristall.blau|kristall.blau/gross'),
         P('Er zieht fest am Kristall.', 'tut', 'K/zieht|kristall.blau/gross', 'K/schlaeft|kristall.blau/gross', 'K/tanzt|kristall.blau/gross'),
-        P('Da fällt Krakel auf den Po.', 'wer tut', 'K/faellt|kristall.blau/gross|R', 'K/jubelt|kristall.blau/gross|R', 'P/faellt|kristall.blau/gross|R'),
+        P('Krakel fällt auf den Po.', 'wer tut', 'K/faellt|kristall.blau/gross|R', 'K/jubelt|kristall.blau/gross|R', 'P/faellt|kristall.blau/gross|R'),
         K('Du und Piko lachen laut.', 'tut', 'K/faellt|R/lacht|P/lacht', 'K/faellt|R/traurig|P/traurig', 'K/faellt|R/schlaeft|P/schlaeft')
     ], [
-        E('a', 'Der Kristall bleibt in der Höhle.', 'kristall.blau/leuchtet|K/sauer|R/froh'), E('b', 'Ihr zieht jetzt alle zusammen.', 'K/zieht|kristall.blau/gross|R/zieht'),
+        E('a', 'Der Kristall bleibt hier.', 'kristall.blau/leuchtet|K/sauer|R/froh'), E('b', 'Ihr zieht jetzt alle zusammen.', 'K/zieht|kristall.blau/gross|R/zieht'),
         E('c', 'Krakel bekommt einen kleinen Kristall.', 'K+kristall.blau/froh|kristall.blau/gross')
     ]);
     C('antenne', 2, 'Die Antenne', '📡', 'S', 'a d e f g h i j k l m n o p r s t u w z ö ü au ch ck dd dh ei eu ie pf st tz', [
-        P('Auf der Station steht eine Antenne.', 'was wo', 'S:antenne|R', 'S:baum|R', 'H:antenne|R'),
-        P('Krakel dreht die Antenne auf den Kopf.', 'wer tut', 'antenne/kopf|K/frech', 'antenne|K/frech', 'antenne/kopf|P/frech'),
-        P('Jetzt hört Piko nur noch Musik.', 'wer tut', 'P/toent|antenne/kopf', 'P/schlaeft|antenne/kopf', 'K/toent|antenne/kopf'),
+        P('Hier steht eine Antenne.', 'was', 'S:antenne|R', 'S:baum|R', 'S:rakete|R'),
+        P('Krakel dreht die Antenne um.', 'wer tut', 'antenne/kopf|K/frech', 'antenne|K/frech', 'antenne/kopf|P/frech'),
+        P('Piko hört nur noch Musik.', 'wer tut', 'P/toent|antenne/kopf', 'P/schlaeft|antenne/kopf', 'K/toent|antenne/kopf'),
         P('Du kletterst auf die Leiter.', 'wer wo', 'R_leiter|antenne/kopf', 'R_kiste|antenne/kopf', 'P_leiter|antenne/kopf'),
-        P('Mit dem Werkzeug drehst du sie zurück.', 'was', 'R+werkzeug|antenne', 'R+banane|antenne', 'R+besen|antenne')
+        P('Du holst dein Werkzeug.', 'was', 'R+werkzeug|antenne', 'R+banane|antenne', 'R+besen|antenne')
     ], [
         E('a', 'Piko hört wieder den Funk.', 'P/froh|antenne|R/froh'), E('b', 'Krakel will auch Musik hören.', 'K/toent|antenne|P'), E('c', 'Ihr tanzt alle zur Musik.', 'R/tanzt|P/tanzt|K/tanzt')
     ]);
     C('sterne', 2, 'Drei Sterne', '⭐', 'T', 'a b d e f g h i j k l m n o r s t u w z ä ü au ch ck dd dh ei eu ng sch st tz', [
         P('Am Sternentor leuchten drei Sterne.', 'zahl', 'stern*3|R', 'stern*2|R', 'stern*4|R'),
-        P('Krakel steckt einen Stern in den Sack.', 'wer was', 'stern*2|K+sack', 'stern*2|R+sack', 'stern*2|K+kiste'),
-        P('Jetzt sind nur noch zwei Sterne da.', 'zahl', 'stern*2|K+sack/frech', 'stern*3|K+sack/frech', 'stern|K+sack/frech'),
-        P('Du gibst Krakel dafür fünf Schrauben.', 'zahl was', 'R|schraube*5|K+sack', 'R|schraube*2|K+sack', 'R|keks*5|K+sack'),
-        P('Krakel klettert hoch und hängt ihn auf.', 'wer wo', 'K_leiter+stern|stern*2', 'R_leiter+stern|stern*2', 'K+stern|stern*2')
+        P('Krakel klaut einen Stern.', 'wer', 'stern*2|K+sack', 'stern*2|R+sack', 'stern*2|dino+sack'),
+        P('Nur zwei Sterne sind da.', 'zahl', 'stern*2|K+sack/frech', 'stern*3|K+sack/frech', 'stern|K+sack/frech'),
+        P('Du gibst Krakel fünf Schrauben.', 'zahl was', 'R|schraube*5|K+sack', 'R|schraube*2|K+sack', 'R|keks*5|K+sack'),
+        P('Krakel hängt den Stern auf.', 'wer wo', 'K_leiter+stern|stern*2', 'R_leiter+stern|stern*2', 'K+stern|stern*2')
     ], [
         E('a', 'Krakel zählt jetzt alle Schrauben.', 'K/froh|schraube*5|stern*3'), E('b', 'Ein Stern fällt herunter.', 'stern/faellt|K/staunt|R/staunt'), E('c', 'Ihr sucht noch mehr Sterne.', 'R+lupe|K+lupe|stern*3')
     ]);
     C('socke', 2, 'Die Socke', '🧦', 'W', 'a b d e f h i j k l m n o p r s t u w z ä ü au ch ck dd ei ie ng pf sch st tz', [
         P('Piko findet eine rote Socke.', 'farbe was', 'P+socke.rot|R', 'P+socke.blau|R', 'P+hut.rot|R'),
-        P('Der Dino sucht schon lange seine Socke.', 'wer was tut', 'dino+lupe|P+socke.rot', 'lama+lupe|P+socke.rot', 'dino/schlaeft|P+socke.rot'),
-        P('Krakel hat die andere Socke auf dem Kopf.', 'wer was', 'K^socke.rot|dino', 'K^hut.rot|dino', 'P^socke.rot|dino'),
-        P('Der Dino bekommt beide Socken zurück.', 'zahl wer', 'dino+socke.rot*2|K', 'dino+socke.rot|K', 'lama+socke.rot*2|K')
+        P('Der Dino sucht seine Socke.', 'wer was tut', 'dino+lupe|P+socke.rot', 'lama+lupe|P+socke.rot', 'dino/schlaeft|P+socke.rot'),
+        P('Krakel trägt eine Socke.', 'wer was', 'K^socke.rot|dino', 'K^hut.rot|dino', 'P^socke.rot|dino'),
+        P('Der Dino hat beide Socken.', 'zahl wer', 'dino+socke.rot*2|K', 'dino+socke.rot|K', 'lama+socke.rot*2|K')
     ], [
-        E('a', 'Krakel will jetzt einen Hut haben.', 'K~hut|dino+socke.rot*2'), E('b', 'Der Dino wäscht seine Socken.', 'dino+socke.rot*2+seife'), E('c', 'Piko strickt eine dritte Socke.', 'P+socke.blau|dino+socke.rot*2')
+        E('a', 'Krakel will einen Hut haben.', 'K~hut|dino+socke.rot*2'), E('b', 'Der Dino wäscht seine Socken.', 'dino+socke.rot*2+seife'), E('c', 'Piko strickt eine dritte Socke.', 'P+socke.blau|dino+socke.rot*2')
     ]);
 
     /* ----- Stufe 3: zwei kurze Saetze je Feld oder eine Verneinung ----- */
@@ -651,47 +651,47 @@
         P('Es ist Nacht. Alle schlafen, nur Krakel nicht.', 'tut nicht', 'R/schlaeft|P/schlaeft|K/wach', 'R/schlaeft|P/schlaeft|K/schlaeft', 'R/schlaeft|P/wach|K/schlaeft'),
         P('Krakel zählt Kristalle. Es sind vier.', 'zahl', 'K|kristall.blau*4', 'K|kristall.blau*3', 'K|kristall.blau*5'),
         P('Das hilft nicht. Krakel ist nicht müde.', 'tut nicht', 'K/wach|kristall.blau*4', 'K/muede|kristall.blau*4', 'K/schlaeft|kristall.blau*4'),
-        P('Piko wacht auf. Er singt Krakel ein Lied vor.', 'wer tut', 'P/toent|K/wach|R/schlaeft', 'P/schlaeft|K/wach|R/schlaeft', 'R/toent|K/wach|P/schlaeft'),
-        P('Jetzt schläft Krakel. Aber Piko ist nicht mehr müde!', 'tut nicht', 'K/schlaeft|P/wach', 'K/schlaeft|P/schlaeft', 'K/wach|P/schlaeft')
+        P('Piko wacht auf. Er singt ein Lied.', 'wer tut', 'P/toent|K/wach|R/schlaeft', 'P/schlaeft|K/wach|R/schlaeft', 'R/toent|K/wach|P/schlaeft'),
+        P('Krakel schläft. Aber Piko ist nicht müde!', 'tut nicht', 'K/schlaeft|P/wach', 'K/schlaeft|P/schlaeft', 'K/wach|P/schlaeft')
     ], [
         E('a', 'Piko zählt jetzt selbst Kristalle.', 'P/wach|kristall.blau*4|K/schlaeft'), E('b', 'Piko weckt dich auf.', 'P/ruft|R/schlaeft|K/schlaeft'), E('c', 'Krakel schnarcht ganz laut.', 'K/schnarcht|P/wach')
     ]);
     C('kuchen', 3, 'Der Kuchen', '🍰', 'W', 'a b d e f g h i k l m n o p r s t u w ä au ch ck dd dh ei eu ie sch', [
-        P('Du hast Geburtstag. Aber der Kuchen ist nicht da!', 'wer was nicht', 'R+ballon|teller', 'R+ballon|kuchen', 'K+ballon|teller'),
-        P('Piko hat ihn nicht. Der Dino hat ihn auch nicht.', 'was nicht', 'P|dino', 'P+kuchen|dino', 'P|dino+kuchen'),
+        P('Du hast Geburtstag. Der Kuchen ist weg!', 'wer was nicht', 'R+ballon|teller', 'R+ballon|kuchen', 'K+ballon|teller'),
+        P('Piko hat ihn nicht. Der Dino auch nicht.', 'was nicht', 'P|dino', 'P+kuchen|dino', 'P|dino+kuchen'),
         P('Krakel leckt sich den Mund. Er war es!', 'wer tut', 'K/satt|R/staunt', 'K/traurig|R/staunt', 'dino/satt|R/staunt'),
         P('Krakel schämt sich. Er backt einen neuen Kuchen.', 'wer was', 'K+kuchen|R/froh', 'K+keks|R/froh', 'P+kuchen|R/froh'),
-        P('Der neue Kuchen ist nicht braun. Er ist lila!', 'farbe nicht', 'kuchen.lila|K/froh', 'kuchen.braun|K/froh', 'kuchen.rosa|K/froh')
+        P('Er ist nicht braun. Er ist lila!', 'farbe nicht', 'kuchen.lila|K/froh', 'kuchen.braun|K/froh', 'kuchen.rosa|K/froh')
     ], [
-        E('a', 'Du teilst den Kuchen mit allen.', 'R/froh|kuchen.lila|K/froh'), E('b', 'Der Kuchen schmeckt nach Schrauben.', 'R/staunt|kuchen.lila^schraube|K/lacht'),
-        E('c', 'Krakel isst ihn wieder allein auf.', 'K/satt|teller|R/staunt')
+        E('a', 'Alle bekommen Kuchen.', 'R/froh|kuchen.lila|K/froh'), E('b', 'Der Kuchen schmeckt nach Schrauben.', 'R/staunt|kuchen.lila^schraube|K/lacht'),
+        E('c', 'Krakel isst ihn allein auf.', 'K/satt|teller|R/staunt')
     ]);
     C('schild', 3, 'Das Schild', '🧭', 'N', 'a b d e f g h i j k l m n o p r s t u w au ch dd dh ei eu ie pf sch sp st tz', [
         P('Am Nebelpfad fehlt das Schild. Du siehst keinen Weg.', 'was wo nicht', 'N:R/staunt', 'N:R/staunt|schild', 'W:R/staunt'),
-        P('Piko leuchtet. Der Nebel geht trotzdem nicht weg.', 'wo tut nicht', 'N:P/leuchtet|R', 'W:P/leuchtet|R', 'N:P|R'),
-        P('Da steht Krakel. Er hat das Schild unter dem Arm.', 'wer was', 'K+schild|R', 'K+besen|R', 'dino+schild|R'),
+        P('Piko leuchtet. Der Nebel bleibt trotzdem.', 'wo tut nicht', 'N:P/leuchtet|R', 'W:P/leuchtet|R', 'N:P|R'),
+        P('Da steht Krakel. Er hat das Schild.', 'wer was', 'K+schild|R', 'K+besen|R', 'dino+schild|R'),
         P('Krakel rennt nicht weg. Er will mit dir spielen.', 'was tut nicht', 'K+schild+ball|R', 'K+schild/rast|R', 'K+schild/schlaeft|R'),
-        P('Ihr spielt Ball. Dann stellt Krakel das Schild auf.', 'was', 'schild|K/froh|R+ball', 'schild|K/froh|R+trompete', 'baum|K/froh|R+ball')
+        P('Ihr spielt Ball. Das Schild steht wieder.', 'was', 'schild|K/froh|R+ball', 'schild|K/froh|R+trompete', 'baum|K/froh|R+ball')
     ], [
         E('a', 'Jetzt findet jeder den Weg.', 'schild|R/froh|P/froh'), E('b', 'Krakel malt noch ein Schild.', 'schild|K/malt|schild'), E('c', 'Morgen spielt ihr wieder Ball.', 'R+ball|K/froh')
     ]);
     C('wolke', 3, 'Die Wolke', '☁️', 'S', 'a b d e f g h i k l m n o p r s t u v w z ö au ch ck dd dh ei ie ng sch tz', [
         P('Krakel sitzt auf einer Wolke. Er kommt nicht mehr herunter.', 'wer wo nicht', 'K_wolke|R/staunt', 'K_kiste|R/staunt', 'P_wolke|R/staunt'),
         P('Du hast keine Leiter. Aber du hast ein Seil.', 'was nicht', 'R+seil|K_wolke', 'R+leiter|K_wolke', 'R|K_wolke'),
-        P('Das Seil ist nicht lang genug. Piko fliegt hoch.', 'wer tut nicht', 'P/fliegt|R+seil|K_wolke', 'P|R+seil|K_wolke', 'dino/fliegt|R+seil|K_wolke'),
-        P('Piko zieht fest. Aber Krakel ist viel zu schwer.', 'wer tut', 'P/zieht|K_wolke', 'P/schlaeft|K_wolke', 'P/zieht|dino_wolke'),
+        P('Das Seil ist nicht lang. Piko fliegt hoch.', 'wer tut nicht', 'P/fliegt|R+seil|K_wolke', 'P|R+seil|K_wolke', 'dino/fliegt|R+seil|K_wolke'),
+        P('Piko zieht fest. Krakel ist zu schwer.', 'wer tut', 'P/zieht|K_wolke', 'P/schlaeft|K_wolke', 'P/zieht|dino_wolke'),
         P('Da regnet die Wolke. Krakel rutscht nass herunter.', 'wer tut', 'wolke/regnet|K/nass', 'wolke|K', 'wolke/regnet|R/nass')
     ], [
-        E('a', 'Krakel will sofort noch einmal rutschen.', 'K_wolke/froh|R/staunt'), E('b', 'Piko lacht, bis er Schluckauf hat.', 'P/lacht|K/nass'), E('c', 'Krakel ist nicht böse. Er lacht mit.', 'K/lacht|P/lacht|R/lacht')
+        E('a', 'Krakel will noch einmal rutschen.', 'K_wolke/froh|R/staunt'), E('b', 'Piko lacht und lacht.', 'P/lacht|K/nass'), E('c', 'Krakel ist nicht böse. Er lacht mit.', 'K/lacht|P/lacht|R/lacht')
     ]);
     C('ufo', 3, 'Kein Ufo', '🛸', 'T', 'a b d e f g h i k l m n o p r s t u v w z ü au ch ck dd dh ei ie ng sch st', [
         P('Am Tor blinkt etwas. Es ist kein Stern.', 'was tut nicht', 'licht/leuchtet|R/staunt', 'stern/leuchtet|R/staunt', 'licht|R/staunt'),
         P('Es ist auch kein Ufo. Es ist eine Dose!', 'was nicht', 'dose/leuchtet|R/staunt', 'ufo/leuchtet|R/staunt', 'kiste/leuchtet|R/staunt'),
-        P('In der Dose ist kein Keks. Nur ein Zettel liegt darin.', 'was nicht', 'dose^zettel|R', 'dose^keks|R', 'dose|R'),
-        P('Auf dem Zettel steht kein Wort. Da ist nur ein Bild von Krakel.', 'wer nicht', 'bild~K|R/staunt', 'bild~dino|R/staunt', 'bild~P|R/staunt'),
-        P('Krakel hat dich reingelegt. Er steht im Tor und lacht.', 'wo tut', 'K@tor/lacht|R', 'K@kiste/lacht|R', 'K@tor/schlaeft|R')
+        P('Da ist kein Keks. Nur ein Zettel ist drin.', 'was nicht', 'dose^zettel|R', 'dose^keks|R', 'dose|R'),
+        P('Da steht kein Wort. Da ist Krakel.', 'wer nicht', 'bild~K|R/staunt', 'bild~dino|R/staunt', 'bild~P|R/staunt'),
+        P('Krakel lacht. Er steht im Tor.', 'wo tut', 'K@tor/lacht|R', 'K@kiste/lacht|R', 'K@tor/schlaeft|R')
     ], [
-        E('a', 'Du malst ein Bild von dir dazu.', 'bild~R|R/malt'), E('b', 'Du schickst die Dose zurück ins All.', 'dose/fliegt|R/froh'), E('c', 'Du versteckst die Dose für Piko.', 'R+dose/frech|P/schlaeft')
+        E('a', 'Du malst ein Bild dazu.', 'bild~R|R/malt'), E('b', 'Du schickst die Dose zurück.', 'dose/fliegt|R/froh'), E('c', 'Du versteckst die Dose.', 'R+dose/frech|P/schlaeft')
     ]);
     C('farbe', 3, 'Nicht rot!', '🎨', 'W', 'a b d e f g h i j k l m n o p r s t u w z ü au ch dd dh ei eu ie ng sch tz', [
         P('Dein Helm soll neu werden. Er soll nicht rot sein.', 'farbe was nicht', 'R|helm.blau', 'R|helm.rot', 'R|hut.blau'),
@@ -700,7 +700,7 @@
         P('Dein Helm ist jetzt grün. Krakel will keinen grünen Helm.', 'farbe was tut nicht', 'R^helm.gruen|K/sauer', 'R^helm.gruen|K^helm.gruen', 'R^helm.gelb|K/sauer'),
         P('Er will keinen Helm. Er will einen rosa Hut.', 'farbe was nicht', 'R^helm.gruen|K^hut.rosa', 'R^helm.gruen|K^hut.gruen', 'R^helm.gruen|K^helm.rosa')
     ], [
-        E('a', 'Jetzt will Piko auch einen Hut.', 'P~hut|K^hut.rosa'), E('b', 'Krakel malt die ganze Werkstatt rosa.', 'K/malt|tor.rosa|kiste.rosa'), E('c', 'Ihr macht eine Modenschau.', 'R^helm.gruen/tanzt|K^hut.rosa/tanzt|P/toent')
+        E('a', 'Piko will auch einen Hut.', 'P~hut|K^hut.rosa'), E('b', 'Krakel malt alles rosa.', 'K/malt|tor.rosa|kiste.rosa'), E('c', 'Ihr macht eine Modenschau.', 'R^helm.gruen/tanzt|K^hut.rosa/tanzt|P/toent')
     ]);
 
     /* ----- Frueh lesbar: Comics fuer wenige Buchstaben -----
@@ -735,14 +735,14 @@
     C('nurmomo', 1, 'Wo ist Momo?', '🔎', 'N', 'a e i l m n o r s t u w f', [
         P('Oma ruft: Momo!', 'tut', 'oma/ruft', 'oma/schlaeft', 'oma/malt'),
         P('Momo ist im Nest.', 'wo', 'K.gruen@nest/leise', 'K.gruen@kiste/leise', 'K.gruen@wanne/leise'),
-        P('Am Nest ist nun Esel Emil.', 'wer', 'K.gruen@nest|esel/staunt', 'K.gruen@nest|ente/staunt', 'K.gruen@nest|lama/staunt'),
+        P('Am Nest ist Esel Emil.', 'wer', 'K.gruen@nest|esel/staunt', 'K.gruen@nest|ente/staunt', 'K.gruen@nest|lama/staunt'),
         P('Momo rast los.', 'tut', 'K.gruen/rast|esel', 'K.gruen/schlaeft|esel', 'K.gruen/turnt|esel')
     ], [
         E('a', 'Nun ist Oma im Nest.', 'oma@nest/froh|K.gruen/staunt'), E('b', 'Emil ruft: Oma, Oma!', 'esel/ruft|oma/froh|K.gruen/rast'), E('c', 'Momo ist nun im See.', 'L:K.gruen@wellen/froh|oma/staunt')
     ]);
     C('emil', 2, 'Emil im Ufo', '🛸', 'M', 'a e f i l m n o r s t u', [
         P('Im Ufo ist nur Momo.', 'wer', 'K.gruen_ufo/froh', 'oma_ufo/froh', 'lama_ufo/froh'),
-        P('Nun ist Elefant Emil im Ufo.', 'wer', 'elefant_ufo|K.gruen/staunt', 'ente_ufo|K.gruen/staunt', 'esel_ufo|K.gruen/staunt'),
+        P('Elefant Emil ist im Ufo.', 'wer', 'elefant_ufo|K.gruen/staunt', 'ente_ufo|K.gruen/staunt', 'esel_ufo|K.gruen/staunt'),
         P('Momo ruft: Emil, runter!', 'tut', 'K.gruen/ruft|elefant_ufo', 'K.gruen/schlaeft|elefant_ufo', 'K.gruen/malt|elefant_ufo'),
         P('Emil turnt nur am Ufo.', 'tut', 'ufo|elefant/turnt', 'ufo|elefant/schlaeft', 'ufo|elefant/ruft')
     ], [
@@ -754,24 +754,24 @@
         P('Nun wirft Oma.', 'wer was', 'oma+tomate/frech|K.gruen/staunt', 'lama+tomate/frech|K.gruen/staunt', 'dino+tomate/frech|K.gruen/staunt'),
         P('Momo ist nun rot.', 'farbe', 'K.rot/staunt|oma/lacht', 'K.gelb/staunt|oma/lacht', 'K.lila/staunt|oma/lacht')
     ], [
-        E('a', 'Momo ist mit Oma im See.', 'L:K.rot@wellen/froh|oma@wellen/froh'), E('b', 'Omas Lama wirft mit.', 'lama+tomate/frech|oma/lacht|K.rot/lacht'), E('c', 'Oma malt Momo lila.', 'oma/malt|K.lila/froh')
+        E('a', 'Momo ist nun im See.', 'L:K.rot@wellen/froh|oma@wellen/froh'), E('b', 'Omas Lama wirft mit.', 'lama+tomate/frech|oma/lacht|K.rot/lacht'), E('c', 'Oma malt Momo lila.', 'oma/malt|K.lila/froh')
     ]);
     C('ulf', 2, 'Wurm Ulf', '🪱', 'W', 'a e f i l m n o r s t u w', [
-        P('In Omas Salat ist Wurm Ulf.', 'wer', 'salat^wurm|oma/staunt', 'salat^ente|oma/staunt', 'salat^maus|oma/staunt'),
+        P('Im Salat ist Wurm Ulf.', 'wer', 'salat^wurm|oma/staunt', 'salat^ente|oma/staunt', 'salat^maus|oma/staunt'),
         P('Oma wirft Salat.', 'was', 'oma+salat/sauer|wurm', 'oma+tomate/sauer|wurm', 'oma+rose/sauer|wurm'),
-        P('Nun ist Ulf in Omas Tee.', 'was', 'tasse^wurm/froh|oma/sauer', 'nest^wurm/froh|oma/sauer', 'kiste^wurm/froh|oma/sauer'),
+        P('Nun ist Ulf im Tee.', 'was', 'tasse^wurm/froh|oma/sauer', 'nest^wurm/froh|oma/sauer', 'kiste^wurm/froh|oma/sauer'),
         P('Ulf malt Oma.', 'tut', 'wurm/malt|bild~oma|oma/staunt', 'wurm/schlaeft|bild~oma|oma/staunt', 'wurm/ruft|bild~oma|oma/staunt')
     ], [
-        E('a', 'Nun ist Ulf Omas Wurm.', 'oma+herz/froh|wurm/froh'), E('b', 'Ulf ist mit Oma im See.', 'L:wurm@wellen/froh|oma@wellen/froh'), E('c', 'Ulf turnt am Salat.', 'wurm/turnt|salat|oma/lacht')
+        E('a', 'Nun ist Ulf Omas Wurm.', 'oma+herz/froh|wurm/froh'), E('b', 'Ulf ist nun im See.', 'L:wurm@wellen/froh|oma@wellen/froh'), E('c', 'Ulf turnt am Salat.', 'wurm/turnt|salat|oma/lacht')
     ]);
     C('werist', 2, 'Wer ist Erster?', '🏅', 'N', 'a e f i l m n o r s t u w', [
-        P('Oma ist mit Mofa am Tor.', 'was wo', 'oma_mofa|tor', 'oma_ufo|tor', 'oma_sofa|tor'),
-        P('Omas Lama rast im Ufo los.', 'wo', 'lama_ufo/rast', 'lama_mofa/rast', 'lama_sofa/rast'),
+        P('Am Tor ist Omas Mofa.', 'was wo', 'oma_mofa|tor', 'oma_ufo|tor', 'oma_sofa|tor'),
+        P('Omas Lama rast im Ufo.', 'wo', 'lama_ufo/rast', 'lama_mofa/rast', 'lama_sofa/rast'),
         P('Esel Emil turnt nur.', 'tut', 'esel/turnt|tor', 'esel/rennt|tor', 'esel/schlaeft|tor'),
-        P('Momo rast mit Omas Sofa los.', 'wo', 'K.gruen_sofa/rast', 'K.gruen_mofa/rast', 'K.gruen_ufo/rast'),
+        P('Momo rast mit Omas Sofa.', 'wo', 'K.gruen_sofa/rast', 'K.gruen_mofa/rast', 'K.gruen_ufo/rast'),
         P('Momo ist Erster!', 'wer', 'K.gruen+orden/jubelt|oma/staunt', 'esel+orden/jubelt|oma/staunt', 'lama+orden/jubelt|oma/staunt')
     ], [
-        E('a', 'Nun turnt Momo mit Emil.', 'K.gruen/turnt|esel/turnt'), E('b', 'Omas Lama rast in unseren See.', 'L:lama@wellen/staunt|oma/lacht'), E('c', 'Oma malt Momos Sofa rosa.', 'oma/malt|sofa.rosa|K.gruen/froh')
+        E('a', 'Nun turnt Momo mit Emil.', 'K.gruen/turnt|esel/turnt'), E('b', 'Omas Lama ist im See.', 'L:lama@wellen/staunt|oma/lacht'), E('c', 'Oma malt Momos Sofa rosa.', 'oma/malt|sofa.rosa|K.gruen/froh')
     ]);
     /* Buchstabenheft 2 bis D: dazu au p ei d */
     C('lauter', 2, 'Laut, lauter!', '🎺', 'W', 'a d e f i l m n o p r s t u w au', [
@@ -793,10 +793,10 @@
     C('piratin', 2, 'Piratin Oma', '🏝️', 'A', 'a d e f i l m n o p r s t u w au ei', [
         P('Oma ist nun Piratin.', 'wer', 'oma^piratenhut@dose/froh', 'opa^piratenhut@dose/froh', 'lama^piratenhut@dose/froh'),
         P('Da ist eine Insel.', 'was', 'oma^piratenhut@dose|insel', 'oma^piratenhut@dose|ufo', 'oma^piratenhut@dose|mond'),
-        P('Auf der Insel ist ein Esel.', 'wer', 'insel^esel', 'insel^wolf', 'insel^ente'),
+        P('Da ist ein Esel.', 'wer', 'insel^esel', 'insel^wolf', 'insel^ente'),
         P('Er wirft mit Melonen.', 'was', 'esel+melone/frech|oma^piratenhut/staunt', 'esel+tomate/frech|oma^piratenhut/staunt', 'esel+rose/frech|oma^piratenhut/staunt')
     ], [
-        E('a', 'Nun ist der Esel Pirat.', 'esel^piratenhut@dose/froh|oma/staunt'), E('b', 'Oma wirft mit Tomaten.', 'oma^piratenhut+tomate/frech|esel/staunt'), E('c', 'Der Esel reist mit Oma weiter.', 'esel@dose/froh|oma^piratenhut@dose/froh')
+        E('a', 'Nun ist der Esel Pirat.', 'esel^piratenhut@dose/froh|oma/staunt'), E('b', 'Oma wirft mit Tomaten.', 'oma^piratenhut+tomate/frech|esel/staunt'), E('c', 'Der Esel reist mit Oma.', 'esel@dose/froh|oma^piratenhut@dose/froh')
     ]);
     /* mit m a l o i e s n t */
     C('lila', 1, 'Lila', '🎨', 'W', 'a e i l m n o s t', [
@@ -825,12 +825,12 @@
         E('a', 'Omas Lama ist am Salat.', 'lama/froh|bild~salat|oma/froh'), E('b', 'Omas Lama ist im See.', 'lama@wellen/froh|oma/ruft'), E('c', 'Oma malt Melonen.', 'oma/malt|melone*2|K.gruen/staunt')
     ]);
     C('nest', 2, 'Im Nest', '🪶', 'N', 'a e i l m n o s t', [
-        P('Momo ist mit Tee im Nest.', 'was wo', 'K.gruen@nest+tee', 'K.gruen@nest+limo', 'K.gruen@kiste+tee'),
-        P('Am Nest ist Oma mit Salat.', 'wer was', 'K.gruen@nest|oma+salat', 'K.gruen@nest|oma+tomate', 'K.gruen@nest|lama+salat'),
+        P('Momo mit Tee im Nest.', 'was wo', 'K.gruen@nest+tee', 'K.gruen@nest+limo', 'K.gruen@kiste+tee'),
+        P('Oma mit Salat am Nest.', 'wer was', 'K.gruen@nest|oma+salat', 'K.gruen@nest|oma+tomate', 'K.gruen@nest|lama+salat'),
         P('Mist, Oma ist im Nest!', 'wer wo', 'oma@nest|K.gruen/sauer', 'lama@nest|K.gruen/sauer', 'oma@kiste|K.gruen/sauer'),
-        P('Im Nest ist Omas Lama mit Limo.', 'wer was', 'lama@nest+limo|K.gruen/sauer|oma/lacht', 'lama@nest+melone|K.gruen/sauer|oma/lacht', 'dino@nest+limo|K.gruen/sauer|oma/lacht')
+        P('Lama mit Limo im Nest.', 'wer was', 'lama@nest+limo|K.gruen/sauer|oma/lacht', 'lama@nest+melone|K.gruen/sauer|oma/lacht', 'dino@nest+limo|K.gruen/sauer|oma/lacht')
     ], [
-        E('a', 'Am Nest ist Ente Mona.', 'lama@nest/staunt|ente/sauer'), E('b', 'Momo malt Oma im Nest.', 'K.gruen/malt|oma@nest/froh'), E('c', 'Momo ist mit Oma im See.', 'L:K.gruen@wellen/froh|oma@wellen/froh')
+        E('a', 'Am Nest ist Ente Mona.', 'lama@nest/staunt|ente/sauer'), E('b', 'Momo malt Oma im Nest.', 'K.gruen/malt|oma@nest/froh'), E('c', 'Momo ist im See.', 'L:K.gruen@wellen/froh|oma@wellen/froh')
     ]);
     /* dazu r u p d h ei */
     C('pups', 1, 'Der Pups', '💨', 'H', 'a d e h i l m n o p r s t u', [
@@ -860,44 +860,44 @@
     ]);
     C('pirat', 2, 'Pirat Momo', '🏝️', 'L', 'a d e h i l m n o p r s t u ei', [
         P('Momo ist nun ein Pirat.', 'was', 'K.gruen^piratenhut', 'K.gruen^helm', 'K.gruen^hut.rosa'),
-        P('Er rudert in einer Dose los.', 'wo', 'A:K.gruen^piratenhut@dose/rast', 'A:K.gruen^piratenhut@kiste/rast', 'A:K.gruen^piratenhut@hut.rot/rast'),
-        P('Da ist eine Insel mit einer Palme.', 'was', 'A:K.gruen^piratenhut@dose|insel^palme', 'A:K.gruen^piratenhut@dose|insel^antenne', 'A:K.gruen^piratenhut@dose|insel^radio'),
-        P('An der Palme ist eine Truhe.', 'was', 'K.gruen^piratenhut|palme|truhe', 'K.gruen^piratenhut|palme|sack', 'K.gruen^piratenhut|palme|radio'),
-        P('In der Truhe ist nur eine Hose.', 'was', 'K.gruen^piratenhut/staunt|truheauf^hose.rot', 'K.gruen^piratenhut/staunt|truheauf^rose', 'K.gruen^piratenhut/staunt|truheauf^melone')
+        P('Er rudert in einer Dose.', 'wo', 'A:K.gruen^piratenhut@dose/rast', 'A:K.gruen^piratenhut@kiste/rast', 'A:K.gruen^piratenhut@hut.rot/rast'),
+        P('Da ist eine Palme.', 'was', 'A:K.gruen^piratenhut@dose|insel^palme', 'A:K.gruen^piratenhut@dose|insel^antenne', 'A:K.gruen^piratenhut@dose|insel^radio'),
+        P('Da ist eine Truhe.', 'was', 'K.gruen^piratenhut|palme|truhe', 'K.gruen^piratenhut|palme|sack', 'K.gruen^piratenhut|palme|radio'),
+        P('Da ist eine Hose drin.', 'was', 'K.gruen^piratenhut/staunt|truheauf^hose.rot', 'K.gruen^piratenhut/staunt|truheauf^rose', 'K.gruen^piratenhut/staunt|truheauf^melone')
     ], [
-        E('a', 'Momo hat nun eine Hose als Hut.', 'K.gruen^hose.rot/froh|truheauf'), E('b', 'Das ist Opas rote Hose!', 'opa/ruft|K.gruen^piratenhut+hose.rot'), E('c', 'Du teilst Opas Hose mit Momo.', 'R+hose.rot/froh|K.gruen^piratenhut/froh')
+        E('a', 'Momo hat einen Hosenhut.', 'K.gruen^hose.rot/froh|truheauf'), E('b', 'Das ist Opas rote Hose!', 'opa/ruft|K.gruen^piratenhut+hose.rot'), E('c', 'Du teilst mit Momo.', 'R+hose.rot/froh|K.gruen^piratenhut/froh')
     ]);
     C('rosamond', 2, 'Der rosa Mond', '🌝', 'T', 'a d e h i l m n o p r s t u ei', [
         P('Der Mond ist nun rosa.', 'farbe', 'R/staunt|vollmond.rosa', 'R/staunt|vollmond.lila', 'R/staunt|vollmond.gelb'),
-        P('Da ist Momo mit dem Pinsel.', 'wer was', 'K.gruen+pinsel|vollmond.rosa', 'K.gruen+besen|vollmond.rosa', 'dino+pinsel|vollmond.rosa'),
-        P('Nun hat der Mond einen Hut.', 'was', 'K.gruen/froh|vollmond.rosa^hut.rot', 'K.gruen/froh|vollmond.rosa^helm.rot', 'K.gruen/froh|vollmond.rosa^rose'),
-        P('Da hustet der Mond, und Momo plumpst um.', 'wer tut', 'K.gruen/faellt|vollmond.rosa^hut.rot/hustet', 'K.gruen/faellt|vollmond.rosa^hut.rot/schlaeft', 'oma/faellt|vollmond.rosa^hut.rot/hustet')
+        P('Momo hat nun den Pinsel.', 'wer was', 'K.gruen+pinsel|vollmond.rosa', 'K.gruen+besen|vollmond.rosa', 'dino+pinsel|vollmond.rosa'),
+        P('Der Mond hat einen Hut.', 'was', 'K.gruen/froh|vollmond.rosa^hut.rot', 'K.gruen/froh|vollmond.rosa^helm.rot', 'K.gruen/froh|vollmond.rosa^rose'),
+        P('Der Mond hustet. Momo plumpst um.', 'wer tut', 'K.gruen/faellt|vollmond.rosa^hut.rot/hustet', 'K.gruen/faellt|vollmond.rosa^hut.rot/schlaeft', 'oma/faellt|vollmond.rosa^hut.rot/hustet')
     ], [
-        E('a', 'Der Mond malt Momo rosa.', 'vollmond.rosa+pinsel/froh|K.rosa/staunt'), E('b', 'Du malst den Mond nun lila.', 'R/malt|vollmond.lila'), E('c', 'Momo holt dem Mond einen Tee.', 'K.gruen+tee|vollmond.rosa/froh')
+        E('a', 'Der Mond malt Momo rosa.', 'vollmond.rosa+pinsel/froh|K.rosa/staunt'), E('b', 'Du malst den Mond lila.', 'R/malt|vollmond.lila'), E('c', 'Momo holt dem Mond Tee.', 'K.gruen+tee|vollmond.rosa/froh')
     ]);
     C('husten', 2, 'Der Dino hustet', '🦖', 'H', 'a d e h i l m n o p r s t u ei', [
         P('Der Dino hustet und hustet.', 'wer tut', 'dino/hustet|R', 'lama/hustet|R', 'dino/schlaeft|R'),
-        P('Oma holt Tee und eine Melone.', 'was', 'dino|oma+tee+melone', 'dino|oma+limo+melone', 'dino|oma+tee+tomate'),
+        P('Oma holt Tee und Melone.', 'was', 'dino|oma+tee+melone', 'dino|oma+limo+melone', 'dino|oma+tee+tomate'),
         P('Da tutet es im Dino!', 'tut', 'dino/toent|oma/staunt', 'dino/schlaeft|oma/staunt', 'dino/froh|oma/staunt'),
-        P('Nun landet eine Trompete in Omas Hut.', 'was', 'dino/froh|hut^trompete|oma/staunt', 'dino/froh|hut^radio|oma/staunt', 'dino/froh|hut^melone|oma/staunt')
+        P('Im Hut ist eine Trompete.', 'was', 'dino/froh|hut^trompete|oma/staunt', 'dino/froh|hut^radio|oma/staunt', 'dino/froh|hut^melone|oma/staunt')
     ], [
-        E('a', 'Momo rast mit der Trompete los.', 'K.gruen+trompete/rast|dino/froh'), E('b', 'Der Dino tutet nun mit der Nase.', 'dino/toent|oma/lacht'), E('c', 'Nun hat Oma Husten.', 'oma/hustet|dino/staunt')
+        E('a', 'Momo rast mit der Trompete.', 'K.gruen+trompete/rast|dino/froh'), E('b', 'Der Dino tutet nun mit.', 'dino/toent|oma/lacht'), E('c', 'Nun hat Oma Husten.', 'oma/hustet|dino/staunt')
     ]);
     C('rate', 3, 'Rate mal!', '🎁', 'W', 'a d e h i l m n o p r s t u ei', [
         P('Es ist rot und rund. Momo hat es im Hut.', 'was', 'K.gruen/frech|hut.blau^tomate', 'K.gruen/frech|hut.blau^banane', 'K.gruen/frech|hut.blau^salat'),
         P('Es ist rund und lila. Der Dino hat es.', 'farbe was', 'dino+ball.lila|R/idee', 'dino+ball.rot|R/idee', 'dino+hut.lila|R/idee'),
         P('Es tutet. Oma hat es am Mund.', 'was', 'oma+trompete|R/idee', 'oma+tee|R/idee', 'oma+rose|R/idee'),
-        P('Nun rate du! Es ist im Tor und pupst.', 'wo tut', 'K.gruen@tor/pupst|R/idee', 'K.gruen@tor/schlaeft|R/idee', 'K.gruen@kiste/pupst|R/idee')
+        P('Nun rate du! Es pupst im Tor.', 'wo tut', 'K.gruen@tor/pupst|R/idee', 'K.gruen@tor/schlaeft|R/idee', 'K.gruen@kiste/pupst|R/idee')
     ], [
-        E('a', 'Nein, da pupst nur das Radio.', 'radio/pupst|K.gruen/lacht'), E('b', 'Es ist Momo! Nun ist er rot.', 'K.rot/staunt|R/lacht'), E('c', 'Nun pupst das Tor!', 'tor/pupst|K.gruen/staunt|R/staunt')
+        E('a', 'Da pupst nur das Radio.', 'radio/pupst|K.gruen/lacht'), E('b', 'Es ist Momo! Nun ist er rot.', 'K.rot/staunt|R/lacht'), E('c', 'Nun pupst das Tor!', 'tor/pupst|K.gruen/staunt|R/staunt')
     ]);
     C('pilot', 3, 'Pilot Lama', '🌙', 'S', 'a d e h i l m n o p r s t u ei', [
         P('Das Lama ist Pilot. Es hat einen roten Helm.', 'farbe was', 'lama^helm.rot|R', 'lama^helm.lila|R', 'lama^hut.rot|R'),
-        P('Es rast los. Momo hat Tee und Salat mit.', 'was', 'lama^helm.rot/rast|K.gruen+tee+salat', 'lama^helm.rot/rast|K.gruen+limo+salat', 'lama^helm.rot/rast|K.gruen+tee+tomate'),
+        P('Es rast los. Momo hat Tee und Salat.', 'was', 'lama^helm.rot/rast|K.gruen+tee+salat', 'lama^helm.rot/rast|K.gruen+limo+salat', 'lama^helm.rot/rast|K.gruen+tee+tomate'),
         P('Ist das der Mond? Nein, es ist eine Melone!', 'was', 'T:lama^helm.rot/staunt|melonenmond', 'T:lama^helm.rot/staunt|mond', 'T:lama^helm.rot/staunt|ufo'),
-        P('Nun landet das Lama. Plumps, es ist in der Melone!', 'wer wo', 'T:lama^helm.rot@melone|K.gruen/lacht', 'T:lama^helm.rot@kiste|K.gruen/lacht', 'T:dino^helm.rot@melone|K.gruen/lacht')
+        P('Nun landet das Lama. Plumps, in der Melone!', 'wer wo', 'T:lama^helm.rot@melone|K.gruen/lacht', 'T:lama^helm.rot@kiste|K.gruen/lacht', 'T:dino^helm.rot@melone|K.gruen/lacht')
     ], [
-        E('a', 'Nun ist Momo der Pilot.', 'K.gruen^helm.rot/rast|lama/staunt'), E('b', 'Das Lama hat eine Melone als Helm.', 'lama^melone/froh|K.gruen/staunt'), E('c', 'Oma holt das Lama heim.', 'oma/froh|lama^helm.rot/traurig')
+        E('a', 'Nun ist Momo der Pilot.', 'K.gruen^helm.rot/rast|lama/staunt'), E('b', 'Das Lama hat einen Melonenhelm.', 'lama^melone/froh|K.gruen/staunt'), E('c', 'Oma holt das Lama heim.', 'oma/froh|lama^helm.rot/traurig')
     ]);
     /* dazu f w b ie ch au und doppelte Mitlaute */
     C('ballon', 1, 'Der Ballon', '🎈', 'N', 'a b d e h i l m n o p r s t u w au ch dd ei', [
@@ -918,21 +918,21 @@
         E('a', 'Die Maus hebt auch dich.', 'R_maus/staunt|K.gruen/lacht'), E('b', 'Nun hebt Momo die Maus.', 'maus_K.gruen/froh|R/lacht'), E('c', 'Das Sofa rennt mit Oma.', 'oma_sofa/rast|R/staunt')
     ]);
     C('suppe', 2, 'Rote Suppe', '🍲', 'W', 'a b d e f h i l m n o p r s t u w au ch dd ei', [
-        P('In der Wanne ist rote Suppe.', 'farbe was', 'wanne.rot|R/staunt', 'wanne.blau|R/staunt', 'farbe.rot|R/staunt'),
+        P('Da ist rote Suppe drin.', 'farbe was', 'wanne.rot|R/staunt', 'wanne.blau|R/staunt', 'farbe.rot|R/staunt'),
         P('Momo wirft drei Tomaten hinein.', 'zahl was', 'wanne.rot^tomate*3|K.gruen', 'wanne.rot^tomate*2|K.gruen', 'wanne.rot^banane*3|K.gruen'),
-        P('Da taucht in der Suppe ein Wal auf.', 'wer', 'wal@wanne.rot|K.gruen/staunt', 'ente@wanne.rot|K.gruen/staunt', 'dino@wanne.rot|K.gruen/staunt'),
-        P('Der Wal hat eine Tomate als Hut.', 'was', 'wal^tomate@wanne.rot|K.gruen/lacht', 'wal^banane@wanne.rot|K.gruen/lacht', 'wal^hut@wanne.rot|K.gruen/lacht'),
-        P('Der Wal pustet, und alle werden nass.', 'tut', 'K.gruen/nass|wal@wanne.rot|R/nass', 'K.gruen/froh|wal@wanne.rot|R/froh', 'K.gruen/schlaeft|wal@wanne.rot|R/schlaeft')
+        P('Da taucht ein Wal auf.', 'wer', 'wal@wanne.rot|K.gruen/staunt', 'ente@wanne.rot|K.gruen/staunt', 'dino@wanne.rot|K.gruen/staunt'),
+        P('Der Wal hat einen Tomatenhut.', 'was', 'wal^tomate@wanne.rot|K.gruen/lacht', 'wal^banane@wanne.rot|K.gruen/lacht', 'wal^hut@wanne.rot|K.gruen/lacht'),
+        P('Der Wal pustet alle nass.', 'tut', 'K.gruen/nass|wal@wanne.rot|R/nass', 'K.gruen/froh|wal@wanne.rot|R/froh', 'K.gruen/schlaeft|wal@wanne.rot|R/schlaeft')
     ], [
-        E('a', 'Der Dino badet mit dem Wal.', 'dino@wanne.rot/froh|wal@wanne.rot/froh'), E('b', 'Momo will auf dem Wal reiten.', 'K.gruen_wal/froh|R/lacht'), E('c', 'Oma holt einen Teller und isst mit.', 'oma+teller/froh|wal@wanne.rot/staunt')
+        E('a', 'Der Dino badet mit.', 'dino@wanne.rot/froh|wal@wanne.rot/froh'), E('b', 'Momo will den Wal reiten.', 'K.gruen_wal/froh|R/lacht'), E('c', 'Oma holt einen Teller.', 'oma+teller/froh|wal@wanne.rot/staunt')
     ]);
     C('dieb', 2, 'Der Nudeldieb', '🍝', 'W', 'a b d e f h i l m n o r s t u w au ch dd ei ie', [
-        P('Oma will Nudeln essen, aber der Teller ist leer.', 'was', 'oma~nudeln|teller', 'oma~nudeln|nudeln', 'oma~nudeln|salat'),
-        P('Auf dem Sofa ist noch eine Nudel.', 'was', 'R+lupe|sofa^nudel', 'R+lupe|sofa^tomate', 'R+lupe|bett^nudel'),
-        P('Momo war es nicht, er hat nur Salat.', 'was nicht', 'K.gruen+salat|R+lupe', 'K.gruen+nudeln|R+lupe', 'K.gruen+melone|R+lupe'),
-        P('In Omas Bett isst ein Wolf die Nudeln.', 'wer was', 'wolf@bett+nudeln|R/staunt', 'affe@bett+nudeln|R/staunt', 'wolf@bett+melone|R/staunt')
+        P('Oma will Nudeln. Aber der Teller ist leer.', 'was', 'oma~nudeln|teller', 'oma~nudeln|nudeln', 'oma~nudeln|salat'),
+        P('Da ist noch eine Nudel.', 'was', 'R+lupe|sofa^nudel', 'R+lupe|sofa^tomate', 'R+lupe|sofa^melone'),
+        P('Momo hat nur Salat.', 'was nicht', 'K.gruen+salat|R+lupe', 'K.gruen+nudeln|R+lupe', 'K.gruen+melone|R+lupe'),
+        P('Ein Wolf isst die Nudeln.', 'wer was', 'wolf@bett+nudeln|R/staunt', 'affe@bett+nudeln|R/staunt', 'wolf@bett+melone|R/staunt')
     ], [
-        E('a', 'Oma isst einfach mit.', 'oma+nudeln/froh|wolf@bett+nudeln'), E('b', 'Der Wolf wird rot und weint.', 'wolf/traurig|oma/staunt'), E('c', 'Du holst dem Wolf Tomaten.', 'R+tomate*2|wolf/froh')
+        E('a', 'Oma isst einfach mit.', 'oma+nudeln/froh|wolf@bett+nudeln'), E('b', 'Der Wolf weint.', 'wolf/traurig|oma/staunt'), E('c', 'Du holst dem Wolf Tomaten.', 'R+tomate*2|wolf/froh')
     ]);
     C('nacht', 3, 'In der Nacht', '🔦', 'T', 'a b d e f h i l m n o p r s t u w au ch dd ei ie', [
         P('Es ist Nacht. Nur du bist wach.', 'tut', 'R/wach|P/schlaeft', 'R/schlaeft|P/wach', 'R/schlaeft|P/schlaeft'),
@@ -941,7 +941,7 @@
         P('Auch Momo brummt nicht. Er pennt auf dem Sofa.', 'wo tut nicht', 'R+lampe|K.gruen_sofa/schlaeft', 'R+lampe|K.gruen_sofa/wach', 'R+lampe|K.gruen_kiste/schlaeft'),
         P('Es ist dein Bauch! Er will ein Brot.', 'was', 'R~brot', 'R~ball', 'R~tee')
     ], [
-        E('a', 'Du isst drei Brote auf.', 'R/satt|brot*3'), E('b', 'Der Wolf holt dir ein Brot.', 'wolf+brot|R/froh'), E('c', 'Nun brummt auch Omas Bauch.', 'oma~brot|R/lacht')
+        E('a', 'Du isst drei Brote auf.', 'R/satt|brot*3'), E('b', 'Der Wolf holt ein Brot.', 'wolf+brot|R/froh'), E('c', 'Nun brummt auch Omas Bauch.', 'oma~brot|R/lacht')
     ]);
     C('faul', 3, 'Der faule Roboter', '🛏️', 'W', 'a b d e f i l m n o p r s t u w au ch dd ei', [
         P('Der Roboter ist faul. Er pennt im Bett.', 'wer wo', 'B@bett/schlaeft', 'dino@bett/schlaeft', 'B@wanne/schlaeft'),
@@ -949,83 +949,83 @@
         P('Der Affe wirft eine Tomate. Er trifft nur Oma.', 'wer was', 'affe/frech|oma^tomate/sauer', 'affe/frech|opa^tomate/sauer', 'affe/frech|oma^rose/sauer'),
         P('Da duftet es nach Waffeln. Nun ist er wach!', 'was tut', 'waffel*3|B/wach', 'waffel*3|B/schlaeft', 'melone*3|B/wach')
     ], [
-        E('a', 'Er isst alle Waffeln allein auf.', 'B/satt|teller|K.gruen/staunt'), E('b', 'Er pennt mit der Waffel im Arm ein.', 'B@bett+waffel/schlaeft'), E('c', 'Nun wirft Oma eine Tomate.', 'oma+tomate/frech|affe/staunt')
+        E('a', 'Er isst alle Waffeln auf.', 'B/satt|teller|K.gruen/staunt'), E('b', 'Er pennt mit der Waffel.', 'B@bett+waffel/schlaeft'), E('c', 'Nun wirft Oma eine Tomate.', 'oma+tomate/frech|affe/staunt')
     ]);
 
     /* ----- Fortsetzungsgeschichte "Krakel und die Schrauben": jede Folge endet mit einem Satz, der neugierig macht ----- */
     var GESCHICHTE = 'Krakel und die Schrauben';
     C('f1', 2, GESCHICHTE, '🔩', 'W', 'a b d e f g h i k l m n o p r s t u w z ö ü au ch ck dd dh ei ie sch sp st', [
-        P('In der Werkstatt steht eine Kiste.', 'was wo', 'W:kiste|R', 'W:dose|R', 'H:kiste|R'),
-        P('In der Kiste sind alle Schrauben.', 'was', 'kiste^schraube*3|R', 'kiste^keks*3|R', 'kiste|R'),
+        P('Hier steht eine Kiste.', 'was', 'W:kiste|R', 'W:dose|R', 'W:tor|R'),
+        P('Alle Schrauben sind drin.', 'was', 'kiste^schraube*3|R', 'kiste^keks*3|R', 'kiste|R'),
         P('In der Nacht kommt Krakel.', 'wer', 'K|kiste^schraube*3', 'dino|kiste^schraube*3', 'P|kiste^schraube*3'),
-        P('Am Morgen ist die Kiste leer.', 'was wer', 'kiste|R/staunt', 'kiste^schraube*3|R/staunt', 'kiste^dino|R/staunt')
+        P('Morgens ist die Kiste leer.', 'was wer', 'kiste|R/staunt', 'kiste^schraube*3|R/staunt', 'kiste^dino|R/staunt')
     ], [
         E('a', 'Du suchst sofort nach Spuren.', 'R+lupe|kiste'), E('b', 'Du rufst Piko zu Hilfe.', 'R/ruft|P/rast|kiste'), E('c', 'Du weckst den Dino.', 'R/ruft|dino/schlaeft|kiste')
     ], { folge: 1, weiter: 'Da! Eine Spur führt zur Höhle.' });
     C('f2', 2, GESCHICHTE, '🔩', 'H', 'a b d e f g h i k l m n o r s t u z ä ö ü au äu ch ck dd dh ei eu ie ng sch sp tz', [
-        P('Die Spur führt in die Kristallhöhle.', 'wo', 'H:R+lupe', 'N:R+lupe', 'S:R+lupe'),
+        P('Die Spur führt zur Kristallhöhle.', 'wo', 'H:R+lupe', 'N:R+lupe', 'S:R+lupe'),
         P('Am Boden liegt eine Schraube.', 'was zahl', 'schraube|R/staunt', 'keks|R/staunt', 'schraube*3|R/staunt'),
         P('Du hebst sie auf. Da liegt noch eine!', 'was zahl', 'R+schraube|schraube', 'R+schraube|-', 'R|schraube*2'),
         P('Hinter einem Kristall sitzt Krakel.', 'wer wo', 'K@kristall.blau|R', 'K@kiste|R', 'P@kristall.blau|R'),
-        P('Er hält einen Sack ganz fest.', 'wer was', 'K+sack|R', 'K+hut|R', 'dino+sack|R')
+        P('Er hält einen Sack fest.', 'wer was', 'K+sack|R', 'K+hut|R', 'dino+sack|R')
     ], [
         E('a', 'Du sagst freundlich Hallo.', 'R/winkt|K+sack'), E('b', 'Du schleichst leise näher.', 'R/leise|K+sack'), E('c', 'Du machst ein lautes Geräusch.', 'R/toent|K+sack/staunt')
-    ], { folge: 2, weiter: 'Aber Krakel springt auf und rennt los!' });
+    ], { folge: 2, weiter: 'Aber Krakel rennt los!' });
     C('f3', 2, GESCHICHTE, '🔩', 'N', 'a b d e f g h i k l m n o p r s t u w ä ö ü au äu ch ck dd dh ei pf sch', [
         P('Krakel rennt auf den Nebelpfad.', 'wer wo', 'N:K+sack/rast', 'H:K+sack/rast', 'N:dino+sack/rast'),
         P('Du läufst schnell hinterher.', 'wer tut', 'K+sack/rast|R/rast', 'K+sack/rast|R/schlaeft', 'K+sack/rast|P/rast'),
-        P('Aus dem Sack fällt eine Schraube.', 'was', 'K+sack/rast|schraube', 'K+sack/rast|keks', 'K+sack/rast|banane'),
+        P('Da fällt eine Schraube heraus.', 'was', 'K+sack/rast|schraube', 'K+sack/rast|keks', 'K+sack/rast|banane'),
         P('Du sammelst drei Schrauben ein.', 'zahl', 'R|schraube*3', 'R|schraube*2', 'R|schraube*5'),
         P('Dann kommt ein Schild. Krakel ist weg.', 'was wer', 'schild|R/staunt', 'schild|R/staunt|K', 'baum|R/staunt')
     ], [
-        E('a', 'Du gehst nach links.', 'links|R|schild'), E('b', 'Du gehst nach rechts.', 'schild|R|rechts'), E('c', 'Du fragst Piko nach dem Weg.', 'schild|R|P/idee')
-    ], { folge: 3, weiter: 'Da hörst du ein Kichern über dir …' });
+        E('a', 'Du gehst nach links.', 'links|R|schild'), E('b', 'Du gehst nach rechts.', 'schild|R|rechts'), E('c', 'Du fragst Piko.', 'schild|R|P/idee')
+    ], { folge: 3, weiter: 'Da kichert jemand über dir …' });
     C('f4', 2, GESCHICHTE, '🔩', 'S', 'a b d e f g h i k l m n o p r s t u v w z ä ü au ch ck dd dh ei ie sch tz', [
-        P('Das Kichern kommt von der Himmelstation.', 'wo', 'S:K+sack/lacht', 'N:K+sack/lacht', 'H:K+sack/lacht'),
+        P('Krakel kichert auf der Himmelstation.', 'wo', 'S:K+sack/lacht', 'N:K+sack/lacht', 'H:K+sack/lacht'),
         P('Piko trägt dich nach oben.', 'wer tut', 'P/fliegt|R/fliegt', 'K/fliegt|R/fliegt', 'P/fliegt|R'),
-        P('Krakel sitzt oben auf der Antenne.', 'wer wo', 'K_antenne|R', 'K_kiste|R', 'P_antenne|R'),
+        P('Krakel sitzt auf der Antenne.', 'wer wo', 'K_antenne|R', 'K_kiste|R', 'P_antenne|R'),
         P('Er schraubt die Antenne fest.', 'was', 'K_antenne+werkzeug|R', 'K_antenne+pinsel|R', 'K_antenne+trompete|R'),
         P('Dafür nimmt er zwei Schrauben.', 'zahl was', 'K_antenne+schraube*2|R', 'K_antenne+schraube*5|R', 'K_antenne+keks*2|R')
     ], [
         E('a', 'Du schaust erst einmal zu.', 'K_antenne+werkzeug|R/staunt'), E('b', 'Du reichst ihm eine Schraube.', 'K_antenne|R+schraube'), E('c', 'Du rufst: Was machst du da?', 'K_antenne|R/ruft')
-    ], { folge: 4, weiter: 'Krakel erschrickt und der Sack fällt herunter!' });
+    ], { folge: 4, weiter: 'Hoppla, der Sack fällt herunter!' });
     C('f5', 2, GESCHICHTE, '🔩', 'N', 'a b d e f g h i j k l m n o p r s t u z ä ö ü au ch ck dd dh ei eu ie sch st', [
-        P('Der Sack fällt tief in den Nebel.', 'wer wo', 'N:sack/faellt', 'N:K/faellt', 'H:sack/faellt'),
+        P('Der Sack fällt im Nebel.', 'wer wo', 'N:sack/faellt', 'N:K/faellt', 'H:sack/faellt'),
         P('Die Schrauben rollen überall hin.', 'was', 'schraube*5', 'keks*5', 'tomate*5'),
         P('Krakel ist traurig.', 'wer tut', 'K/traurig|R', 'K/lacht|R', 'P/traurig|R'),
         P('Du tröstest Krakel.', 'wer was tut', 'R+herz|K/traurig', 'R/lacht|K/traurig', 'dino+herz|K/traurig'),
         P('Zusammen sucht ihr jede Schraube.', 'was tut', 'R+lupe|K+lupe|schraube', 'R+lupe|K/schlaeft|schraube', 'R+lupe|K+lupe|keks')
     ], [
         E('a', 'Du suchst unter den Steinen.', 'R+lupe|stein|stein'), E('b', 'Du nimmst den Magnet.', 'R+magnet|schraube*3'), E('c', 'Piko leuchtet euch.', 'P/leuchtet|R|K')
-    ], { folge: 5, weiter: 'Aber eine Schraube fehlt noch immer.' });
+    ], { folge: 5, weiter: 'Aber eine Schraube fehlt noch.' });
     C('f6', 2, GESCHICHTE, '🔩', 'T', 'a b d e f g h i j k l m n o p r s t u w z ü au ch ck dd dh ei ie sch st tz', [
         P('Fünf Schrauben liegen im Sack.', 'zahl was', 'sack^schraube*5|K', 'sack^schraube*3|K', 'kiste^schraube*5|K'),
-        P('Die letzte Schraube glitzert am Sternentor.', 'was wo', 'T:schraube/leuchtet|R|K', 'H:schraube/leuchtet|R|K', 'T:stern/leuchtet|R|K'),
-        P('Sie steckt ganz oben im Tor.', 'was', 'tor^schraube|R|K', 'tor^stern|R|K', 'kiste^schraube|R|K'),
+        P('Am Sternentor glitzert eine Schraube.', 'was wo', 'T:schraube/leuchtet|R|K', 'H:schraube/leuchtet|R|K', 'T:stern/leuchtet|R|K'),
+        P('Sie steckt oben im Tor.', 'was wo', 'tor^schraube|R|K', 'tor^stern|R|K', 'kiste^schraube|R|K'),
         P('Krakel steigt auf deine Schultern.', 'wer wo', 'tor^schraube|K_R', 'tor^schraube|P_R', 'tor^schraube|K_kiste|R'),
-        P('Krakel streckt sich und hat sie!', 'was', 'tor|K_R+schraube', 'tor|K_R+stern', 'tor|K_R+keks')
+        P('Krakel streckt sich. Er hat sie!', 'was', 'tor|K_R+schraube', 'tor|K_R+stern', 'tor|K_R+keks')
     ], [
         E('a', 'Ihr jubelt ganz laut.', 'R/jubelt|K+schraube/jubelt'), E('b', 'Ihr purzelt beide um.', 'R/faellt|K+schraube/faellt'), E('c', 'Krakel gibt dir die Schraube.', 'R+schraube/froh|K/froh')
-    ], { folge: 6, weiter: 'Doch wofür braucht Krakel all die Schrauben?' });
+    ], { folge: 6, weiter: 'Wofür braucht Krakel die Schrauben?' });
     C('f7', 2, GESCHICHTE, '🔩', 'H', 'a b d e f h i j k l m n o p r s t u v w z ä ö ü au ch dh ei eu ie sch st tz', [
-        P('Krakel führt dich in eine kleine Höhle.', 'wer wo', 'H:K|R', 'S:K|R', 'H:dino|R'),
-        P('Dort steht ein Roboter ohne Arme.', 'wie nicht', 'B.ohnearme|K', 'B|K', 'B.ohnekopf|K'),
+        P('Krakel zeigt dir seine Höhle.', 'wer wo', 'H:K|R', 'S:K|R', 'H:dino|R'),
+        P('Ein Roboter hat keine Arme.', 'wie nicht', 'B.ohnearme|K', 'B|K', 'B.ohnekopf|K'),
         P('Krakel baut sich einen Freund.', 'wer was', 'B.ohnearme|K+werkzeug', 'B.ohnearme|K+pinsel', 'B.ohnearme|P+werkzeug'),
         P('Dafür braucht er die Schrauben.', 'was', 'B.ohnearme|K~schraube', 'B.ohnearme|K~keks', 'B.ohnearme|K~hut'),
-        P('Jetzt verstehst du Krakel und lächelst.', 'tut', 'R/froh|K', 'R/sauer|K', 'R/traurig|K')
+        P('Jetzt verstehst du Krakel.', 'tut', 'R/froh|K', 'R/sauer|K', 'R/traurig|K')
     ], [
         E('a', 'Du schenkst ihm zwei Schrauben.', 'R+schraube*2|K/froh|B.ohnearme'), E('b', 'Du hilfst ihm beim Bauen.', 'R+werkzeug|B.ohnearme|K+werkzeug'), E('c', 'Du holst Piko dazu.', 'R/ruft|P/rast|B.ohnearme')
-    ], { folge: 7, weiter: 'Aber wird der neue Roboter auch laufen?' });
+    ], { folge: 7, weiter: 'Kann der neue Roboter laufen?' });
     C('f8', 2, GESCHICHTE, '🔩', 'W', 'a b d e f g h i j k l m n o p r s t u v w z ß ü au ch ck dd dh ei eu ie pf sch st tz', [
-        K('In der Werkstatt baut ihr alle zusammen.', 'wo was tut', 'W:R+werkzeug|B.ohnearme|K+werkzeug', 'H:R+werkzeug|B.ohnearme|K+werkzeug', 'W:R/schlaeft|B.ohnearme|K+werkzeug'),
+        K('Ihr baut alle zusammen.', 'was tut', 'W:R+werkzeug|B.ohnearme|K+werkzeug', 'W:R/schlaeft|B.ohnearme|K/schlaeft', 'W:R/schlaeft|B.ohnearme|K+werkzeug'),
         P('Du schraubst einen Arm an.', 'wer wie', 'R+werkzeug|B.einarm', 'R+werkzeug|B.ohnearme', 'K+werkzeug|B.einarm'),
-        P('Krakel schraubt den anderen Arm an.', 'wer wie', 'K+werkzeug|B', 'K+werkzeug|B.einarm', 'P+werkzeug|B'),
-        P('Piko drückt auf den roten Knopf.', 'wer farbe', 'P|knopf.rot|B', 'P|knopf.blau|B', 'K|knopf.rot|B'),
-        P('Der neue Roboter macht die Augen auf.', 'tut', 'B/wach|K/staunt', 'B/schlaeft|K/staunt', 'B/faellt|K/staunt'),
+        P('Krakel schraubt einen Arm an.', 'wer wie', 'K+werkzeug|B', 'K+werkzeug|B.einarm', 'P+werkzeug|B'),
+        P('Piko drückt den roten Knopf.', 'wer farbe', 'P|knopf.rot|B', 'P|knopf.blau|B', 'K|knopf.rot|B'),
+        P('Er macht die Augen auf.', 'tut', 'B/wach|K/staunt', 'B/schlaeft|K/staunt', 'B/faellt|K/staunt'),
         P('Er winkt und sagt: Hallo, Krakel!', 'tut', 'B/winkt|K/froh', 'B/schlaeft|K/froh', 'B/tanzt|K/froh')
     ], [
         E('a', 'Der Roboter heißt jetzt Schraubi.', 'B/froh|K/froh|R/froh'), E('b', 'Krakel tanzt vor Freude.', 'K/tanzt|B/winkt'), E('c', 'Alle essen Kuchen mit Schrauben.', 'R/froh|kuchen^schraube|K/froh')
-    ], { folge: 8, weiter: 'Und was stellen die zwei morgen wohl an?' });
+    ], { folge: 8, weiter: 'Was machen die zwei morgen?' });
 
     var FOLGEN = COMICS.filter(function (c) { return c.folge; }).sort(function (a, b) { return a.folge - b.folge; });
 

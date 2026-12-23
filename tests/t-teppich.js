@@ -24,6 +24,8 @@
     function q(s) { return document.querySelector(s); }
     function qa(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
     function warte(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    /* Piko redet mit der eingebauten Stimme erst zu Ende, die Silbe kommt danach */
+    async function bisGesagt(n) { for (var i = 0; i < 60 && gesagt.length < n; i++) { await warte(100); } }
     function tippe(el) {            /* wie ein Finger: erst pointerdown (der Rahmen misst damit die Wartezeit), dann click */
         if (!el) { throw new Error('Element fehlt'); }
         el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
@@ -160,6 +162,7 @@
         blase = q('.fx-blase');
         pruef('D: Einstieg oder Ansage ("' + (blase ? blase.textContent.slice(0, 44) : '') + '…"), nennt die Silbe nicht', blase && (/Krakel/.test(blase.textContent) || /Hör zu/.test(blase.textContent)) &&
             blase.textContent.indexOf(' ' + j.a.zielText + ' ') < 0);
+        await bisGesagt(1);
         pruef('D: Piko sagt die Silbe nach der Ansage: "' + gesagt.join('", "') + '"', gesagt.length === 1 && gesagt[0] === j.a.zielText);
         if (HALT === 'start') { await warte(3600); }
         halt('start');
@@ -169,7 +172,7 @@
         pruef('D: Tipp in eine fernere Reihe zaehlt nicht', zahl('versuch') === v0 && J().nr === 0);
 
         /* ---- 1. Reihe: Ohr, lange warten, Hilfe nach Wartezeit ---- */
-        tippe(q('.rd-ohr')); await warte(1000);
+        tippe(q('.rd-ohr')); await warte(1000); await bisGesagt(4);
         pruef('1: Ohr-Knopf sagt die Ansage, danach nennt Piko die Silbe wieder', zahl('anleitung', function (d) { return !d.auto; }) >= 1 && gesagt.length === 4 && gesagt[3] === j.a.zielText);
         ziel = j.a.item;
         await warte((S.einstellungen.hilfeNach + 2) * 1000);

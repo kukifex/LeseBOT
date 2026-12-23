@@ -10,7 +10,8 @@
     /* Was zu tun ist – nie die Loesung */
     var ANSAGE = {
         'bild-wort': 'Was zeigt der Zettel? Tippe auf das Tor mit dem passenden Schild.',
-        'wort-bild': 'Lies den Zettel. Tippe auf das Tor mit dem passenden Bild.',
+        'wort-bild': 'Schau auf den Zettel. Tippe auf das Tor mit dem passenden Bild.',
+        'satz-bild': 'Was steht auf dem Zettel? Tippe auf das Tor mit dem passenden Bild.',
         silbe: 'Finde die gleiche Silbe. Tippe auf das Tor mit dem passenden Schild.',
         'gross-klein': 'Finde den gleichen Buchstaben. Tippe auf das Tor mit dem passenden Schild.',
         'klein-gross': 'Finde den gleichen Buchstaben. Tippe auf das Tor mit dem passenden Schild.'
@@ -83,12 +84,12 @@
                 benutzt[a.item] = 1; zu = false;
                 var wort = LB.inhalt.WOERTER.filter(function (w) { return w.id === a.item; })[0];
                 fund = wort ? wort.bild : '🔩';
-                zinhalt.className = 'lb-zinhalt ' + (a.zettel.bild ? 'bild' : 'text lesetext');
+                zinhalt.className = 'lb-zinhalt ' + (a.zettel.bild ? 'bild' : 'text lesetext') + (a.stufe === 'satz' ? ' satz' : '');
                 zinhalt.textContent = a.zettel.bild || a.zettel.text;
                 laut.hidden = !a.zettel.sprich;
                 tore.innerHTML = a.optionen.map(function (o, i) {
                     return '<button class="lb-tor" data-i="' + i + '"><span class="lb-schild lesetafel">' +
-                        (o.bild ? '<span class="lb-bildz">' + LB.esc(o.bild) + '</span>' : '<span class="lb-wort lesetext">' + LB.esc(o.text) + '</span>') +
+                        (o.bild ? '<span class="lb-bildz' + (a.stufe === 'satz' ? ' satz' : '') + '">' + LB.esc(o.bild) + '</span>' : '<span class="lb-wort lesetext">' + LB.esc(o.text) + '</span>') +
                         '</span><span class="lb-bogen"><span class="lb-innen"><span class="lb-fund"></span></span><span class="lb-fluegel"><i></i></span></span></button>';
                 }).join('');
                 passeSchrift();

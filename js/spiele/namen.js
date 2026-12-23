@@ -191,7 +191,7 @@
                     R.spaeter(function () {
                         var redet = false, blase = !!LB.q('.fx-blase');
                         if (a !== mein || a.fertig || nr !== wartet) { return; }
-                        try { redet = !!(window.speechSynthesis && window.speechSynthesis.speaking); } catch (e) { redet = false; }
+                        redet = LB.ton.redet();
                         leer = (zu || blase) ? 0 : leer + 1; still = (zu || blase || redet) ? 0 : still + 1;
                         if (still >= 2 || leer >= 10) { return ruf(); }
                         schau(300);

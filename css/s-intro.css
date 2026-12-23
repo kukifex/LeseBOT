@@ -57,3 +57,29 @@
     .in-rob { height: 38vh; } .in-kiste { left: 74%; } .ph3 .in-krakel { left: calc(74% - 19vmin); } .in-fenster { left: 18%; }
 }
 @media (prefers-reduced-motion: reduce) { .intro, .intro * { animation: none !important; } }
+
+/* ---------- Wer ist Krakel? (Bildschirm 'krakel') ---------- */
+.werk-wer { position: relative; height: 100%; overflow: hidden; background: radial-gradient(circle at 32% 44%, #3d4f9a, #1a2550 58%, #0e1530); }
+.ww-strahl { position: absolute; left: 32%; top: 44%; width: 160vmax; height: 160vmax; margin: -80vmax; opacity: .1; background: repeating-conic-gradient(#ffd23c 0 9deg, transparent 9deg 18deg); animation: ww-dreh 60s linear infinite; }
+@keyframes ww-dreh { to { transform: rotate(1turn); } }
+.ww-boden { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: repeating-linear-gradient(90deg, #39486f 0 60px, #2c3859 60px 120px); border-top: 4px solid #0e1420; }
+.ww-krakel, .ww-piko { position: absolute; display: flex; flex-direction: column; align-items: center; transition: left .7s cubic-bezier(.3, 1.3, .5, 1), transform .7s cubic-bezier(.3, 1.3, .5, 1), opacity .5s; }
+.ww-krakel { left: 50%; top: 5%; width: min(46vh, 44vw); transform: translateX(-50%); background: none; border: 0; padding: 0; color: #fff; z-index: 3; }
+.ww-fig { display: block; width: 100%; } .ww-fig svg { width: 100%; height: auto; display: block; }
+.ww-krakel .ww-fig { animation: ww-huepf 1.1s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes ww-huepf { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-14px); } }
+.ww-krakel.lacht .ww-fig { animation: ww-lach .16s linear 6 alternate; }
+@keyframes ww-lach { from { transform: rotate(-7deg) scale(1.04); } to { transform: rotate(7deg) translateY(-18px) scale(1.04); } }
+.ww-name { margin-top: 4px; padding: 4px 24px; border-radius: 14px; background: #fffdf2; color: var(--tinte); border: 4px solid var(--gelb); font: 700 38px/1.2 var(--lese); transform: rotate(-2deg); }
+.ww-hihi { position: absolute; right: -14%; top: 6%; font: 700 34px var(--lese); color: var(--gelb); font-style: normal; opacity: 0; } .lacht .ww-hihi { animation: ww-hihi 1.1s ease-out; }
+@keyframes ww-hihi { 0% { opacity: 0; transform: scale(.4); } 25%, 70% { opacity: 1; transform: rotate(-8deg) scale(1.1); } 100% { opacity: 0; transform: translateY(-40px); } }
+.ww-piko { left: 118%; top: 14%; width: min(36vh, 34vw); transform: translateX(-50%); opacity: 0; } .ww-piko svg { filter: drop-shadow(0 0 22px #29e6ff); animation: in-schweb 2.6s ease-in-out infinite; }
+.ww-teile span { position: absolute; font-size: 54px; opacity: 0; z-index: 2; } .ww1 .ww-teile span { opacity: 1; animation: ww-flug 1.5s ease-in-out infinite alternate; }
+.ww-teile span:nth-child(1) { left: 14%; top: 16%; } .ww-teile span:nth-child(2) { left: 80%; top: 12%; animation-delay: -.4s !important; } .ww-teile span:nth-child(3) { left: 74%; top: 46%; animation-delay: -.8s !important; } .ww-teile span:nth-child(4) { left: 19%; top: 50%; animation-delay: -1.1s !important; }
+@keyframes ww-flug { to { transform: translateY(-46px) rotate(200deg); } }
+.ww2 .ww-krakel { left: 27%; transform: translateX(-50%) scale(.72); } .ww2 .ww-piko { left: 70%; opacity: 1; }
+.ww-text { position: absolute; left: 50%; bottom: calc(158px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(92%, 860px); margin: 0; padding: 12px 24px; text-align: center; font: 700 28px/1.3 var(--lese); color: var(--tinte); background: #fffdf2; border-radius: 20px; border: 4px solid var(--gelb); z-index: 5; }
+.ww-weiter { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; }
+@media (prefers-reduced-motion: reduce) { .werk-wer, .werk-wer * { animation: none !important; } }
+/* Krakels Bild in Pikos Sprechblase, wenn von Krakel die Rede ist */
+.fx-blase .krk { width: 50px; height: 50px; flex: none; } .fx-blase .krk svg { width: 100%; height: 100%; display: block; }

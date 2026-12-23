@@ -31,7 +31,7 @@
     ];
     var LICHT = [['#29e6ff', 'Eis'], ['#7dff5a', 'Gift'], ['#ffd23c', 'Sonne'], ['#ff5a3c', 'Feuer'], ['#ff6bf0', 'Laser'], ['#ffffff', 'Stern']];
 
-    var ueber = [];         /* Zusatzschichten: fn(cfg) -> { kopf: svg, torso: svg } */
+    var ueber = [];         /* Zusatzschichten: fn(cfg) -> { kopf: svg, torso: svg, hinten: svg, vorn: svg } (hinten/vorn = Effekte um den ganzen Roboter) */
     var alle = {};          /* id -> Teil */
     var jePlatz = {};       /* platz -> [Teil] */
 
@@ -85,14 +85,14 @@
         s += '<g class="rb-koerper">';
         s += g(0, 0, svgVon(cfg.teile.torso), 'rb-torso');
         s += g(P.kern.pos[0], P.kern.pos[1], svgVon(cfg.teile.kern), 'rb-kern');
-        var extraKopf = '', extraTorso = '';
-        ueber.forEach(function (fn) { var x = fn(cfg) || {}; extraKopf += x.kopf || ''; extraTorso += x.torso || ''; });
+        var extraKopf = '', extraTorso = '', hinten = '', vorn = '';
+        ueber.forEach(function (fn) { var x = fn(cfg) || {}; extraKopf += x.kopf || ''; extraTorso += x.torso || ''; hinten += x.hinten || ''; vorn += x.vorn || ''; });
         s += g(0, 0, extraTorso, 'rb-extra');
         s += arm(0) + arm(1);
         s += g(0, -90, '<g class="rb-kopf">' + svgVon(cfg.teile.kopf) +
             '<g transform="translate(' + f[0] + ',' + f[1] + ') scale(' + (f[2] || 1) + ')">' + svgVon(cfg.teile.visier) + '</g>' + extraKopf + '</g>', 'rb-kopfanker');
         s += '</g>';
-        return s;
+        return hinten + s + vorn;
     }
 
     function stil(farben) {

@@ -108,8 +108,8 @@
             }
             n = kapseln; e = gebietEv.length;
             Kp.rundeFertig('tor');
-            ok = ok && k.gebiet === i + 1 && k.mission === 0 && k.feier === g.id && !k.feierArt && kapseln === n + 3 && gebietEv.length === e + 1 && !gebietEv[e].stoerung && gebietEv[e].gebiet === g;
-            log('Gebiet ' + (i + 1) + ' ' + g.n + ': ' + g.missionen + ' Einsätze, Tor, 3 Kapseln, Ereignis', ok);
+            ok = ok && k.gebiet === i + 1 && k.mission === 0 && k.feier === g.id && !k.feierArt && kapseln === n + 1 && gebietEv.length === e + 1 && !gebietEv[e].stoerung && gebietEv[e].gebiet === g;
+            log('Gebiet ' + (i + 1) + ' ' + g.n + ': ' + g.missionen + ' Einsätze, Tor, 1 Kapsel, Ereignis', ok);
             if (i === 0) {
                 LB.app.zeige('sieg');
                 log('Feier: „' + q('.sieg h2').textContent + '“, 1 im Team', /geschafft/.test(q('.sieg h2').textContent) && qa('.sg-crew').length === 1 && !q('.sg-stoer'));

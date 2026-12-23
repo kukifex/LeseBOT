@@ -163,7 +163,8 @@
     function verfuegbar(liste) {
         var m = {};
         (liste || LB.lernen.bekannt()).forEach(function (g) { m[g] = 1; });
-        return WITZE.filter(function (w) { return w.g.every(function (g) { return m[g]; }); });
+        /* und kein Satz laenger, als die Eltern eingestellt haben (Vorgabe: fuenf Woerter) */
+        return WITZE.filter(function (w) { return w.g.every(function (g) { return m[g]; }) && w.zeilen.every(function (z) { return LB.satz.kurz(z); }); });
     }
     /* Der naechste Chip: lesbar und noch nicht in der Sammlung. Kurze zuerst – die ersten fuenf Chips aus Stufe 1,
        bis zum zehnten hoechstens Stufe 2, danach alles; gibt die erlaubte Stufe nichts mehr her, die naechste. */

@@ -1,6 +1,6 @@
 /* Geschichte und Welt: zwei Figuren (Piko, Krakel), fuenf Gebiete, Karte als Reise, Tor am Ende jedes Gebiets, Siegesfeier.
    Jede geschaffte Lese-Runde ist ein Einsatz im aktuellen Gebiet. Sind alle Einsaetze geschafft, wartet Krakel am Tor
-   (Lese-Spiel 'tor'). Danach: Feier, drei Kapseln, naechstes Gebiet. Niemand wird ausgesperrt: die Spiele bleiben immer spielbar.
+   (Lese-Spiel 'tor'). Danach: Feier, eine Kapsel, der Hintergrund des Gebiets, naechstes Gebiet. Niemand wird ausgesperrt: die Spiele bleiben immer spielbar.
    Nach dem fuenften Gebiet geht es mit Stoerungen weiter: reihum ein Gebiet, vier Einsaetze, kleines Tor, eine Kapsel –
    Krakel gehoert dann zum Team und "hilft".
    Welt (Stilblatt css/s-welt.css): Bei jedem Bildschirmwechsel bekommt <body> die Klasse gebiet-<id> (dazu "stoerung" und
@@ -165,7 +165,7 @@
         }
     }
     function gebietFertig() {
-        var k = K(), g = aktuell(), i;
+        var k = K(), g = aktuell();
         if (!g) { return; }
         k.feier = g.id; k.mission = 0;
         if (g.stoerung) {
@@ -177,7 +177,7 @@
         } else {
             k.feierArt = null; k.gebiet += 1;
             k.crew = (k.crew || []).concat([g.crew[0]]);
-            for (i = 0; i < 3; i++) { LB.belohnung.kapsel('gebiet'); }
+            LB.belohnung.kapsel('gebiet');           /* eine Kapsel; dazu schenkt extras.js den Hintergrund des Gebiets */
             LB.speicher.ereignis('gebiet', { gebiet: g.id, nr: k.gebiet });
             LB.melde('gebiet', { gebiet: g, nr: k.gebiet });
         }
@@ -284,7 +284,7 @@
                 var redet = false, t;
                 if (meinLauf !== lauf || !feld()) { return; }
                 n += 1;
-                try { redet = !!(window.speechSynthesis && window.speechSynthesis.speaking); } catch (e) { redet = false; }
+                redet = LB.ton.redet();
                 if (LB.q('.fx-blase') || redet) { if (n < 26) { schau(); } return; }
                 t = spruchNeu();
                 if (t) { LB.fx.sag(t, { dauer: 3200 }); }

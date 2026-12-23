@@ -139,15 +139,17 @@
         log('Start: Kurs ' + j.kurs.id + ' [' + j.kurs.b + '], Karten: ' + j.karten.map(G().wort).join(' ') + ', Plätze: ' + LB.qa('.pg-slot').length,
             LB.qa('.pg-karte').length === j.karten.length && j.karten.length >= 4 && LB.qa('.pg-slot').length === j.kurs.l.length && !!LB.q('.pg-rob svg') && !!LB.q('.pg-kiste'));
         /* Karten zeigen nur das Wort */
-        log('Karten zeigen nur das Wort (Klasse lesetext, mindestens 32 px)', LB.qa('.pg-karte').every(function (el) {
-            return el.children.length === 1 && el.firstChild.className === 'lesetext' && el.textContent === G().wort(el.dataset.k) && parseFloat(getComputedStyle(el.firstChild).fontSize) >= 32;
+        log('Karten zeigen das Wort (mindestens 32 px), darunter das Bild der Bewegung, solange das Wort nicht sitzt', LB.qa('.pg-karte').every(function (el) {
+            var k = (LB.stand.programm.wort[el.dataset.k] || 0) >= 3; return el.children.length === (k ? 1 : 2) && !!LB.q('.pg-bild', el) === !k && el.scrollHeight <= el.clientHeight + 1 && el.firstChild.className === 'lesetext' && el.textContent === G().wort(el.dataset.k) && parseFloat(getComputedStyle(el.firstChild).fontSize) >= 32;
         }));
         log('Tippflächen mindestens 56 px', LB.qa('.pg-karte, .pg-slot, .pg-start').every(function (el) { var r = el.getBoundingClientRect(); return r.width >= 56 && r.height >= 56; }));
         /* Start ohne Karten: kein Versuch */
         klick(LB.q('.pg-start'));
         log('Start mit leeren Plätzen zählt nicht als Versuch', J().a.versuche === 0 && !J().laeuft);
         /* Karte legen und wieder nehmen */
-        klick(LB.q('.pg-karte'));
+        var gesagt = '', sprich0 = LB.ton.sprich; LB.ton.sprich = function (t) { gesagt = t; };
+        klick(LB.q('.pg-karte')); LB.ton.sprich = sprich0;
+        log('Antippen: Piko liest die Karte vor und erklärt sie („' + gesagt + '“)', gesagt.toLowerCase().indexOf(LB.q('.pg-karte').firstChild.textContent + '!') === 0 && gesagt.length > 8 && !!LB.q('.pg-slot .pg-bild'));
         var lag = J().prog[0];
         klick(LB.q('.pg-slot.voll'));
         log('Karte legen und durch Tippen auf den Platz zurücknehmen', !!lag && J().prog.every(function (x) { return x === null; }));

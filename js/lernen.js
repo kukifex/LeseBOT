@@ -1,5 +1,5 @@
 /* Lernen: waehlt Lesestoff passend zum Buchstabenstand, merkt sich je Eintrag den Verlauf, passt die Stufe an.
-   Stufen: buchstabe -> silbe -> wort. Alles, was hier herausgeht, ist mit den freigegebenen Zeichen lesbar.
+   Stufen: buchstabe -> silbe -> wort -> satz (kleine Saetze, nur in den SATZSPIELEN; js/mod/satz.js). Alles, was hier herausgeht, ist mit den freigegebenen Zeichen lesbar.
    Seit der zweiten Ausbaustufe (Plan "Stufe 2") dazu:
    - Wortbau (2.1): Woerter kommen nach ihrem Silbenbau (LB.inhalt: bau 1–4), Stand in LB.stand.lernen.bau.
    - Verwechsler (2.4): jeder Fehlgriff wird als Paar gemerkt (LB.stand.lernen.verw) und kommt als falsche Moeglichkeit
@@ -9,7 +9,8 @@
 (function () {
     'use strict';
     var LB = window.LB;
-    var STUFEN = ['buchstabe', 'silbe', 'wort'];
+    var STUFEN = ['buchstabe', 'silbe', 'wort', 'satz'];
+    var SATZSPIELE = { kran: 1, labyrinth: 1, tor: 1 };      /* zeigen auf der hoechsten Stufe kleine Saetze */
     var STUFENNAME = { laut: 'Laute', buchstabe: 'Buchstaben', silbe: 'Silben', wort: 'Wörter', blitz: 'Blitzwörter', name: 'Fantasienamen', satz: 'Sätze', text: 'Texte', schreiben: 'Schreiben' };
     var ABSTAND = [1, 3, 7, 14, 30];        /* Tage bis zum naechsten Termin, waechst mit jedem Treffer zum Termin */
     var BAU_FENSTER = 10, BAU_HOCH = 8, BAU_RUNTER = 4;   /* hoch ab 8 von 10 beim ersten Griff, runter bei hoechstens 4 von 10 */
@@ -36,19 +37,21 @@
         if (stufe === 'silbe') { return LB.inhalt.silben(b); }
         return LB.inhalt.woerter(b);
     }
-    function moeglich() {
+    function moeglich(spiel) {
         var aus = [];
         if (vorrat('buchstabe').length >= 3) { aus.push('buchstabe'); }
         if (vorrat('silbe').length >= 4) { aus.push('silbe'); }
         if (vorrat('wort').length >= 5) { aus.push('wort'); }
+        if (SATZSPIELE[spiel] && aus.indexOf('wort') >= 0 && LB.satz && LB.satz.geht()) { aus.push('satz'); }
         return aus;
     }
     function stufe(spiel) {
-        var m = moeglich(), fest = LB.stand.einstellungen.lesestufe, s;
+        var m = moeglich(spiel), fest = LB.stand.einstellungen.lesestufe, s;
+        if (fest === 'satz' && m.indexOf('satz') < 0) { fest = 'wort'; }          /* Spiel ohne kleine Saetze (oder noch zu wenige Zeichen) */
         if (!m.length) { return null; }
         if (fest !== 'auto' && m.indexOf(fest) >= 0) { return fest; }
         s = LB.stand.lernen.stufe[spiel];
-        if (!s || m.indexOf(s) < 0) { s = m[m.length - 1]; LB.stand.lernen.stufe[spiel] = s; }
+        if (!s || m.indexOf(s) < 0) { s = m.filter(function (x) { return x !== 'satz'; }).pop(); LB.stand.lernen.stufe[spiel] = s; }
         return s;
     }
 
@@ -245,6 +248,16 @@
             }
             return fertigBauen(spiel, st, art, ziel, { text: ziel.text.toUpperCase(), sprich: ziel.text }, opt, rnd);
         }
+        /* Kleine Saetze: zwei von drei Lesemomenten, dazwischen einzelne Woerter (stellen die Eltern "nur kleine Saetze" ein: immer) */
+        if (st === 'satz') {
+            var sz = (LB.stand.einstellungen.lesestufe === 'satz' || rnd() < 0.67) ? LB.satz.neu(benutzt, rnd) : null, au;
+            if (sz) {
+                au = fertigBauen(spiel, 'satz', 'satz-bild', { id: sz.id, text: sz.text, g: LB.inhalt.braucht(sz.text) }, { text: sz.text, sprich: null }, sz.optionen, rnd);
+                au.funde = sz.funde;
+                return au;
+            }
+            st = 'wort';
+        }
         /* Woerter: Bild auf dem Zettel und Woerter auf den Kisten – oder umgekehrt.
            Gezogen wird aus den Woertern bis zu seiner Bau-Stufe; die falschen Moeglichkeiten kommen aus demselben Vorrat
            (nur wenn der zu wenig hergibt, aus allen lesbaren Woertern). */
@@ -316,7 +329,7 @@
     }
     /* Nach einer Runde: Stufe hoch oder runter (nur bei Einstellung "auto") */
     function rundeEnde(spiel) {
-        var L = LB.stand.lernen, st, m = moeglich(), v, i, neu = null, letzte;
+        var L = LB.stand.lernen, st, m = moeglich(spiel), v, i, neu = null, letzte;
         if (!L.stufe[spiel]) { return null; }          /* Spiel ohne eigene Buchstaben-/Silben-/Wort-Stufe (Satzspiele) */
         st = stufe(spiel);
         if (!st || LB.stand.einstellungen.lesestufe !== 'auto') { return null; }

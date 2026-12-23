@@ -177,3 +177,6 @@ body:has(.rd-tor) .fx-blase { bottom: auto; top: 8px; left: 12px; right: 12px; m
     .to-key { min-height: 84px; }
     .to-gross { top: 78px; }
 }
+.to-ainhalt.text.satz { white-space: normal; text-align: center; letter-spacing: .5px; line-height: 1.12; }
+.to-kt.bild.satz { font-size: min(7vh, 3.6vw, 46px); letter-spacing: -2px; white-space: nowrap; }
+@media (orientation: portrait) { .to-kt.bild.satz { font-size: min(6vh, 6.4vw, 52px); } }

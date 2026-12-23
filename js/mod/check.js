@@ -44,11 +44,33 @@
         var S = LB.stand, k = S.check;
         if (!k || typeof k !== 'object') { k = S.check = {}; }
         if (typeof k.auto !== 'boolean') { k.auto = true; }
+        if (!k.regel2) { k.regel2 = 1; handRegel(k); }
         if (!k.neuTag) { k.neuTag = LB.jetzt(); }
         ['v', 'neu', 'fokus'].forEach(function (f) { if (!Array.isArray(k[f])) { k[f] = []; } });
         if (!k.test || typeof k.test !== 'object') { k.test = {}; }
         k.runden = k.runden || 0; k.neuOk = k.neuOk || 0; k.zuletzt = k.zuletzt || 0;
         return k;
+    }
+    /* Einmalig (23.12.2026): Haben die Eltern Buchstaben von Hand angekreuzt, gilt nur noch deren Auswahl. Was der Funk-Check oder das
+       automatische Nachfuehren von sich aus dazugetan hat, wird wieder herausgenommen (k.entfernt; der Elternbereich nennt es). */
+    function handRegel(k) {
+        var G = LB.stand.grapheme, eigen = {}, hand;
+        if (!Array.isArray(k.neu) || k.erst || !G.eingerichtet) { return; }
+        k.neu.forEach(function (x) { eigen[x.z] = 1; });
+        hand = G.bekannt.filter(function (z) { return !eigen[z]; });
+        if (hand.length < 3 || hand.every(function (z) { return START.indexOf(z) >= 0; })) { return; }     /* START allein = "Das Spiel findet es heraus" */
+        k.auto = false;
+        k.entfernt = G.bekannt.filter(function (z) { return eigen[z]; });
+        if (!k.entfernt.length) { return; }
+        G.bekannt = hand;
+        G.fokus = (G.fokus || []).filter(function (z) { return hand.indexOf(z) >= 0; });
+        LB.speicher.ereignis('grapheme', { bekannt: hand.slice(), woerter: LB.inhalt.woerter(hand).length, woher: 'handregel', zeichen: k.entfernt.join(' ') });
+    }
+    /* Die Eltern haben selbst etwas an der Tafel geaendert: ab jetzt fuehrt nur noch ihre Hand die Liste */
+    function vonHand() {
+        var k = stand();
+        k.entfernt = null;
+        if (k.auto) { k.auto = false; LB.speicher.ereignis('einstellung', { was: 'checkAuto', wert: false, woher: 'hand' }); }
     }
     function kennt(z) { return LB.stand.grapheme.bekannt.indexOf(z) >= 0; }
     function tageSeit(t) { var a = new Date(t), b = new Date(LB.jetzt()); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((b - a) / TAG); }
@@ -328,7 +350,7 @@
             });
             var wache = setInterval(function () {
                 if (tot || zu || document.hidden) { return; }
-                if (LB.jetzt() - ruhe > 14000) { ruhe = LB.jetzt(); LB.fx.sag('Womit fängt es an? Tippe es an. Oder tippe: Weiß ich nicht.', { dauer: 3600 }); }
+                if (LB.jetzt() - ruhe > 28000) { ruhe = LB.jetzt(); LB.fx.sag('Womit fängt es an? Tippe es an. Oder tippe: Weiß ich nicht.', { dauer: 3600 }); }
             }, 1000);
             neu(); zu = true;
             spaeter(function () { LB.fx.sag('Krakel stört den Funk! Schau das Bild an. Womit fängt es an?', { dauer: 4200 }); zu = false; seit = ruhe = LB.jetzt(); }, 500);
@@ -344,19 +366,20 @@
         B.innerHTML = '<div class="eltern fc-start"><div class="el-inhalt"><h2>Willkommen bei LeseBOT</h2>' +
             '<p>Kurz für die Eltern: Das Spiel zeigt nur, was sich aus bekannten Buchstaben lesen lässt. Welche kennt Ihr Kind?</p>' +
             '<div class="fc-wahl"><button data-w="spiel"><span>🛰️</span><b>Das Spiel findet es heraus</b><em>empfohlen · etwa 3 Minuten · Ihr Kind sieht Bilder und tippt an, womit das Wort anfängt</em></button>' +
-            '<button data-w="hand"><span>✏️</span><b>Selbst ankreuzen</b><em>wenn Sie wissen, welche Buchstaben in der Schule schon dran waren</em></button></div>' +
-            '<p>Danach geht es von allein weiter: Einmal in der Woche fragt das Spiel nach, und neue Buchstaben kommen dazu. Alles lässt sich im Elternbereich (Zahnrad) ändern oder abschalten.</p>' +
-            '<div class="reihe"><button class="el-knopf" data-w="ton">🔊 Ton testen</button></div>' +
+            '<button data-w="hand"><span>✏️</span><b>Selbst ankreuzen</b><em>dann kommen genau diese Buchstaben vor, keine anderen</em></button></div>' +
+            '<p>Findet das Spiel es heraus, kommen später von allein neue Buchstaben dazu. Kreuzen Sie selbst an, ändern nur Sie die Liste. Umstellen geht jederzeit im Elternbereich (Zahnrad).</p>' +
+            '<div class="reihe"><button class="el-knopf" data-w="ton">🔊 Ton testen</button><label class="el-knopf">💾 Schon gespielt? Sicherung laden<input type="file" accept="application/json,.json" class="fc-laden" hidden></label></div><div class="el-meldung"></div>' +
             (alsApp || location.protocol === 'file:' ? '' : '<p class="el-info"><b>Tipp für iPad und iPhone:</b> in Safari „Teilen“ → „Zum Home-Bildschirm“ und das Spiel von dort starten. Sonst kann Safari den Spielstand nach einiger Zeit löschen.</p>') +
             '</div></div>';
         B.addEventListener('click', function (e) {
             var k = e.target.closest('[data-w]'); if (!k) { return; }
             LB.ton.audio();
             if (k.dataset.w === 'ton') { LB.ton.spiel('jubel'); return LB.ton.sprich('Hallo! Ich bin Piko. Dein Roboter wartet auf dich!'); }
-            if (k.dataset.w === 'hand') { stand().erst = false; return LB.app.zeige('eltern', { erst: true }); }
+            if (k.dataset.w === 'hand') { stand().erst = false; stand().auto = false; return LB.app.zeige('eltern', { erst: true }); }
             S.grapheme.eingerichtet = true; S.grapheme.bekannt = START.slice(); stand().erst = true; stand().auto = true;
             LB.speicher.sichern(true); LB.app.weiter();
         });
+        LB.q('.fc-laden', B).addEventListener('change', function (e) { LB.speicher.ausDatei(e.target.files && e.target.files[0], function (t) { LB.q('.el-meldung', B).textContent = t; }); });
     });
 
     /* ---------- Elternbereich, Reiter "Buchstaben" ---------- */
@@ -364,12 +387,14 @@
     function name(z) { return LB.inhalt.NAME[z] || A().schild(z); }
     function elternHtml() {
         var k = stand(), l = k.neu.slice(-12).reverse();
-        return '<div class="el-kasten"><label class="el-zeile"><span><b>Buchstaben automatisch nachführen</b><br><span class="el-klein">Einmal in der Woche fragt ein kurzes Spiel („Funk-Check“) nach fehlenden Buchstaben. Läuft das Lesen gut (8 von 10 beim ersten Griff), ' +
-            'führt das Spiel alle paar Tage einen neuen ein. Buchstaben kommen nur dazu, abwählen können nur Sie.</span></span><input type="checkbox" data-checkauto="1"' + (k.auto ? ' checked' : '') + '></label>' +
+        return (k.entfernt && k.entfernt.length ? '<p class="el-info"><b>Wieder herausgenommen:</b> ' + k.entfernt.map(function (z) { return LB.esc(name(z)); }).join(', ') +
+            '. Diese Buchstaben hatte das Spiel selbst dazugenommen. Ab jetzt gilt nur Ihre Auswahl. Sind sie schon bekannt, einfach wieder antippen.</p>' : '') +
+            '<div class="el-kasten"><label class="el-zeile"><span><b>Buchstaben automatisch nachführen</b> (' + (k.auto ? 'an' : 'aus – es gelten nur Ihre Kreuze') + ')<br><span class="el-klein">Einmal in der Woche fragt ein kurzes Spiel („Funk-Check“) nach fehlenden Buchstaben. Läuft das Lesen gut (8 von 10 beim ersten Griff), ' +
+            'führt das Spiel alle paar Tage einen neuen ein. Dabei kommen auch Buchstaben vor, die noch nicht angekreuzt sind. Wer selbst ankreuzt, schaltet das aus.</span></span><input type="checkbox" data-checkauto="1"' + (k.auto ? ' checked' : '') + '></label>' +
             '<div class="reihe"><button class="el-knopf" data-check="los">Funk-Check jetzt starten</button><span class="el-klein">' + (k.zuletzt ? 'Zuletzt am ' + new Date(k.zuletzt).toLocaleDateString('de-DE') + '.' : 'Noch nicht gelaufen.') + '</span></div>' +
             (l.length ? '<p class="el-klein"><b>Zuletzt dazugekommen:</b> ' + l.map(function (x) { return LB.esc(name(x.z)) + ' (' + WOHER[x.woher] + ', ' + new Date(x.t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ')'; }).join(' · ') + '</p>' : '') + '</div>';
     }
     function elternAuto(an) { stand().auto = !!an; LB.speicher.ereignis('einstellung', { was: 'checkAuto', wert: !!an }); LB.speicher.sichern(true); }
 
-    LB.check = { elternHtml: elternHtml, elternAuto: elternAuto, stand: stand, jetzt: function () { return null; } };
+    LB.check = { vonHand: vonHand, elternHtml: elternHtml, elternAuto: elternAuto, stand: stand, jetzt: function () { return null; } };
 })();

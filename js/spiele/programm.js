@@ -1,5 +1,6 @@
 /* Lese-Spiel "Robo-Programmierer": Krakel hat die Schraubenkiste fallen lassen. Der eigene Roboter holt sie – aber nur,
-   wenn das Programm stimmt. Unten liegen Befehls-Karten, auf denen NUR ein Wort steht. Karten in die Plaetze tippen,
+   wenn das Programm stimmt. Unten liegen Befehls-Karten mit einem Wort. Das Bild der Bewegung steht darunter, bis das Kind das Wort dreimal
+   erfolgreich benutzt hat (LB.stand.programm.wort); beim Antippen liest Piko das Wort vor und sagt am Anfang dazu, was es bedeutet. Karten in die Plaetze tippen,
    "Start" druecken, der Roboter faehrt das Programm Schritt fuer Schritt ab. Lesen ist hier Programmieren.
    Ob ein Programm ankommt, rechnet ein kleiner Simulator aus (nichts ist fest verdrahtet): jedes Programm, das die Kiste
    erreicht, gilt. Die Ablenk-Karten werden so gewaehlt, dass sie keinen zweiten Weg oeffnen.
@@ -13,24 +14,47 @@
 
     /* ---------- Befehle: id bleibt fuer immer gleich, w steht auf der Karte ---------- */
     var BEFEHLE = [
-        { id: 'los', w: 'los' },            /* faehrt geradeaus, bis etwas im Weg ist (bremst von selbst) */
-        { id: 'vor', w: 'vor' },            /* ein Feld in Blickrichtung */
-        { id: 'zurueck', w: 'zurück' },     /* ein Feld rueckwaerts */
-        { id: 'rum', w: 'rum' },            /* dreht sich um */
-        { id: 'hoch', w: 'hoch' },          /* klettert eine Stufe hinauf */
-        { id: 'runter', w: 'runter' },      /* klettert eine Stufe hinunter */
-        { id: 'huepf', w: 'hüpf' },         /* huepft ueber ein Feld */
-        { id: 'roll', w: 'roll' },          /* rollt die Rampe hinunter */
-        { id: 'links', w: 'links' },        /* ein Feld nach links (dreht sich dorthin) */
-        { id: 'rechts', w: 'rechts' },      /* ein Feld nach rechts */
-        { id: 'halt', w: 'halt' },          /* bleibt stehen: das Programm ist zu Ende */
-        { id: 'dreh', w: 'dreh' },          /* dreht sich einmal im Kreis – sonst nichts */
-        { id: 'tut', w: 'tut' },            /* hupt – sonst nichts */
-        { id: 'um', w: 'um' }               /* faellt um */
+        { id: 'los', w: 'los', s: 'Er fährt ganz weit.' },            /* faehrt geradeaus, bis etwas im Weg ist (bremst von selbst) */
+        { id: 'vor', w: 'vor', s: 'Ein Schritt nach vorn.' },            /* ein Feld in Blickrichtung */
+        { id: 'zurueck', w: 'zurück', s: 'Ein Schritt nach hinten.' },     /* ein Feld rueckwaerts */
+        { id: 'rum', w: 'rum', s: 'Er dreht sich um.' },            /* dreht sich um */
+        { id: 'hoch', w: 'hoch', s: 'Er klettert hinauf.' },          /* klettert eine Stufe hinauf */
+        { id: 'runter', w: 'runter', s: 'Er klettert hinunter.' },      /* klettert eine Stufe hinunter */
+        { id: 'huepf', w: 'hüpf', s: 'Er springt darüber.' },         /* huepft ueber ein Feld */
+        { id: 'roll', w: 'roll', s: 'Er rollt hinunter.' },          /* rollt die Rampe hinunter */
+        { id: 'links', w: 'links', s: 'Ein Schritt nach links.' },        /* ein Feld nach links (dreht sich dorthin) */
+        { id: 'rechts', w: 'rechts', s: 'Ein Schritt nach rechts.' },      /* ein Feld nach rechts */
+        { id: 'halt', w: 'halt', s: 'Er bleibt stehen.' },          /* bleibt stehen: das Programm ist zu Ende */
+        { id: 'dreh', w: 'dreh', s: 'Er dreht sich im Kreis.' },          /* dreht sich einmal im Kreis – sonst nichts */
+        { id: 'tut', w: 'tut', s: 'Er hupt laut.' },            /* hupt – sonst nichts */
+        { id: 'um', w: 'um', s: 'Er fällt um.' }               /* faellt um */
     ];
     var VON = {};
     BEFEHLE.forEach(function (b) { VON[b.id] = b; });
     function wort(id) { return VON[id].w; }
+    /* Bild der Bewegung (64 x 36): Kopf = der Roboter, Pfeil = was er tut */
+    function kopf(x, y, dreh, blass) { return '<g transform="translate(' + x + ',' + y + ') ' + (dreh === 'm' ? 'scale(-1,1)' : 'rotate(' + (dreh || 0) + ')') + '"' + (blass ? ' opacity=".35"' : '') + '><rect x="-7" y="-7" width="14" height="14" rx="4" fill="#e53935" stroke="#0e1420" stroke-width="2"/><rect x="-1" y="-4" width="7" height="5" rx="2" fill="#29e6ff"/></g>'; }
+    function pfeil(d, spitze) { return '<path d="' + d + '" fill="none" stroke="#1e5fd0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' + (spitze ? '<path d="M-6,-6 L4,0 L-6,6Z" fill="#1e5fd0" stroke="#1e5fd0" stroke-width="2" stroke-linejoin="round" transform="translate(' + spitze[0] + ',' + spitze[1] + ') rotate(' + (spitze[2] || 0) + ')"/>' : ''); }
+    function boden(d) { return '<path d="' + d + '" fill="none" stroke="#0e1420" stroke-width="3" stroke-linejoin="round"/>'; }
+    var FLACH = 'M2,33 L62,33', BILD = {
+        los: boden('M2,33 L59,33 L59,12') + kopf(11, 24) + pfeil('M23,17 L46,17', [48, 17]) + pfeil('M23,27 L46,27', [48, 27]),
+        vor: boden(FLACH) + kopf(18, 24) + pfeil('M31,24 L42,24', [45, 24]),
+        zurueck: boden(FLACH) + kopf(46, 24) + pfeil('M33,24 L22,24', [19, 24, 180]),
+        rum: boden(FLACH) + kopf(20, 24) + pfeil('M32,27 C54,27 54,9 30,9', [27, 9, 180]),
+        hoch: boden('M2,33 L34,33 L34,20 L62,20') + kopf(16, 24) + pfeil('M16,12 C20,5 34,3 44,6', [47, 9, 50]),
+        runter: boden('M2,20 L30,20 L30,33 L62,33') + kopf(16, 11) + pfeil('M28,6 C40,4 48,10 48,18', [48, 22, 90]),
+        huepf: boden('M2,33 L24,33 M40,33 L62,33') + '<ellipse cx="32" cy="34" rx="7" ry="2.5" fill="#25b864"/>' + kopf(12, 24) + pfeil('M14,12 C24,0 42,0 50,18', [51, 22, 70]),
+        roll: boden('M2,14 L16,14 L44,33 L62,33') + kopf(20, 8, 30) + pfeil('M32,10 L48,20', [51, 22, 33]),
+        links: boden(FLACH) + kopf(46, 24, 'm') + pfeil('M33,24 L12,24', [9, 24, 180]),
+        rechts: boden(FLACH) + kopf(18, 24) + pfeil('M31,24 L52,24', [55, 24]),
+        halt: boden(FLACH) + kopf(18, 24) + '<path d="M40,6 L50,6 L57,13 L57,22 L50,29 L40,29 L33,22 L33,13Z" fill="#e53935" stroke="#0e1420" stroke-width="2"/><rect x="38" y="15" width="14" height="5" fill="#fff"/>',
+        dreh: kopf(32, 18) + pfeil('M46,8 A17,15 0 1 1 20,8', [17, 11, 130]),
+        tut: boden(FLACH) + kopf(16, 24) + pfeil('M30,18 Q34,24 30,30 M38,13 Q45,24 38,33 M46,8 Q56,24 46,33'),
+        um: boden(FLACH) + kopf(16, 24, 0, true) + pfeil('M20,8 C32,2 44,8 46,14', [47, 16, 70]) + kopf(46, 26, 90)
+    };
+    function bildVon(id) { return '<svg class="pg-bild" viewBox="0 0 64 36" aria-hidden="true">' + BILD[id] + '</svg>'; }
+    var SITZT = 3;                                       /* so oft muss ein Wort zum Ziel gefuehrt haben, dann verschwindet das Bild von der Karte */
+    function kennt(id) { return (meins().wort[id] || 0) >= SITZT; }
 
     /* ---------- Kurse ----------
        b = Bahn von links nach rechts, ein Zeichen je Feld: Ziffer = Hoehe des Bodens, o = Loch mit Pfuetze,
@@ -222,6 +246,7 @@
         var S = LB.stand;
         if (!S.programm || typeof S.programm !== 'object') { S.programm = { st: 1 }; }
         if (!(S.programm.st >= 1 && S.programm.st <= 3)) { S.programm.st = 1; }
+        if (!S.programm.wort) { S.programm.wort = {}; }
         return S.programm;
     }
     /* Innerhalb einer Runde wird es schwerer; die Runde beginnt leicht */
@@ -329,7 +354,7 @@
                 kiste = LB.q('.pg-kiste', welt); krakel = LB.q('.pg-krakel', welt);
                 slots.innerHTML = kurs.l.map(function (x, j) { return '<button class="pg-slot" data-i="' + j + '"></button>'; }).join('');
                 tray.innerHTML = karten.map(function (id) {
-                    return '<button class="pg-karte" data-k="' + id + '"><span class="lesetext">' + LB.esc(wort(id)) + '</span></button>';
+                    return '<button class="pg-karte" data-k="' + id + '"><span class="lesetext">' + LB.esc(wort(id)) + '</span>' + (kennt(id) ? '' : bildVon(id)) + '</button>';
                 }).join('');
                 wurzel.style.setProperty('--nk', karten.length);
                 wurzel.style.setProperty('--nkh', karten.length > 4 ? 3 : karten.length);
@@ -373,7 +398,7 @@
                 LB.qa('.pg-slot', slots).forEach(function (el, i) {
                     var id = prog[i];
                     el.classList.toggle('voll', !!id);
-                    el.innerHTML = id ? '<span class="lesetext">' + LB.esc(wort(id)) + '</span>' : '<span class="pg-nr">' + (i + 1) + '</span>';
+                    el.innerHTML = id ? '<span class="lesetext">' + LB.esc(wort(id)) + '</span>' + bildVon(id) : '<span class="pg-nr">' + (i + 1) + '</span>';
                 });
                 startKnopf.classList.toggle('bereit', prog.every(function (x) { return !!x; }));
                 malHilfe();
@@ -384,8 +409,11 @@
                 if (i < 0) { LB.ton.spiel('ziel'); LB.fx.ruettel(slots); return; }
                 prog[i] = id; entmarke(); malProg();
                 LB.ton.spiel('einrasten');
+                sagen(id);
                 var el = slots.children[i]; el.classList.remove('neu'); void el.offsetWidth; el.classList.add('neu');
             }
+            /* Piko liest die Karte vor und sagt dazu, was der Roboter dann tut – solange das Wort noch nicht sitzt */
+            function sagen(id) { LB.ton.sprich(LB.lernen.gross(wort(id)) + '!' + (kennt(id) ? '' : ' ' + VON[id].s)); }
             function nimm(i) {
                 if (!prog[i]) { return; }
                 prog[i] = null; entmarke(); malProg(); LB.ton.spiel('klick');
@@ -533,6 +561,7 @@
                     if (svg) { svg.setAttribute('class', 'rb rb-jubel'); }
                     figur('', 0);
                     LB.ton.spiel('stern');
+                    if (!a.hilfe) { einzeln(prog.filter(Boolean)).forEach(function (id) { meins().wort[id] = (meins().wort[id] || 0) + 1; }); }
                     R.geschafft(a, kiste, { zeichen: ['🔩', '✨', '⭐', '🔩'] });
                     return;
                 }
@@ -567,7 +596,7 @@
     });
 
     /* Fuer die Test-Seite (tests/t-programm.js) und fuer neugierige Blicke in der Konsole */
-    LB.programm = {
+    LB.programm = { bildVon: bildVon,
         BEFEHLE: BEFEHLE, KURSE: KURSE, wort: wort, feld: feld, schritt: schritt, simuliere: simuliere, loesungen: loesungen, zaehle: zaehle,
         verteile: verteile, spielbare: spielbare, stufeVon: stufeVon, jetzt: function () { return jetzt ? jetzt() : null; }
     };

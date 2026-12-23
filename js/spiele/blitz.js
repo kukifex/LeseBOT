@@ -154,9 +154,9 @@
                 if (langsam) { langsamOffen = true; }
                 (function warte(t) {
                     R.spaeter(function () {
-                        var syn = window.speechSynthesis, l = langsamOffen;
+                        var l = langsamOffen;
                         if (lauf !== funkNr) { return; }
-                        if (syn && (syn.speaking || syn.pending) && mal++ < 45) { return warte(200); }      /* hoechstens 9 s, dann trotzdem */
+                        if (LB.ton.redet() && mal++ < 45) { return warte(200); }      /* hoechstens 9 s, dann trotzdem */
                         langsamOffen = false;
                         funke(l);
                     }, t);

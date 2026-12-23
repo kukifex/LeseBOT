@@ -17,6 +17,7 @@
         var S = LB.stand, f = S.familie || (S.familie = {}), A;
         if (!Array.isArray(f.funk)) { f.funk = []; }
         if (!Array.isArray(f.gutscheine)) { f.gutscheine = []; }
+        if (!(f.gsAbstand > 0)) { f.gsAbstand = 7; gsAufraeumen(f); }          /* Mindestabstand zweier Gutscheine in Tagen; fehlt er, ist der Stand aus der Zeit davor */
         if (f.schatz === undefined) { f.schatz = null; }
         if (!f.schatzFertig) { f.schatzFertig = 0; }
         if (!f.gebietZeit) { f.gebietZeit = {}; }
@@ -233,11 +234,11 @@
             }
             s = c.createBufferSource(); f = c.createBiquadFilter(); g = c.createGain();
             f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.8; g.gain.value = 0.3;
-            s.buffer = buf; s.connect(f); f.connect(g); g.connect(c.destination); s.start();
+            s.buffer = buf; s.connect(f); f.connect(g); g.connect(LB.ton.kanal('ton', c)); s.start();
             o = c.createOscillator(); og = c.createGain();
             o.type = 'sine'; o.frequency.setValueAtTime(2400, c.currentTime); o.frequency.exponentialRampToValueAtTime(700, c.currentTime + 0.8);
             og.gain.setValueAtTime(0.03, c.currentTime); og.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.85);
-            o.connect(og); og.connect(c.destination); o.start(); o.stop(c.currentTime + 0.9);
+            o.connect(og); og.connect(LB.ton.kanal('ton', c)); o.start(); o.stop(c.currentTime + 0.9);
         } catch (e) { /* Ton ist nie ein Grund fuer einen Absturz */ }
     }
 
@@ -327,7 +328,8 @@
         var g, z;
         text = sauber(text, 60);
         if (!text) { return null; }
-        if (wann !== 'gebiet' || !nach(gebiet, gebiete())) { wann = 'einsatz'; gebiet = null; }
+        /* 'einsatz' = der Reihe nach verteilt (Vorgabe) · 'gleich' = beim naechsten Einsatz · 'gebiet' = fruehestens nach dem Gebiet */
+        if (wann !== 'gebiet' || !nach(gebiet, gebiete())) { wann = wann === 'gleich' ? 'gleich' : 'einsatz'; gebiet = null; }
         z = zaehle(text);
         g = { id: LB.id(), text: text, von: WER.indexOf(von) >= 0 ? von : 'Papa', wann: wann, gebiet: gebiet, zeit: LB.jetzt(), da: 0, gezeigt: false, eingeloest: 0 };
         F().gutscheine.push(g);
@@ -337,26 +339,57 @@
     }
     function gsUebergib(g, grund) {
         var z = zaehle(g.text);
-        g.da = LB.jetzt(); g.gezeigt = false;
+        g.da = LB.jetzt(); g.gezeigt = false; F().gsZuletzt = g.da;
         ev('gutschein', { was: 'uebergeben', id: g.id, grund: grund, woerter: z.n, lesbar: z.ok, anteil: z.anteil, wartezeit: g.da - g.zeit });
         LB.speicher.sichern();
     }
     function gsNeu() { return F().gutscheine.filter(function (g) { return g.da && !g.gezeigt && !g.eingeloest; }); }
     function gsDa() { return F().gutscheine.filter(function (g) { return g.da; }); }
-    /* Ein Gebiet ist geschafft: alle Gutscheine, die auf dieses (oder ein frueheres) Gebiet warten */
+    /* ---------- Gutscheine ueber die Zeit verteilen ----------
+       Es kommt immer nur EINER, der aelteste zuerst, und zwischen zweien liegen mindestens F().gsAbstand Tage (Vorgabe 7; Kalendertage).
+       Der allererste kommt nach dem dritten Einsatz. Gutscheine fuer ein Gebiet stellen sich hinten an, sobald das Gebiet geschafft ist.
+       Nur 'gleich' (von den Eltern ausdruecklich gewaehlt) wartet nicht. */
+    var GS_ERST = 3;
+    function mitternacht(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+    function gsReihe() { return F().gutscheine.filter(function (g) { return !g.da && (g.wann === 'einsatz' || g.frei); }).sort(function (a, b) { return (a.frei || a.zeit) - (b.frei || b.zeit); }); }
+    function gsLetzter() { return F().gutscheine.reduce(function (m, g) { return Math.max(m, g.da || 0); }, F().gsZuletzt || 0); }
+    /* Fruehester Zeitpunkt fuer den n-ten Wartenden (0 = der naechste); 0 = jetzt */
+    function gsTermin(n) {
+        var l = gsLetzter(), d;
+        if (!l) { l = n ? LB.jetzt() : 0; n -= 1; if (!l) { return 0; } }
+        d = new Date(mitternacht(l)); d.setDate(d.getDate() + F().gsAbstand * (n + 1));
+        return d.getTime();
+    }
+    function gsDran() { return gsLetzter() ? LB.jetzt() >= gsTermin(0) : LB.stand.zaehler.leseRunden >= GS_ERST; }
+    function gsZurueck(g) {
+        g.da = 0; g.gezeigt = false; g.eingeloest = 0; g.wann = 'einsatz'; g.gebiet = null; delete g.frei;
+        ev('gutschein', { was: 'zurueck', id: g.id }); LB.speicher.sichern();
+    }
+    /* Einmalig fuer Spielstaende aus der Zeit, als mehrere auf einmal kamen: vom selben Tag bleibt der erste, die uebrigen warten wieder */
+    function gsAufraeumen(f) {
+        var tage = {};
+        f.gutscheine.filter(function (g) { return g.da && !g.eingeloest; }).sort(function (a, b) { return a.da - b.da; }).forEach(function (g) {
+            var t = LB.tag(g.da);
+            if (!tage[t]) { tage[t] = 1; return; }
+            g.da = 0; g.gezeigt = false; g.wann = 'einsatz'; g.gebiet = null; g.wieder = 1;
+        });
+    }
+    /* Ein Gebiet ist geschafft: Gutscheine, die auf dieses (oder ein frueheres) Gebiet warten, stellen sich an */
     LB.an('gebiet', function (d) {
         var liste = gebiete(), id = d && d.gebiet && d.gebiet.id, nr = liste.indexOf(nach(id, liste));
         /* Tag, an dem das Gebiet geschafft wurde (Urkunde): eine spaetere Stoerung im selben Gebiet ueberschreibt ihn nicht */
         if (id && !(d.stoerung && F().gebietZeit[id])) { F().gebietZeit[id] = LB.jetzt(); }
         F().gutscheine.forEach(function (g) {
             var i = liste.indexOf(nach(g.gebiet, liste));
-            if (!g.da && g.wann === 'gebiet' && (g.gebiet === id || (i >= 0 && nr >= 0 && i <= nr))) { gsUebergib(g, 'gebiet'); }
+            if (!g.da && !g.frei && g.wann === 'gebiet' && (g.gebiet === id || (i >= 0 && nr >= 0 && i <= nr))) { g.frei = LB.jetzt(); }
         });
     });
-    /* Ein Einsatz ist geschafft: der aelteste "sofort"-Gutschein (einer je Einsatz, dann bleibt es etwas Besonderes) */
+    /* Ein Einsatz ist geschafft: hoechstens ein Gutschein */
     LB.an('runde', function () {
-        var g = F().gutscheine.filter(function (x) { return !x.da && x.wann === 'einsatz'; })[0];
-        if (g) { gsUebergib(g, 'einsatz'); }
+        var g = F().gutscheine.filter(function (x) { return !x.da && x.wann === 'gleich'; })[0];
+        if (g) { return gsUebergib(g, 'gleich'); }
+        g = gsReihe()[0];
+        if (g && gsDran()) { gsUebergib(g, 'einsatz'); }
     });
     LB.app.vorHangar(function () {
         var g = gsNeu()[0];
@@ -412,22 +445,29 @@
     reiter('gutscheine', 'Gutscheine', function (w, male) {
         var f = F(), nr = gebietNr(), liste = gebiete(), feld;
         function wartetText(g) {
-            var x = nach(g.gebiet, liste);
-            return g.wann === 'gebiet' && x ? 'wartet: wird übergeben, wenn das Gebiet „' + LB.esc(x.n) + '“ geschafft ist' : 'wartet: wird nach dem nächsten geschafften Einsatz übergeben';
+            var x = nach(g.gebiet, liste), n = gsReihe().indexOf(g), t;
+            if (g.wann === 'gebiet' && x && !g.frei) { return 'wartet auf das Gebiet „' + LB.esc(x.n) + '“'; }
+            if (g.wann === 'gleich') { return 'kommt nach dem nächsten geschafften Einsatz'; }
+            t = gsTermin(n);
+            return (g.wieder ? 'zurück in der Reihe (es waren mehrere auf einmal gekommen) · ' : '') + 'Platz ' + (n + 1) + ' in der Reihe, kommt ' + (t ? 'frühestens am ' + datum(Math.max(t, LB.jetzt())) : 'nach dem dritten Einsatz');
         }
         w.innerHTML =
             '<p>Gutscheine für die echte Welt. Das Kind bekommt den Gutschein groß gezeigt und muss ihn lesen, um zu wissen, was es bekommt. Eingelöst wird bei Ihnen.</p>' +
+            '<label class="el-zeile"><span><b>Verteilen:</b> höchstens ein Gutschein<br><span class="el-klein">Sie können viele auf Vorrat anlegen. Der älteste kommt zuerst.</span></span><select class="fam-abstand">' +
+            [[1, 'am Tag'], [3, 'alle 3 Tage'], [7, 'in der Woche'], [14, 'alle 2 Wochen']].map(function (x) { return '<option value="' + x[0] + '"' + (f.gsAbstand === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
             schreibHtml({ max: 60, zeilen: 1, platz: 'z. B. Papa baut mit dir' }) +
             '<div class="fam-chips">' + ['Eine Folge Ninjago', 'Papa baut mit dir', 'Ein Eis', 'Wir gehen in den Zoo', 'Du wählst das Essen aus'].map(function (t) {
                 return '<button type="button" class="fam-chip">' + LB.esc(t) + '</button>';
             }).join('') + '</div>' +
-            '<label class="el-zeile"><span>Wann bekommt das Kind den Gutschein?</span><select class="fam-wann"><option value="einsatz">sofort beim nächsten Einsatz</option>' +
-            liste.map(function (x, i) { return i >= nr ? '<option value="' + x.id + '">nach dem Gebiet „' + LB.esc(x.n) + '“' + (i === nr ? ' (läuft gerade)' : '') + '</option>' : ''; }).join('') + '</select></label>' +
+            '<label class="el-zeile"><span>Wann bekommt das Kind den Gutschein?</span><select class="fam-wann"><option value="einsatz">verteilt, der Reihe nach (empfohlen)</option><option value="gleich">schon beim nächsten Einsatz</option>' +
+            liste.map(function (x, i) { return i >= nr ? '<option value="' + x.id + '">frühestens nach dem Gebiet „' + LB.esc(x.n) + '“' + (i === nr ? ' (läuft gerade)' : '') + '</option>' : ''; }).join('') + '</select></label>' +
             '<div class="reihe"><button type="button" class="el-knopf haupt fam-neu">Gutschein anlegen</button></div><div class="fam-meldung"></div>' +
             '<h3>Gutscheine</h3><div class="fam-liste">' + (f.gutscheine.length ? f.gutscheine.slice().reverse().map(function (g) {
                 return '<div class="el-kasten fam-eintrag"><div class="fam-etext">' + elternWorte(g.text) + '</div><div class="el-klein">von ' + LB.esc(g.von) + ' · angelegt ' + datum(g.zeit) + ' · ' + lesbarText(g.text) + ' · ' +
                     (g.eingeloest ? 'eingelöst am ' + datum(g.eingeloest) : (g.da ? '<b>übergeben am ' + datum(g.da, true) + '</b>' + (g.gezeigt ? '' : ' – vom Kind noch nicht angesehen') : wartetText(g))) + '</div>' +
                     (g.da ? '<label class="fam-haken"><input type="checkbox" class="fam-ein" data-fam-id="' + g.id + '"' + (g.eingeloest ? ' checked' : '') + '> eingelöst</label>' : '') +
+                    (g.da && !g.eingeloest ? '<button type="button" class="el-knopf fam-zurueck" data-fam-id="' + g.id + '">Zurück in die Reihe</button>' : '') +
+                    (!g.da && g.wann !== 'gleich' ? '<button type="button" class="el-knopf fam-gleich" data-fam-id="' + g.id + '">Beim nächsten Einsatz</button>' : '') +
                     '<button type="button" class="el-knopf fam-weg" data-fam-id="' + g.id + '">Löschen</button></div>';
             }).join('') : '<p class="leer">Noch kein Gutschein angelegt.</p>') + '</div>' +
             '<h3>Zahlen</h3><div class="fam-zahlen"></div>';
@@ -437,9 +477,11 @@
             if (k.classList.contains('fam-chip')) { return feld.setze(k.textContent); }
             if (k.classList.contains('fam-neu')) {
                 wann = LB.q('.fam-wann', w).value;
-                if (!gsAnlegen(feld.text(), feld.von(), wann === 'einsatz' ? 'einsatz' : 'gebiet', wann)) { return meldung(w, 'Bitte erst etwas schreiben.', true); }
+                if (!gsAnlegen(feld.text(), feld.von(), wann === 'einsatz' || wann === 'gleich' ? wann : 'gebiet', wann)) { return meldung(w, 'Bitte erst etwas schreiben.', true); }
                 return male();
             }
+            if (k.classList.contains('fam-zurueck')) { gsZurueck(nach(k.dataset.famId, f.gutscheine)); return male(); }
+            if (k.classList.contains('fam-gleich')) { nach(k.dataset.famId, f.gutscheine).wann = 'gleich'; LB.speicher.sichern(); return male(); }
             if (k.classList.contains('fam-weg')) {
                 f.gutscheine = f.gutscheine.filter(function (g) { return g.id !== k.dataset.famId; });
                 ev('gutschein', { was: 'geloescht', id: k.dataset.famId }); LB.speicher.sichern();
@@ -448,6 +490,7 @@
         });
         w.addEventListener('change', function (e) {
             var g;
+            if (e.target.classList.contains('fam-abstand')) { f.gsAbstand = parseInt(e.target.value, 10); LB.speicher.ereignis('einstellung', { was: 'gsAbstand', wert: f.gsAbstand }); LB.speicher.sichern(); return male(); }
             if (!e.target.classList.contains('fam-ein')) { return; }
             g = nach(e.target.dataset.famId, f.gutscheine); if (!g) { return; }
             g.eingeloest = e.target.checked ? LB.jetzt() : 0;
@@ -809,7 +852,7 @@
         if (!ctx || ctx.state !== 'running' || !c.puffer) { return false; }
         try {
             s = ctx.createBufferSource(); g = ctx.createGain();
-            s.buffer = c.puffer; g.gain.value = 1.4; s.connect(g); g.connect(ctx.destination); s.start(ctx.currentTime + (ab || 0));
+            s.buffer = c.puffer; g.gain.value = 1.4; s.connect(g); g.connect(LB.ton.kanal('sprache', ctx)); s.start(ctx.currentTime + (ab || 0));
             return true;
         } catch (e) { return false; }
     };
@@ -818,7 +861,7 @@
     function eigenesLob(art) {
         var bereit, wahl, c;
         try {
-            if (!LB.stand || LB.stand.einstellungen.ton === false || !clips.length) { return false; }
+            if (!LB.stand || !LB.ton.laut('sprache') || !clips.length) { return false; }
             vorbereiten();
             seit += 1;
             bereit = clips.filter(function (x) { return !!x.puffer; });
@@ -1111,7 +1154,7 @@
     LB.familie = {
         WER: WER, SAETZE: SAETZE, stand: F, zerlege: zerlege, zaehle: zaehle,
         funk: { sende: funkSende, ungelesen: funkUngelesen },
-        gutschein: { anlegen: gsAnlegen, neu: gsNeu, da: gsDa },
+        gutschein: { anlegen: gsAnlegen, neu: gsNeu, da: gsDa, reihe: gsReihe, termin: gsTermin, dran: gsDran, zurueck: gsZurueck },
         schatz: { neu: schatzNeu, tipp: schatzTipp, aktiv: schatzAktiv, tausche: schatzTausche },
         agentenbuch: { frageFaellig: abFrageFaellig, frageOffen: abFrageOffen },
         stimmen: { clips: function () { return clips; }, geladen: geladen, lob: eigenesLob },

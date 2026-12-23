@@ -128,3 +128,6 @@ body:has(.rd-labyrinth) .fx-blase { width: max-content; max-width: min(92vw, 900
     .lb-platz { height: 124px; } .lb-rob { height: 100px; width: 76px; margin-left: -38px; } .lb-schild { min-height: 58px; }
 }
 @media (prefers-reduced-motion: reduce) { .lb-nebel, .lb-glut i, .lb-decke i, .lb-tor.tipp .lb-bogen, .lb-szene.wechsel .lb-blende { animation: none; } }
+.lb-zinhalt.text.satz { font-size: calc(46px * var(--lesefaktor)); letter-spacing: 1px; text-align: center; line-height: 1.15; }
+.lb-bildz.satz { font-size: min(6vh, 3.7vw, 46px); letter-spacing: -2px; white-space: nowrap; }
+@media (orientation: portrait) { .lb-zinhalt.text.satz { font-size: calc(38px * var(--lesefaktor)); } .lb-bildz.satz { font-size: min(5vh, 7vw, 50px); } }

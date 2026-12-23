@@ -203,17 +203,24 @@
             LB.app.zeige('hangar');
             t('Gutschein: vorher kein Hangar-Knopf', !hangarKnopf('Gutscheine'));
             LB.melde('gebiet', { gebiet: LB.kampagne.GEBIETE[0], nr: 1 });
-            t('Gutschein: Gebiet geschafft → übergeben, der andere wartet', !!g1.da && !g2.da);
+            t('Gutschein: Gebiet geschafft → er stellt sich in die Reihe, übergeben wird noch keiner', !g1.da && !!g1.frei && !g2.da, JSON.stringify([g1, g2]));
+            /* der erste kommt nach drei Einsätzen, der nächste frühestens eine Woche später */
+            S.zaehler.leseRunden = 1; LB.melde('runde', { spiel: 'kran', n: 5, selbst: 4 }); t('Gutschein: nach dem ersten Einsatz noch keiner', !g1.da && !g2.da);
+            S.zaehler.leseRunden = 3; LB.melde('runde', { spiel: 'kran', n: 5, selbst: 4 }); t('Gutschein: nach drei Einsätzen genau einer', !!g1.da + !!g2.da === 1, !!g1.da + ' ' + !!g2.da);
+            if (g2.da) { w = g1; g1 = g2; g2 = w; }
+            for (var rr = 0; rr < 6; rr++) { LB.melde('runde', { spiel: 'kran', n: 5, selbst: 4 }); }
+            t('Gutschein: sechs weitere Einsätze am selben Tag → keiner mehr', !g2.da);
             weiter();
-            t('Gutschein: erscheint vor dem Hangar', LB.app.aktuell() === 'gutschein' && LB.q('.fam-t-text', B()).textContent === 'Papa baut mit dir', LB.app.aktuell());
+            t('Gutschein: erscheint vor dem Hangar', LB.app.aktuell() === 'gutschein' && LB.q('.fam-t-text', B()).textContent === g1.text, LB.app.aktuell());
             t('Gutschein: Knopf "Einlösen bei Papa"', LB.q('.fam-ok .wort', B()).textContent === 'Einlösen bei Papa', LB.q('.fam-ok .wort', B()).textContent);
             klick(LB.q('.fam-ok', B())); durch();
             t('Gutschein: danach Hangar mit Knopf "Gutscheine"', LB.app.aktuell() === 'hangar' && !!hangarKnopf('Gutscheine'), LB.app.aktuell());
             f.agentenbuch.an = true;
+            f.gsZuletzt = g1.da = LB.jetzt() - 8 * 86400000;
             LB.melde('runde', { spiel: 'kran', n: 5, selbst: 4 });
-            t('Gutschein: Einsatz geschafft → zweiter übergeben', !!g2.da);
+            t('Gutschein: eine Woche später kommt der zweite', !!g2.da);
             weiter();
-            t('Gutschein: zweiter erscheint', LB.app.aktuell() === 'gutschein' && LB.q('.fam-t-text', B()).textContent === 'Ein Eis', LB.app.aktuell());
+            t('Gutschein: zweiter erscheint', LB.app.aktuell() === 'gutschein' && LB.q('.fam-t-text', B()).textContent === g2.text, LB.app.aktuell());
             klick(LB.q('.fam-ok', B())); durch();
 
             /* 4 Agentenbuch (kommt gleich danach, weil die Runde heute die erste war) */
@@ -342,14 +349,15 @@
             t('Stimmen: ohne Aufnahmen spricht Piko', LB.ton.eigenesLob('selbst') === false);
             clips.push({ id: 'a', wer: 'Papa', satz: 'Super!', puffer: {}, daten: new ArrayBuffer(4) }, { id: 'b', wer: 'Oma', satz: 'Stark!', puffer: {}, daten: new ArrayBuffer(4) }, { id: 'c', wer: 'Lena', satz: 'Mega!', puffer: {}, daten: new ArrayBuffer(4) });
             LB.familie.intern.abspielen = function (c) { folge.push(c.id); return true; };
+            var spr = S.einstellungen.sprache; S.einstellungen.sprache = true;       /* Familienstimmen haengen am Regler Sprache */
             n = 0; for (i = 0; i < 300; i++) { if (LB.ton.eigenesLob('selbst')) { n += 1; } }
             for (i = 1; i < folge.length; i++) { if (folge[i] === folge[i - 1]) { doppelt = true; } }
             t('Stimmen: etwa jedes dritte Mal (' + n + ' von 300)', n >= 80 && n <= 120, n);
             t('Stimmen: nie derselbe Clip zweimal hintereinander', !doppelt && folge.length === n);
-            S.einstellungen.ton = false;
+            S.einstellungen.sprache = false;
             n = 0; for (i = 0; i < 30; i++) { if (LB.ton.eigenesLob('selbst')) { n += 1; } }
-            t('Stimmen: Geräusche aus → keine Stimme', n === 0, n);
-            S.einstellungen.ton = true;
+            t('Stimmen: Sprache aus → keine Stimme', n === 0, n);
+            S.einstellungen.sprache = spr;
             LB.familie.intern.abspielen = spiel; clips.length = 0;
             return LB.speicher.exportiere(false);
         }).then(function (x) {
