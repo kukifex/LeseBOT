@@ -303,8 +303,7 @@
                 return malAuswertung();
             }
             if (k.dataset.bericht) {
-                return LB.speicher.exportiere(false).then(function (x) {
-                    x.art = 'lesebot-bericht'; x.auswertung = LB.statistik.rechne(x.ereignisse, S, 0); x.auswertung90 = LB.statistik.rechne(x.ereignisse, S, 90);
+                return window.NUTZUNG.bericht().then(function (x) {        /* js/nutzung.js, js/nutzung-app.js: mit der Nutzungszeit */
                     return LB.speicher.gibDatei('lesebot-bericht-' + LB.tag() + '.json', JSON.stringify(x));
                 }).then(function () { meldung('Bericht erstellt. Die Datei in den Ordner „privat“ des Projekts legen.'); });
             }

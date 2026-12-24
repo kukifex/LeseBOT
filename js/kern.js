@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     var LB = window.LB = window.LB || {};
-    LB.VERSION = '0.8.1';
+    LB.VERSION = '0.8.2';
 
     LB.q = function (sel, wurzel) { return (wurzel || document).querySelector(sel); };
     LB.qa = function (sel, wurzel) { return Array.prototype.slice.call((wurzel || document).querySelectorAll(sel)); };
