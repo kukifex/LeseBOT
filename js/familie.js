@@ -992,27 +992,9 @@
        6. DRUCKEN
        ==================================================================================================== */
     function robotSvg(klasse) { return LB.robot.svg(LB.stand.robot, { klasse: klasse || 'rb-ruhe' }); }
-    function raeumeDruck() { var d = document.getElementById('fam-druck'); if (d) { d.remove(); } }
-    /* Nur zum Drucken: ein Behaelter direkt in der Seite, den das Druck-Stylesheet zeigt (alles andere blendet es aus) */
     function drucke(art, html) {
-        var d, t0 = LB.jetzt(), fertig = false;
-        raeumeDruck();
-        d = LB.el('div', { id: 'fam-druck', class: 'fam-druck-' + art }, html);
-        document.body.appendChild(d);
         ev('drucken', { was: art });
-        function weg() {
-            if (fertig) { return; }
-            fertig = true;
-            window.removeEventListener('afterprint', nachher); document.removeEventListener('pointerdown', weg, true);
-            if (d.parentNode) { d.remove(); }
-        }
-        /* Manche Browser melden "afterprint" sofort, noch bevor der Druckdialog das Blatt gelesen hat.
-           Dann erst beim naechsten Tippen aufraeumen – tippen kann man erst wieder, wenn der Dialog zu ist. */
-        function nachher() { if (LB.jetzt() - t0 > 1500) { weg(); } else { document.addEventListener('pointerdown', weg, true); } }
-        window.addEventListener('afterprint', nachher);
-        if (typeof window.print !== 'function') { weg(); return null; }
-        try { window.print(); } catch (e) { weg(); return null; }
-        return d;
+        return LB.druck.blatt('fam-druck', html, { klasse: 'fam-druck-' + art });        /* js/mod/druck.js: bleibt stehen, eine Seite A4 */
     }
     function gebietVon(g) { return typeof g === 'string' ? nach(g, gebiete()) : g; }
     function urkundeHtml(g) {
@@ -1046,6 +1028,8 @@
         urkunde: function (g) { g = gebietVon(g); return g ? drucke('urkunde', urkundeHtml(g)) : null; },
         ausmalbild: function () { return drucke('ausmalbild', ausmalHtml()); },
         agentenbuch: function () { return drucke('agentenbuch', agentenbuchHtml()); },
+        /* Foto von der Buehne: adresse = blob: eines schon geladenen Bildes */
+        foto: function (adresse) { return drucke('foto', '<div class="fam-seite fam-fotoseite"><img src="' + adresse + '" alt=""><div class="fam-m-fuss">LeseBOT</div></div>'); },
         schatzkarten: function () {
             var s = F().schatz;
             if (!s) { return null; }

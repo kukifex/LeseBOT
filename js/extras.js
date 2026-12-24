@@ -815,9 +815,9 @@
        6. Vorfuehren (Buehne) mit Namensschild
        ==================================================================================================== */
     var POSEN = [
-        { id: 'jubel', rb: 'rb-jubel', ton: 'jubel' }, { id: 'wink', rb: 'rb-wink', ton: 'stern' }, { id: 'stark', rb: 'zg-p-stark', ton: 'einrasten' },
-        { id: 'dreh', rb: 'zg-p-dreh', huelle: 'zg-h-dreh', ton: 'turbo' }, { id: 'verbeug', rb: 'zg-p-verbeug', ton: 'greifer' },
-        { id: 'flug', rb: 'rb-flug', huelle: 'zg-h-flug', ton: 'turbo' }, { id: 'ruhe', rb: 'rb-idle', ton: 'klick' }
+        { id: 'jubel', n: 'Jubeln', bild: '🙌', rb: 'rb-jubel', ton: 'jubel' }, { id: 'wink', n: 'Winken', bild: '👋', rb: 'rb-wink', ton: 'stern' }, { id: 'stark', n: 'Stark', bild: '💪', rb: 'zg-p-stark', ton: 'einrasten' },
+        { id: 'dreh', n: 'Drehen', bild: '💃', rb: 'zg-p-dreh', huelle: 'zg-h-dreh', ton: 'turbo' }, { id: 'verbeug', n: 'Verbeugen', bild: '🙇', rb: 'zg-p-verbeug', ton: 'greifer' },
+        { id: 'flug', n: 'Fliegen', bild: '🦸', rb: 'rb-flug', huelle: 'zg-h-flug', ton: 'turbo' }, { id: 'ruhe', n: 'Stehen', bild: '🧍', rb: 'rb-idle', ton: 'klick' }
     ];
     var NAME_MAX = 12;
     function tasten() {
@@ -835,12 +835,15 @@
 
     LB.app.registriere('zeigen', function (B) {
         var S = LB.stand, nr = -1, zahl = { posen: 0, konfetti: 0, hupe: 0, name: 0 }, start = LB.jetzt(), timer = [];
-        B.innerHTML = '<div class="zeig"><div class="zg-strahl zg-s1"></div><div class="zg-strahl zg-s2"></div><div class="zg-strahl zg-s3"></div><div class="zg-boden"></div>' +
+        B.innerHTML = '<div class="zeig"><div class="zg-hinter"></div><div class="zg-strahl zg-s1"></div><div class="zg-strahl zg-s2"></div><div class="zg-strahl zg-s3"></div><div class="zg-boden"></div>' +
             '<button class="rund zg-raus" aria-label="Zurück">✕</button><button class="zg-fig" aria-label="Pose"></button><button class="zg-schild" aria-label="Name"></button>' +
-            '<div class="zg-knoepfe"><button class="knopf klein zg-konfetti"><span class="ic">🎉</span><span class="wort">Konfetti</span></button>' +
+            '<div class="zg-knoepfe zg-links">' + [['pose', '🤸', 'Pose'], ['effekt', '✨', 'Effekt'], ['hintergrund', '🌄', 'Hintergrund']].map(function (k) {
+                return '<button class="knopf klein" data-wahl="' + k[0] + '"><span class="ic">' + k[1] + '</span><span class="wort">' + k[2] + '</span></button>';
+            }).join('') + '</div>' +
+            '<div class="zg-knoepfe zg-rechts"><button class="knopf klein los zg-foto"><span class="ic">📷</span><span class="wort">Foto</span></button><button class="knopf klein zg-konfetti"><span class="ic">🎉</span><span class="wort">Konfetti</span></button>' +
             '<button class="knopf klein zg-hupe"><span class="ic">📣</span><span class="wort">Hupe</span></button>' +
             '<button class="knopf klein zg-name"><span class="ic">✏️</span><span class="wort">Name</span></button></div></div>';
-        var wurzel = LB.q('.zeig', B), fig = LB.q('.zg-fig', B), schild = LB.q('.zg-schild', B), kannTippen = tasten().length > 0;
+        var wurzel = LB.q('.zeig', B), fig = LB.q('.zg-fig', B), schild = LB.q('.zg-schild', B), kannTippen = tasten().length > 0, X = E(), offen = '', pose = POSEN[6].id, reihe = null, lauf = 0, bildUrl = null;
 
         function malFig(p) {
             fig.className = 'zg-fig';
@@ -856,14 +859,108 @@
         fig.addEventListener('click', function () {
             if (LB.q('.zg-tast', B)) { return; }
             var kann = LB.show.kann(), p;
-            nr = (nr + 1) % (POSEN.length + kann.length); zahl.posen += 1; p = POSEN[nr];
-            malFig(p || null);
-            if (p) { LB.ton.spiel(p.ton); } else { LB.show.bewege(LB.q('svg', fig), kann[nr - POSEN.length]); }        /* nach den Posen kommen seine Kunststuecke */
-            LB.fx.funkenAn(fig, null, 10);
+            nr = (nr + 1) % (POSEN.length + kann.length); p = POSEN[nr] || kann[nr - POSEN.length];        /* nach den Posen kommen seine Kunststuecke */
+            stelle(p, true);
+            if (offen === 'pose') { malWahl(); }
         });
+
+        /* ---------- Pose, Effekt, Hintergrund fuers Foto: Leiste unten, jeder Tipp gilt sofort ---------- */
+        /* p = Eintrag aus POSEN oder ein Kunststueck; ein gewaehltes Kunststueck laeuft weiter, damit man es fotografieren kann */
+        function stelle(p, einmal) {
+            var meins = ++lauf;
+            zahl.posen += 1; pose = p.id;
+            malFig(p.rb ? p : null);
+            LB.fx.funkenAn(fig, null, 10);
+            if (p.rb) { return LB.ton.spiel(p.ton); }
+            (function los(leise) {
+                if (meins !== lauf || !fig.isConnected) { return; }
+                LB.show.bewege(LB.q('svg', fig), p, leise);
+                if (!einmal) { timer.push(setTimeout(function () { los(true); }, p.ms + 500)); }
+            })(false);
+        }
+        function malHinter() {
+            var h = LB.show.hinterHtml();
+            LB.q('.zg-hinter', B).innerHTML = h; wurzel.classList.toggle('szene', !!h);
+        }
+        function eintraege() {
+            if (offen === 'pose') { return POSEN.concat(LB.show.kann()); }
+            return [{ id: '', n: 'Ohne', bild: '🚫' }].concat(X.besitz.map(function (id) { return EXTRA[id]; }).filter(function (x) { return x.art === offen; }));
+        }
+        function malWahl(neu) {
+            var weg = reihe ? LB.q('.zg-wreihe', reihe).scrollLeft : 0, an = offen === 'pose' ? pose : (X[offen] || ''), k;
+            if (reihe) { reihe.remove(); reihe = null; }
+            LB.qa('[data-wahl]', B).forEach(function (b) { b.classList.toggle('an', b.dataset.wahl === offen); });
+            wurzel.classList.toggle('waehlt', !!offen);
+            if (!offen) { return; }
+            reihe = LB.el('div', { class: 'zg-wahl' }, '<div class="zg-wreihe">' + eintraege().map(function (x) {
+                return '<button class="karte zg-karte' + (x.id === an ? ' an' : '') + '" data-id="' + x.id + '" aria-label="' + LB.esc(x.n) + '">' + (x.art ? bild(x) : '<span class="ex-emoji">' + x.bild + '</span>') + '<span class="wort">' + LB.esc(x.n) + '</span></button>';
+            }).join('') + '</div><button class="rund zg-wzu" aria-label="Zu">✔</button>');
+            wurzel.appendChild(reihe);
+            LB.q('.zg-wreihe', reihe).scrollLeft = weg;
+            k = neu && LB.q('.karte.an', reihe); if (k) { LB.q('.zg-wreihe', reihe).scrollLeft = k.offsetLeft - 200; }
+        }
+        LB.q('.zg-links', B).addEventListener('click', function (e) {
+            var k = e.target.closest('[data-wahl]'); if (!k) { return; }
+            LB.ton.spiel('klick'); offen = offen === k.dataset.wahl ? '' : k.dataset.wahl; malWahl(true);
+        });
+        wurzel.addEventListener('click', function (e) {
+            var k = e.target.closest('.zg-karte'), x;
+            if (e.target.closest('.zg-wzu')) { LB.ton.spiel('klick'); offen = ''; return malWahl(); }
+            if (!k) { return; }
+            if (offen === 'pose') { x = eintraege().filter(function (y) { return y.id === k.dataset.id; })[0]; stelle(x); return malWahl(); }
+            trage(offen, k.dataset.id || null, 'buehne'); LB.ton.spiel(k.dataset.id ? 'einrasten' : 'klick');
+            if (offen === 'hintergrund') { malHinter(); } else { malWieder(); }
+            malWahl();
+        });
+        /* Roboter neu zeichnen (Effekt gewechselt) und in seiner Haltung weitermachen */
+        function malWieder() {
+            var p = POSEN.concat(LB.show.kann()).filter(function (y) { return y.id === pose; })[0];
+            if (p && !p.rb) { stelle(p); } else { malFig(p || null); }
+        }
+
+        /* ---------- Foto: 3, 2, 1, Blitz – dann ansehen, sichern, drucken ---------- */
+        LB.q('.zg-foto', B).addEventListener('click', function () {
+            var n = 3, z;
+            if (wurzel.classList.contains('knipst')) { return; }
+            offen = ''; malWahl(); wurzel.classList.add('knipst');
+            z = LB.el('div', { class: 'zg-zahl' }); wurzel.appendChild(z);
+            (function zaehle() {
+                if (!wurzel.isConnected) { return; }
+                if (n) { z.textContent = n; z.classList.remove('neu'); void z.offsetWidth; z.classList.add('neu'); LB.ton.spiel('ziel'); n -= 1; timer.push(setTimeout(zaehle, 750)); return; }
+                z.remove();
+                /* ein Kunststueck: noch einmal von vorn und mitten in der Bewegung ausloesen */
+                var t = LB.show.kann().filter(function (y) { return y.id === pose; })[0], s;
+                if (t) { lauf += 1; malFig(null); s = LB.q('svg', fig); LB.show.bewege(s, t, true); void s.getBoundingClientRect();
+                    s.getAnimations({ subtree: true }).forEach(function (a) { if (/^r[mtb]-/.test(a.animationName || '')) { a.pause(); a.currentTime = t.ms * 0.42; } });
+                }
+                knips();
+            })();
+            function knips() {
+                if (!wurzel.isConnected) { return; }
+                LB.ton.spiel('klick');
+                LB.foto.mache({ svg: LB.q('svg', fig), name: S.robot.name }).then(function (b) { zeigeFoto(b); }, function (e) {
+                    wurzel.classList.remove('knipst'); LB.speicher.ereignis('zeigen', { was: 'foto', fehler: String(e && e.message) });
+                });
+                z = LB.el('div', { class: 'zg-blitz' }); wurzel.appendChild(z); timer.push(setTimeout(function () { z.remove(); }, 500));
+            }
+        });
+        function zeigeFoto(b) {
+            var o, name = 'LeseBOT-' + LB.tag() + '.png';
+            if (!wurzel.isConnected) { return; }
+            if (bildUrl) { URL.revokeObjectURL(bildUrl); } bildUrl = URL.createObjectURL(b);
+            LB.speicher.ereignis('zeigen', { was: 'foto', effekt: X.effekt || null, hintergrund: X.hintergrund || null, pose: pose });
+            o = LB.el('div', { class: 'zg-album' }, '<div class="zg-rahmen"><img alt="Foto" src="' + bildUrl + '"></div><div class="reihe">' +
+                '<button class="knopf zg-fneu"><span class="ic">📷</span><span class="wort">Noch eins</span></button>' +
+                '<button class="knopf los zg-fsichern"><span class="ic">💾</span><span class="wort">Sichern</span></button>' +
+                '<button class="knopf zg-fdruck"><span class="ic">🖨️</span><span class="wort">Drucken</span></button></div>');
+            wurzel.appendChild(o); LB.ton.spiel('stern');
+            LB.q('.zg-fneu', o).addEventListener('click', function () { LB.ton.spiel('klick'); o.remove(); wurzel.classList.remove('knipst'); });
+            LB.q('.zg-fsichern', o).addEventListener('click', function () { LB.ton.spiel('klick'); LB.speicher.gibDatei(name, b); });
+            LB.q('.zg-fdruck', o).addEventListener('click', function () { LB.ton.spiel('klick'); LB.drucken.foto(bildUrl); });
+        }
         LB.q('.zg-konfetti', B).addEventListener('click', function () {
             zahl.konfetti += 1; LB.fx.konfetti(); LB.ton.spiel('jubel');
-            nr = 0; malFig(POSEN[0]);
+            nr = 0; lauf += 1; pose = 'jubel'; malFig(POSEN[0]);
         });
         LB.q('.zg-hupe', B).addEventListener('click', function () { zahl.hupe += 1; hupen('buehne'); LB.fx.funkenAn(fig, ['🎵', '🎶', '💨'], 8); LB.fx.ruettel(fig); });
 
@@ -871,6 +968,7 @@
         function tastAuf() {
             var text = (S.robot.name || '').toLowerCase(), o, feld, reihe;
             if (LB.q('.zg-tast', B) || !kannTippen) { return; }
+            offen = ''; malWahl();
             o = LB.el('div', { class: 'zg-tast' }, '<div class="zg-tfeld lesetext"></div><div class="zg-treihe"></div>' +
                 '<div class="zg-tunten"><button class="knopf klein zg-tweg" aria-label="Weg"><span class="ic">⌫</span><span class="wort">Weg</span></button>' +
                 '<button class="knopf klein los zg-tok"><span class="ic">✔</span><span class="wort">Fertig</span></button></div>');
@@ -893,7 +991,7 @@
                 var n = setzeName(text);
                 zahl.name += 1; o.remove(); wurzel.classList.remove('tippt'); malSchild();
                 LB.ton.spiel('einrasten'); LB.fx.funkenAn(schild, null, 12);
-                if (n) { nr = 1; malFig(POSEN[1]); LB.fx.sag('Hallo, ' + n + '!', { dauer: 2200, sprich: false }); LB.ton.sprich('Hallo!');       /* der Name steht da; Pikos Stimme kennt ihn nicht */ }
+                if (n) { nr = 1; lauf += 1; pose = 'wink'; malFig(POSEN[1]); LB.fx.sag('Hallo, ' + n + '!', { dauer: 2200, sprich: false }); LB.ton.sprich('Hallo!');       /* der Name steht da; Pikos Stimme kennt ihn nicht */ }
             });
             wurzel.appendChild(o); wurzel.classList.add('tippt'); mal();
         }
@@ -902,7 +1000,7 @@
         LB.q('.zg-name', B).hidden = !kannTippen;
         LB.q('.zg-raus', B).addEventListener('click', function () { LB.ton.spiel('klick'); LB.app.zeige('hangar'); });
 
-        malFig(null); malSchild();
+        malFig(null); malSchild(); malHinter();
         LB.speicher.ereignis('zeigen', { was: 'auf', name: !!S.robot.name });
         if (!S.gesehen.zeigen) { S.gesehen.zeigen = 1; timer.push(setTimeout(function () { LB.fx.sag('Vorhang auf! Tipp deinen Roboter an.', { dauer: 3600 }); }, 600)); }
         return function () {

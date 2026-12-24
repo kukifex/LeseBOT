@@ -40,7 +40,8 @@
 .wo-papier .wo-rat { font-size: 12pt; }
 @media print {
     html.wo-druckt, html.wo-druckt body { height: auto !important; overflow: visible !important; background: #fff !important; }
-    html.wo-druckt body > *:not(#wo-druck) { display: none !important; }
+    html.wo-druckt body > *:not(#wo-druck):not(#rb-lacke) { display: none !important; }
     html.wo-druckt body > #wo-druck { display: block !important; }
     .wo-papier .el-info, .wo-papier .st-kachel, .wo-papier .wo-tage, .wo-papier tr { break-inside: avoid; page-break-inside: avoid; }
+    .wo-papier { overflow: hidden; }
 }

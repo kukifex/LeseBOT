@@ -157,7 +157,26 @@
 .zg-schild .lesetext { font-size: calc(46px * var(--lesefaktor)); white-space: nowrap; }
 .zg-schild.leer { opacity: .85; } .zg-ohne { font-size: 34px; }
 .zg-schild:active { transform: translateY(4px); }
+.zg-hinter { position: absolute; inset: 0; pointer-events: none; } .zg-hinter .hi { width: 100%; height: 100%; display: block; }
+.zeig.szene::before, .zeig.szene::after, .zeig.szene .zg-strahl { display: none; } .zeig.szene .zg-boden { background: radial-gradient(ellipse, rgba(0, 0, 0, .45) 0, transparent 66%); height: 9%; bottom: 14%; }
+/* Pose, Effekt, Hintergrund: Leiste unten, der Roboter rueckt nach oben */
+.zg-wahl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 12px 16px 14px; background: rgba(13, 20, 38, .93); border-top: 4px solid var(--neon); }
+.zg-wreihe { flex: 1; min-width: 0; display: flex; gap: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 6px 4px 10px; }
+.zg-karte { flex: none; width: 136px; height: 140px; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; } .zg-karte .wort { font: 700 15px/1.1 var(--lese); max-width: 100%; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.zg-karte .ex-emoji { flex: 1; min-height: 0; display: flex; align-items: center; font-size: 52px; line-height: 1; } .zg-karte .ex-effekt { background: radial-gradient(circle at 50% 45%, #45599f, #17214a); border-radius: 10px; }
+.zg-karte.an { border-color: var(--gelb); box-shadow: 0 0 0 4px var(--gelb); }
+.zeig .knopf[data-wahl].an { border-color: var(--gelb); box-shadow: 0 0 0 4px var(--gelb); }
+.zeig.waehlt .zg-fig { bottom: 28%; height: 62%; } .zeig.waehlt .zg-schild { visibility: hidden; } .zeig.waehlt .zg-boden { bottom: 23%; }
+/* Foto */
+.zeig.knipst .zg-knoepfe, .zeig.knipst .zg-raus, .zeig.knipst .zg-schild.leer { visibility: hidden; }
+.zg-zahl { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; font: 900 min(44vh, 300px)/1 var(--spiel); color: #fff; text-shadow: 0 0 40px #0a1020, 0 10px 0 #0a1020; pointer-events: none; opacity: .92; }
+.zg-zahl.neu { animation: zg-zahl .72s ease-out; } @keyframes zg-zahl { from { transform: scale(1.5); opacity: 0; } 35% { transform: scale(1); opacity: 1; } to { opacity: .6; } }
+.zg-blitz { position: absolute; inset: 0; z-index: 9; background: #fff; pointer-events: none; animation: zg-blitz .5s ease-out forwards; } @keyframes zg-blitz { to { opacity: 0; } }
+.zg-album { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 16px; background: rgba(7, 10, 24, .86); }
+.zg-rahmen { padding: 16px 16px 46px; background: #fffdf6; border-radius: 6px; box-shadow: 0 20px 50px rgba(0, 0, 0, .6); transform: rotate(-1.6deg); } .zg-rahmen img { display: block; height: min(60vh, 66vw); aspect-ratio: 4 / 3; }
 .zg-knoepfe { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; gap: 16px; }
+.zg-knoepfe.zg-links { left: 18px; right: auto; }
+.zeig.waehlt .zg-knoepfe { top: 39%; }
 
 .zg-tast { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; max-height: 72%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 14px 16px;
     background: rgba(13, 20, 38, .95); border-top: 4px solid var(--neon); }
@@ -191,7 +210,8 @@
     .zg-fig { height: auto; width: 62vw; bottom: 27%; }
     .zg-boden { bottom: 21%; height: 11%; }
     .zg-schild { bottom: 15.5%; }
-    .zg-knoepfe { left: 0; right: 0; top: auto; bottom: 2.5%; transform: none; flex-direction: row; justify-content: center; }
+    .zg-knoepfe, .zeig.waehlt .zg-knoepfe { left: 0; right: 0; top: auto; bottom: 2.5%; transform: none; flex-direction: row; justify-content: center; }
+    .zg-knoepfe.zg-links, .zeig.waehlt .zg-knoepfe.zg-links { left: 90px; right: 16px; top: 16px; bottom: auto; } .zeig.waehlt .zg-rechts { visibility: hidden; } .zeig.waehlt .zg-fig { height: auto; bottom: 26%; }
     .zeig.tippt .zg-fig { width: auto; height: 34%; top: 6%; }
     .ex-slot-bild svg { height: min(22vh, 300px); }
     .ex-slot-bild { min-height: 180px; }

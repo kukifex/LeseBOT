@@ -144,6 +144,10 @@
             window.print = function () { /* Blatt bleibt stehen */ };
             LB.familie.schatz.neu(6); F().schatz.woerter[0].hinweis = 'unter dem Sofa'; LB.drucken.schatzkarten();
         },
+        'druck-foto': function () {
+            window.print = function () { /* Blatt bleibt stehen */ };
+            LB.app.zeige('zeigen'); return LB.foto.mache({ svg: LB.q('.zg-fig svg'), name: 'Mimo' }).then(function (b) { var i = new Image(); i.src = URL.createObjectURL(b); return i.decode().then(function () { LB.drucken.foto(i.src); }); });
+        },
         'druck-agentenbuch': function () { window.print = function () { /* Blatt bleibt stehen */ }; LB.drucken.agentenbuch(); }
     };
 
@@ -319,7 +323,7 @@
             t('Drucken: Farbklassen sind überschrieben (weiß, schwarzer Umriss)', !!a && getComputedStyle(a).fill === 'rgb(255, 255, 255)' && getComputedStyle(a).stroke === 'rgb(0, 0, 0)', a && getComputedStyle(a).fill + ' / ' + getComputedStyle(a).stroke);
             t('Drucken: auf dem Bildschirm unsichtbar', getComputedStyle(d).display === 'none');
             window.dispatchEvent(new Event('afterprint')); document.dispatchEvent(new Event('pointerdown'));
-            t('Drucken: nach afterprint aufgeräumt', !document.getElementById('fam-druck'));
+            t('Drucken: das Blatt bleibt nach afterprint und Tippen stehen (das iPad liest es erst danach)', !!document.getElementById('fam-druck') && LB.qa('#fam-druck').length === 1);
             S.name = 'Testkind';
             d = LB.drucken.urkunde(LB.kampagne.GEBIETE[0]);
             t('Drucken: Urkunde mit Gebiet, Namen, Datum, Piko', !!d && d.textContent.indexOf('Robo-Werkstatt') > 0 && d.textContent.indexOf('Testkind') > 0 && d.textContent.indexOf('Piko') > 0 && /\d\d\.\d\d\.\d{4}/.test(d.textContent) && !!LB.q('.fam-u-rob svg', d));

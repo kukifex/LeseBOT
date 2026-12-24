@@ -152,7 +152,7 @@
                     !!LB.q('.wo-rat', blatt) && !LB.q('button', blatt) && /gedruckt am \d\d\.\d\d\.\d{4}/.test(blatt.textContent));
                 t('Druckblatt: auf dem Bildschirm unsichtbar', getComputedStyle(blatt).display === 'none');
                 window.dispatchEvent(new Event('afterprint')); document.dispatchEvent(new Event('pointerdown'));
-                t('Nach dem Drucken aufgeräumt', !document.getElementById('wo-druck') && !document.documentElement.classList.contains('wo-druckt'));
+                t('Druckblatt: auf eine Seite verkleinert (' + blatt.dataset.zoom + ') und bleibt nach dem Drucken stehen', +blatt.dataset.zoom <= 1 && +blatt.dataset.zoom >= 0.4 && document.getElementById('wo-druck') === blatt);
                 return LB.speicher.ereignisse();
             });
         }).then(function (ev) {

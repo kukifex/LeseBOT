@@ -178,30 +178,10 @@
             '(Zeichen ab 4-mal, Wörter ab 2-mal dran; „3 von 8“ = 3-mal beim ersten Griff). Alle Einzelheiten stehen im Reiter „Auswertung“.</p>';
     }
 
-    /* ---------- Drucken: eigener Behälter direkt in der Seite, den nur das Druck-Stylesheet zeigt ---------- */
-    function raeume() {
-        var d = document.getElementById('wo-druck'); if (d) { d.remove(); }
-        document.documentElement.classList.remove('wo-druckt');
-    }
+    /* ---------- Drucken: auf eine Seite verkleinert (js/mod/druck.js) ---------- */
     function drucke(w) {
-        var d, t0 = LB.jetzt(), fertig = false;
-        raeume();
-        d = LB.el('div', { id: 'wo-druck' }, '<div class="wo wo-papier">' + html(w, true) + '</div>');
-        document.body.appendChild(d); document.documentElement.classList.add('wo-druckt');
         LB.speicher.ereignis('woche', { was: 'gedruckt', rat: w.rat.id });
-        function weg() {
-            if (fertig) { return; }
-            fertig = true;
-            window.removeEventListener('afterprint', nachher); document.removeEventListener('pointerdown', weg, true);
-            if (d.parentNode) { d.remove(); }
-            if (!document.getElementById('wo-druck')) { document.documentElement.classList.remove('wo-druckt'); }
-        }
-        /* Manche Browser melden „afterprint“ sofort; dann erst beim nächsten Tippen aufräumen (wie in familie.js) */
-        function nachher() { if (LB.jetzt() - t0 > 1500) { weg(); } else { document.addEventListener('pointerdown', weg, true); } }
-        window.addEventListener('afterprint', nachher);
-        if (typeof window.print !== 'function') { weg(); return null; }
-        try { window.print(); } catch (e) { weg(); return null; }
-        return d;
+        return LB.druck.blatt('wo-druck', '<div class="wo wo-papier">' + html(w, true) + '</div>', { einpassen: true });
     }
 
     LB.eltern.reiter({ id: 'woche', n: 'Woche', mal: function (el) {

@@ -80,6 +80,13 @@
         gibViele(); LB.extras.trage('hut', P.get('hut') || 'hut-krone'); LB.extras.trage('sticker', 'sticker-blitz');
         LB.stand.robot.name = d.id === 'ohne' ? '' : 'Mimo'; LB.stand.gesehen.zeigen = 1;
         LB.app.zeige('zeigen');
+        if (/^(foto|wahl-)/.test(d.id || '')) {        /* wahl-pose | wahl-effekt | wahl-hintergrund | foto [&hg=burg&ef=fluegel&trick=salto&lack=24] */
+            LB.extras.VORRAT.forEach(function (x) { LB.extras.gib(x.id, 'test'); });
+            if (P.get('lack')) { LB.stand.robot.farben.c1 = LB.robot.FARBEN[+P.get('lack')][0]; }
+            LB.extras.trage('hintergrund', P.get('hg') === '0' ? null : 'hinter-' + (P.get('hg') || 'burg')); LB.extras.trage('effekt', 'effekt-' + (P.get('ef') || 'fluegel')); LB.app.zeige('zeigen');
+            if (d.id !== 'foto') { klick(LB.q('[data-wahl="' + d.id.slice(5) + '"]')); }
+            else { if (P.get('trick')) { klick(LB.q('[data-wahl="pose"]')); klick(LB.q('.zg-karte[data-id="' + P.get('trick') + '"]')); } klick(LB.q('.zg-foto')); }
+        }
         if (d.id === 'tast') { klick(LB.q('.zg-name')); klick(LB.qa('.zg-taste').filter(function (t) { return t.dataset.z === 's'; })[0]); }
         if (/^pose/.test(d.id || '')) { n = parseInt(d.id.slice(4), 10) || 1; for (i = 0; i < n; i++) { klick(LB.q('.zg-fig')); } }
         /* &zeit=<ms>: Bewegungen der Figur an diese Stelle setzen (im Bildschirmfoto laufen sie sonst nicht weiter) */
@@ -386,7 +393,7 @@
             S.robot.name = '';
             LB.app.zeige('zeigen');
             fig = LB.q('.zg-fig');
-            pruef('Bühne: Roboter mit Hut, Knöpfe Konfetti, Hupe, Name', !!LB.q('.zg-fig .ex-hut') && LB.qa('.zg-knoepfe .knopf').length === 3);
+            pruef('Bühne: Roboter mit Hut, Knöpfe Pose, Effekt, Hintergrund, Foto, Konfetti, Hupe, Name', !!LB.q('.zg-fig .ex-hut') && LB.qa('.zg-knoepfe .knopf').length === 7);
             for (i = 0; i < LB.extras.POSEN.length; i++) { klick(fig); klassen[LB.q('svg', fig).getAttribute('class') + '|' + fig.className] = 1; }
             pruef('Antippen wechselt durch ' + LB.extras.POSEN.length + ' Posen', Object.keys(klassen).length === LB.extras.POSEN.length, Object.keys(klassen).join(' , '));
             klick(LB.q('.zg-konfetti')); klick(LB.q('.zg-hupe'));
@@ -408,6 +415,38 @@
             LB.app.zeige('album');
             pruef('Album: Schild unter dem Roboter', LB.q('.al-ich .ex-schild') && LB.q('.al-ich .ex-schild').textContent === 'Mimo');
             LB.app.zeige('hangar');
+        });
+        schritt('Foto', function () {
+            var druck = 0, altPrint = window.print, altGib = LB.speicher.gibDatei, gesichert = null, fig;
+            function wart(fn, ms) { return new Promise(function (ok) { var t = 0; (function s() { var x = fn(); if (x || t > ms) { return ok(x); } t += 60; setTimeout(s, 60); })(); }); }
+            function wahl(a) { klick(LB.q('[data-wahl="' + a + '"]')); } function karte(id) { klick(LB.q('.zg-karte[data-id="' + id + '"]')); }
+            ['effekt-ringe', 'hinter-stadt', 'trick-karate'].forEach(function (id) { LB.extras.gib(id, 'test'); });
+            LB.app.zeige('zeigen'); fig = LB.q('.zg-fig');
+            wahl('effekt'); pruef('Leiste Effekte: „Ohne“ und alle eigenen', LB.qa('.zg-karte').length === 1 + X().besitz.filter(function (id) { return /^effekt-/.test(id); }).length);
+            karte('effekt-ringe'); pruef('Effekt gewählt: gilt sofort auf der Bühne', X().effekt === 'effekt-ringe' && !!LB.q('.zg-fig .ef') && LB.q('.zg-karte.an').dataset.id === 'effekt-ringe');
+            karte(''); pruef('„Ohne“ nimmt ihn weg', X().effekt === null && !LB.q('.zg-fig .ef')); karte('effekt-ringe');
+            wahl('hintergrund'); karte('hinter-stadt'); pruef('Hintergrund gewählt: hängt auf der Bühne', X().hintergrund === 'hinter-stadt' && !!LB.q('.zg-hinter .hi') && LB.q('.zeig').classList.contains('szene'));
+            wahl('pose'); pruef('Leiste Posen: 7 feste und die eigenen Kunststücke', LB.qa('.zg-karte').length === 7 + LB.show.kann().length);
+            karte('trick-karate'); pruef('Kunststück gewählt: er macht es', /rb-m-karate/.test(LB.q('svg', fig).getAttribute('class')));
+            karte('stark'); pruef('Pose gewählt', /zg-p-stark/.test(LB.q('svg', fig).getAttribute('class')));
+            ziele(LB.q('.zg-knoepfe'), 'Bühne'); worte('Bühne mit Leiste');
+            klick(LB.q('.zg-wzu')); pruef('Leiste zu', !LB.q('.zg-wahl'));
+            window.print = function () { druck += 1; }; LB.speicher.gibDatei = function (n, b) { gesichert = [n, b]; };
+            klick(LB.q('.zg-foto'));
+            pruef('Foto: Knöpfe weg, es zählt', getComputedStyle(LB.q('.zg-links')).visibility === 'hidden' && LB.q('.zg-zahl').textContent === '3');
+            return wart(function () { return LB.q('.zg-album img'); }, 9000).then(function (img) {
+                pruef('Foto ist da', !!img); if (!img) { return; }
+                return img.decode().then(function () {
+                    var c = document.createElement('canvas'), x, d, farben = {}, i;
+                    pruef('Foto: 1600 × 1200', img.naturalWidth === 1600 && img.naturalHeight === 1200, img.naturalWidth + ' × ' + img.naturalHeight);
+                    c.width = 80; c.height = 60; x = c.getContext('2d'); x.drawImage(img, 0, 0, 80, 60); d = x.getImageData(0, 0, 80, 60).data;
+                    for (i = 0; i < d.length; i += 4) { farben[(d[i] >> 5) + ',' + (d[i + 1] >> 5) + ',' + (d[i + 2] >> 5)] = 1; }
+                    pruef('Foto zeigt etwas (' + Object.keys(farben).length + ' Farbtöne)', Object.keys(farben).length > 20);
+                    klick(LB.q('.zg-fsichern')); pruef('Sichern gibt eine PNG-Datei weiter', gesichert && /\.png$/.test(gesichert[0]) && gesichert[1] instanceof Blob && gesichert[1].type === 'image/png');
+                    klick(LB.q('.zg-fdruck')); pruef('Drucken: ein Blatt mit dem Foto', druck === 1 && !!LB.q('#fam-druck .fam-fotoseite img'));
+                    klick(LB.q('.zg-fneu')); pruef('Noch eins: zurück auf die Bühne', !LB.q('.zg-album') && !LB.q('.zeig').classList.contains('knipst'));
+                });
+            }).then(function () { window.print = altPrint; LB.speicher.gibDatei = altGib; LB.druck.raeume(); LB.extras.trage('hintergrund', null); LB.extras.trage('effekt', null); LB.app.zeige('hangar'); });
         });
         schritt('wenige Buchstaben', function () {
             var alt = S.grapheme.bekannt;

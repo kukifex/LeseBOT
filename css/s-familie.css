@@ -137,10 +137,13 @@
 .fam-seite { position: relative; width: 190mm; height: 275mm; margin: 0 auto; overflow: hidden; box-sizing: border-box; break-after: page; page-break-after: always; }
 .fam-seite:last-child { break-after: auto; page-break-after: auto; }
 @page { size: A4 portrait; margin: 10mm; }
+/* Ein Blatt = eine Seite, auch auf dem iPad: es druckt mm etwa 7 % groesser und zieht Raender und Fusszeile ab (js/mod/druck.js). Verkleinert auf
+   167 × 242 mm. Alles andere blendet nur aus, wer wirklich ein Blatt druckt; die Verlaeufe der Lacke (#rb-lacke) muessen dableiben. */
 @media print {
-    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
-    body > *:not(#fam-druck) { display: none !important; }
-    #fam-druck { display: block !important; }
+    html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; }
+    body:has(> #fam-druck) > *:not(#fam-druck):not(#rb-lacke) { display: none !important; }
+    #fam-druck { display: block !important; position: static !important; }
+    #fam-druck .fam-seite { zoom: .88; break-inside: avoid; page-break-inside: avoid; }
 }
 
 /* Urkunde */
@@ -160,6 +163,9 @@
 .fam-u-fuss span { padding-top: 1mm; font: 400 3.6mm "Segoe UI", system-ui, sans-serif; color: #555; }
 .fam-u-fuss .fam-u-sign { font: 700 10mm/1 "Segoe Script", "Bradley Hand", "Snell Roundhand", cursive; color: #1b2748; }
 .fam-u-piko { width: 26mm; height: 29mm; }
+
+/* Foto */
+.fam-fotoseite { display: flex; flex-direction: column; align-items: center; gap: 6mm; } .fam-fotoseite img { width: 100%; height: auto; border-radius: 5mm; }
 
 /* Ausmalbild */
 .fam-malseite { display: flex; flex-direction: column; align-items: center; }

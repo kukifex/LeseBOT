@@ -421,7 +421,7 @@
 
     /* Datei an das Geraet uebergeben: Teilen-Dialog (iPad) oder Herunterladen */
     function gibDatei(name, text, typ) {
-        var blob = new Blob([text], { type: typ || 'application/json' });
+        var blob = text instanceof Blob ? text : new Blob([text], { type: typ || 'application/json' });
         try {
             var f = new File([blob], name, { type: blob.type });
             if (navigator.canShare && navigator.canShare({ files: [f] })) { return navigator.share({ files: [f], title: name }).catch(function () { /* abgebrochen */ }); }
