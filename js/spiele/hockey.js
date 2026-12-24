@@ -23,7 +23,7 @@
         id: 'hockey', art: 'spass', n: 'Robo-Hockey', bild: '🏒', abGebiet: 1,
         start: function (B) {
             var S = LB.stand, F = LB.spass.neu(B, { spiel: 'hockey', dauer: 0, ziel: 0, zeichen: '🥅' });
-            var fb = (S.robot && S.robot.farben) || {}, K1 = fb.c1 || '#e53935', K2 = fb.c2 || '#eceff4', K3 = fb.c3 || '#29e6ff';
+            var fb = (S.robot && S.robot.farben) || {}, K1 = LB.robot.farbe(fb.c1), K2 = LB.robot.farbe(fb.c2 || '#eceff4'), K3 = fb.c3 || '#29e6ff';
             var KB = dunkel(K1) ? K3 : K1;                       /* Bande des Kindes: nie fast schwarz */
             var P1 = '#6f8ab8', P2 = '#c7d3e8', P3 = '#9db9ee';  /* Papas Seite: graublau */
             var SCHRIFT = '"Avenir Next Condensed", "Arial Narrow", "Segoe UI", system-ui, sans-serif';

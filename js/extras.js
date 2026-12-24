@@ -152,11 +152,21 @@
         { art: 'hupe', n: 'Hupen', bild: '📣', an: 'Meine Hupe' }, { art: 'jubel', n: 'Jubel', bild: '🎉', an: 'Nehmen' }
     ];
     var VORRAT = [], EXTRA = {};
-    HUETE.forEach(function (h) { VORRAT.push({ id: 'hut-' + h[0], art: 'hut', n: h[1], svg: h[2] }); });
-    STICKER.forEach(function (s) { VORRAT.push({ id: 'sticker-' + s[0], art: 'sticker', n: s[1], svg: (s[3] === false ? '' : '<circle class="w" cx="0" cy="0" r="20"/>') + s[2] }); });
-    HUPEN.forEach(function (h) { VORRAT.push({ id: 'hupe-' + h[0], art: 'hupe', n: h[1], bild: h[2], ton: h[3] }); });
-    JUBEL.forEach(function (j) { VORRAT.push({ id: 'jubel-' + j[0], art: 'jubel', n: j[1], bild: j[2], farben: j[3], zeichen: j[4] }); });
-    VORRAT.forEach(function (x) { EXTRA[x.id] = x; });
+    var AUS = {
+        hut: function (h) { return { n: h[1], svg: h[2] }; },
+        sticker: function (s) { return { n: s[1], svg: (s[3] === false ? '' : '<circle class="w" cx="0" cy="0" r="20"/>') + s[2] }; },
+        hupe: function (h) { return { n: h[1], bild: h[2], ton: h[3] }; },
+        jubel: function (j) { return { n: j[1], bild: j[2], farben: j[3], zeichen: j[4] }; }
+    };
+    /* Liste im Format von oben in den Vorrat; weitere Listen: js/mod/mehr-*.js */
+    function mehr(art, liste) {
+        liste.forEach(function (e) {
+            var x = AUS[art](e); x.id = art + '-' + e[0]; x.art = art;
+            if (EXTRA[x.id]) { throw new Error('Extra doppelt ' + x.id); }
+            VORRAT.push(x); EXTRA[x.id] = x;
+        });
+    }
+    mehr('hut', HUETE); mehr('sticker', STICKER); mehr('hupe', HUPEN); mehr('jubel', JUBEL);
     /* Weitere Sorten von anderen Dateien (js/mod/show.js: Effekte, Hintergruende, Kunststuecke).
        A = { art, n, bild, an, gruppe } – gruppe = Reiter in der Werkstatt (ohne: 'extras'); jedes Extra darf ein ziel haben (Erfolg). */
     function dazu(A, liste) {
@@ -235,7 +245,15 @@
         'kopf-tier-a': [-105, 60, 759], 'kopf-baustelle-a': [-133, 26, 986], 'kopf-rettung-a': [-111, 40, 848], 'kopf-elementar-a': [-120, 40, 814],
         'kopf-hightech-b': [-119, 58, 842], 'kopf-ninja-b': [-113, 42, 788], 'kopf-dino-b': [-120, 52, 838], 'kopf-weltraum-b': [-131, 20, 891],
         'kopf-gigant-b': [-128, 34, 777], 'kopf-flieger-b': [-113, 68, 959], 'kopf-tier-b': [-106, 52, 885], 'kopf-baustelle-b': [-123, 28, 915],
-        'kopf-rettung-b': [-130, 18, 1024], 'kopf-elementar-b': [-102, 58, 794]
+        'kopf-rettung-b': [-130, 18, 1024], 'kopf-elementar-b': [-102, 58, 794],
+        'kopf-ritter-s': [-124, 56, 1132], 'kopf-pirat-s': [-128, 46, 1037], 'kopf-samurai-s': [-130, 30, 1109], 'kopf-polizei-s': [-133, 60, 1287],
+        'kopf-rennwagen-s': [-122, 40, 885], 'kopf-tiefsee-s': [-133, 24, 1234], 'kopf-kaefer-s': [-123, 50, 1133], 'kopf-monster-s': [-120, 62, 996],
+        'kopf-musik-s': [-132, 48, 1010], 'kopf-dampf-s': [-128, 40, 1432], 'kopf-ritter-a': [-115, 42, 1003], 'kopf-pirat-a': [-130, 48, 1171],
+        'kopf-samurai-a': [-120, 50, 1098], 'kopf-polizei-a': [-133, 66, 1322], 'kopf-rennwagen-a': [-134, 74, 1367], 'kopf-tiefsee-a': [-116, 72, 1152],
+        'kopf-kaefer-a': [-112, 66, 1145], 'kopf-monster-a': [-113, 52, 1558], 'kopf-musik-a': [-134, 52, 1275], 'kopf-dampf-a': [-118, 42, 1352],
+        'kopf-ritter-b': [-130, 62, 1339], 'kopf-pirat-b': [-133, 54, 1160], 'kopf-samurai-b': [-121, 20, 1971], 'kopf-polizei-b': [-115, 50, 1580],
+        'kopf-rennwagen-b': [-125, 40, 1781], 'kopf-tiefsee-b': [-132, 48, 1577], 'kopf-kaefer-b': [-113, 62, 1532], 'kopf-monster-b': [-110, 56, 1561],
+        'kopf-musik-b': [-117, 50, 1161], 'kopf-dampf-b': [-134, 20, 1316]
     };
     var gemessen = {};
     function messen(svgText) {
@@ -466,8 +484,19 @@
             el.appendChild(LB.el('div', { class: 'ex-leer' }, '<span class="riesig">🎁</span><b>Extras findest du bei den Einsätzen!</b>'));
             return;
         }
+        /* oben waehlt man die Sorte, darunter steht nur sie (je 60 Stueck). Zuerst die mit etwas Neuem, sonst die vom letzten Mal */
+        var sorten = ARTEN.filter(function (a) { return (a.gruppe || 'extras') === gruppe; }), leiste;
+        function frischIn(a) { return VORRAT.filter(function (x) { return x.art === a.art && X.frisch[x.id] && X.besitz.indexOf(x.id) >= 0; }).length; }
+        if (!sorte[gruppe]) { sorte[gruppe] = (sorten.filter(frischIn)[0] || sorten.filter(function (a) { return a.art === zuletztSorte[gruppe]; })[0] || sorten[0]).art; }
+        leiste = LB.el('div', { class: 'ex-sorten', style: '--n:' + sorten.length });
+        sorten.forEach(function (a) {
+            var b = LB.el('button', { class: 'knopf' + (a.art === sorte[gruppe] ? ' an' : ''), 'data-sorte': a.art }, '<span class="ic">' + a.bild + '</span><span class="wort">' + a.n + '</span>' + (frischIn(a) ? '<span class="zahl">' + frischIn(a) + '</span>' : ''));
+            b.addEventListener('click', function () { sorte[gruppe] = zuletztSorte[gruppe] = a.art; LB.ton.spiel('klick'); el.scrollTop = 0; neuMalen(); });
+            leiste.appendChild(b);
+        });
+        el.appendChild(leiste);
         ARTEN.forEach(function (A) {
-            if ((A.gruppe || 'extras') !== gruppe) { return; }
+            if (A.art !== sorte[gruppe]) { return; }
             var alle = VORRAT.filter(function (x) { return x.art === A.art; }), zufall;
             var meine = alle.filter(function (x) { return X.besitz.indexOf(x.id) >= 0; });
             meine.sort(function (a, b) { return (X.frisch[b.id] ? 1 : 0) - (X.frisch[a.id] ? 1 : 0); });         /* Neues zuerst */
@@ -508,13 +537,13 @@
     }
     /* "Neu" bleibt an einem Extra, bis es angetippt wird – oder bis man es bei drei Besuchen in der Werkstatt gesehen hat.
        X.frisch[id] = 1 + Besuche; blick = in diesem Besuch schon gezaehlt */
-    var blick = {};
+    var blick = {}, sorte = {}, zuletztSorte = {};
     function inGruppe(g) { return VORRAT.filter(function (x) { return (artVon(x.art).gruppe || 'extras') === g; }); }
     function neuIn(g) { var X = E(); einloesen('hangar'); return inGruppe(g).filter(function (x) { return X.frisch[x.id] && X.besitz.indexOf(x.id) >= 0; }).length; }
     LB.an('schirm', function (d) {
         var X;
         if (d.name === 'werkstatt' || !LB.stand) { return; }
-        X = E(); blick = {};
+        X = E(); blick = {}; sorte = {};
         Object.keys(X.frisch).forEach(function (id) { if (X.frisch[id] > 3 || !EXTRA[id]) { delete X.frisch[id]; } });
     });
 
@@ -899,7 +928,7 @@
 
     LB.extras = {
         GRAMMATIK: { WER: WER, HABBAR: HABBAR, KOERPER: KOERPER, OHNE_EIN: OHNE_EIN, SCHWACH: SCHWACH },
-        dazu: dazu, nach: function (id) { return EXTRA[id] || null; }, neuIn: neuIn,
+        mehr: mehr, dazu: dazu, nach: function (id) { return EXTRA[id] || null; }, neuIn: neuIn,
         VORRAT: VORRAT, ARTEN: ARTEN, SEITEN: SEITEN, POSEN: POSEN, KOPF: KOPF,
         stand: E, hat: hat, gib: gib, naechstes: naechstes, trage: trage, hupen: hupen, bild: bild,
         fund: fund, seiteVon: function (id) { return SEITE_VON[id] || null; }, anzahl: anzahl, marke: albumMarke,

@@ -152,7 +152,7 @@
         id: 'rennen', art: 'spass', n: 'Robo-Rennen', bild: '🏁', braucht: 'fuesse-hightech-a',
         start: function (B) {
             var S = LB.stand, F = LB.spass.neu(B, { spiel: 'rennen', dauer: DAUER, ziel: ZIEL, tipp: 'Tippe links oder rechts!', zeichen: '🔩' });
-            var EFF = S.einstellungen.effekte !== false, meine = ((S.robot && S.robot.farben) || {}).c1;
+            var EFF = S.einstellungen.effekte !== false, meine = LB.robot.farbe(((S.robot && S.robot.farben) || {}).c1);
             var farben = ['#1e88e5', '#43a047', '#8e24aa', '#fb8c00'].filter(function (f) { return f !== meine; }), licht = ['#ffd23c', '#ff6bf0', '#7dff5a'];
             F.feld.innerHTML = '<canvas class="rn-welt"></canvas>' + [0, 1, 2].map(function (n) {
                 var cfg = LB.robot.standard(); cfg.farben = { c1: farben[n], c2: '#212936', c3: licht[n] };

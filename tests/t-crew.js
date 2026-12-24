@@ -273,23 +273,23 @@
             if (q('.vw')) { posen[st] = getComputedStyle(q('.vw')).getPropertyValue('--pose').trim() + '|' + getComputedStyle(q('.vw')).getPropertyValue('--aL').trim() + '|' + getComputedStyle(q('.vw')).getPropertyValue('--aR').trim(); }
         }
         ok = stile.filter(function (x) { return x !== 'hightech' && x !== 'ninja' && x !== 'dino'; }).every(function (x) { return titel[x] === String(R().STILE[x]).toUpperCase() + '-MODUS'; });
-        log('alle zehn Stile erreichbar: ' + S.crew.modi.length + ' Modi, ' + kap + ' Kapseln', ok && S.crew.modi.length === 10 && kap === 10);
+        log('alle zwanzig Stile erreichbar: ' + S.crew.modi.length + ' Modi, ' + kap + ' Kapseln', ok && S.crew.modi.length === 20 && kap === 20);
         S.robot = ganz('hightech'); LB.app.zeige('verwandlung', { stil: 'hightech', nochmal: true });
         posen.hightech = getComputedStyle(q('.vw')).getPropertyValue('--pose').trim() + '|' + getComputedStyle(q('.vw')).getPropertyValue('--aL').trim() + '|' + getComputedStyle(q('.vw')).getPropertyValue('--aR').trim();
-        log('zehn verschiedene Posen', stile.every(function (x) { return posen[x] && posen[x].length > 6; }) && stile.map(function (x) { return posen[x]; }).filter(function (x, j, l) { return l.indexOf(x) === j; }).length === 10);
+        log('zwanzig verschiedene Posen', stile.every(function (x) { return posen[x] && posen[x].length > 6; }) && stile.map(function (x) { return posen[x]; }).filter(function (x, j, l) { return l.indexOf(x) === j; }).length === 20);
         n = 0;
         for (i = 0; i < stile.length; i++) {
             S.zeigen = []; S.robot = ganz(stile[i], 'bas');
             LB.app.zeige('werkstatt'); await warte(40); klick(q('.werk .fertig')); await warte(60);
             if (LB.app.aktuell() !== 'hangar' || !q('.cw-modus')) { n++; }
         }
-        log('jeder Stil genau einmal: zweite Runde ohne Verwandlung, aber mit Abzeichen', n === 0 && kap === 10 && S.crew.modi.length === 10);
+        log('jeder Stil genau einmal: zweite Runde ohne Verwandlung, aber mit Abzeichen', n === 0 && kap === 20 && S.crew.modi.length === 20);
         /* Team-Bildschirm: gefundene Modi, noch einmal ansehen */
         S.crew.modi = ['hightech', 'ninja', 'dino']; S.robot = ganz('weltraum'); S.zeigen = [];
         LB.app.zeige('crew'); await warte(60);
-        log('Team-Bildschirm: "' + q('.cw-mzahl').textContent.trim() + '", drei Modi offen, sieben "?"', /3 von 10/.test(q('.cw-mzahl').textContent) && qa('.cw-chip.an').length === 3 && qa('.cw-chip:not(.an)').length === 7);
+        log('Team-Bildschirm: "' + q('.cw-mzahl').textContent.trim() + '", drei Modi offen, siebzehn "?"', /3 von 20/.test(q('.cw-mzahl').textContent) && qa('.cw-chip.an').length === 3 && qa('.cw-chip:not(.an)').length === 17);
         klick(q('.cw-chip[data-stil="dino"]')); await warte(60);
-        log('Modus antippen zeigt ihn noch einmal, ohne Kapsel', LB.app.aktuell() === 'verwandlung' && q('.vw-titel').textContent === 'DINO-MODUS' && kap === 10 && S.crew.modi.length === 3);
+        log('Modus antippen zeigt ihn noch einmal, ohne Kapsel', LB.app.aktuell() === 'verwandlung' && q('.vw-titel').textContent === 'DINO-MODUS' && kap === 20 && S.crew.modi.length === 3);
         log('… mit einem ganzen Dino-Roboter, seiner bleibt, wie er ist', qa('.vw-rob').length === 1 && CR.stilVon(CR.cfgFuer('dino')) === 'dino' && CR.stilVon(S.robot) === 'weltraum');
         klick(q('.vw-buehne')); klick(q('.vw [data-w]')); await warte(60);
         log('Weiter führt zurück zum Team', LB.app.aktuell() === 'crew');

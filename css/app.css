@@ -97,6 +97,9 @@ h1, h2, h3, p { margin: 0; }
 .farbreihe b { width: 100%; font: 700 20px var(--lese); }
 .farbe { width: 58px; height: 58px; border-radius: 50%; border: 4px solid #0a1020; box-shadow: 0 0 0 2px #56689c; }
 .farbe.an { box-shadow: 0 0 0 4px #fff, 0 0 16px #fff; }
+.farbziel { grid-column: 1 / -1; position: sticky; top: -4px; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 6px 0 8px; background: #0d1426; }
+.farbziel .knopf { min-height: 62px; padding: 6px 10px; flex-direction: row; gap: 10px; align-items: center; justify-content: center; } .farbziel .knopf .wort { font-size: 18px; }
+.farbziel .knopf i { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 3px solid #0a1020; box-shadow: 0 0 0 2px #dfe6f7; } .farbziel .knopf.an { border-color: var(--gelb); box-shadow: 0 0 0 3px var(--gelb); }
 
 /* ---------- Bauplan-Wahl und neues Teil ---------- */
 /* .wahl ist der Bildschirm "Was bauen wir?" / "Welcher Einsatz?" – nur direkt im Bildschirm, nicht jedes Element mit dieser Klasse */

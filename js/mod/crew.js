@@ -274,7 +274,7 @@
         }
         B.innerHTML = '<div class="cw-s' + (still ? ' cw-ruhig' : '') + (d.length > 10 ? ' cw-viele cw-voll' : (d.length > 5 ? ' cw-viele' : '')) + '"><div class="cw-oben"><button class="rund cw-raus" aria-label="Zurück">✕</button><h2>Team</h2></div>' +
             '<div class="cw-reihe">' + d.slice(0, halb).map(mit).join('') +
-            '<button class="cw-mit cw-ich" data-ich="1" style="--cf:' + LB.esc(S.robot.farben.c1 || '#e53935') + '"><span class="cw-fig">' + R().svg(S.robot, { klasse: 'rb-idle' }) +
+            '<button class="cw-mit cw-ich" data-ich="1" style="--cf:' + LB.esc(R().farbe(S.robot.farben.c1)) + '"><span class="cw-fig">' + R().svg(S.robot, { klasse: 'rb-idle' }) +
             '</span><span class="cw-name lesetext">' + LB.esc(S.robot.name || 'Ich') + '</span></button>' + d.slice(halb).map(mit).join('') + '</div>' +
             '<div class="cw-modi" style="--c3:' + LB.esc(S.robot.farben.c3 || '#29e6ff') + '"><div class="cw-mzahl lesetext lesetafel"><span class="ic">⚡</span> ' + modi.length + ' von ' + Object.keys(R().STILE).length + '</div>' +
             '<div class="cw-mliste">' + Object.keys(R().STILE).map(function (st) {

@@ -43,9 +43,9 @@
 @keyframes cw-wackel { from { transform: rotate(-11deg) translateY(-4%); } to { transform: rotate(11deg); } }
 .cw-modi { flex: none; display: flex; align-items: center; gap: 14px; padding: 6px 16px 16px; }
 .cw-mzahl { flex: none; white-space: nowrap; font-size: calc(30px * var(--lesefaktor)); padding: 6px 16px; }
-.cw-mliste { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.cw-chip { min-width: 0; min-height: 58px; padding: 4px 6px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center;
-    font: 700 22px var(--lese); background: #18223f; border: 3px dashed #3c4f85; color: #6278ad; }
+.cw-mliste { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+.cw-chip { min-width: 0; min-height: 46px; padding: 3px 4px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center;
+    font: 700 18px var(--lese); background: #18223f; border: 3px dashed #3c4f85; color: #6278ad; }
 .cw-chip.an { background: linear-gradient(#3a5196, #263868); border: 3px solid var(--c3, #29e6ff); color: #fff; box-shadow: 0 5px 0 #0a1020, 0 0 12px rgba(41, 230, 255, .35); }
 .cw-chip.an:active { transform: translateY(4px); box-shadow: 0 1px 0 #0a1020; }
 .cw-ruhig .rb-wink .rb-armR .rb-arm { animation: none; transform: rotate(140deg); }
@@ -111,6 +111,16 @@
 .vw-baustelle { --pose: scale(1.05);                               --aL: 22deg;  --aR: 170deg; --ko: 0deg; }      /* ein Arm ganz hoch: Kran */
 .vw-rettung   { --pose: translateY(-1%) scale(1.04);               --aL: 8deg;   --aR: 146deg; --ko: 4deg; }      /* Gruss */
 .vw-elementar { --pose: translateY(-3%) scale(1.08);               --aL: 114deg; --aR: 114deg; --ko: 0deg; }      /* Arme auf: Energie */
+.vw-ritter    { --pose: scale(1.07);                               --aL: 10deg;  --aR: 88deg;  --ko: 0deg; }      /* steht fest, eine Faust vor */
+.vw-pirat     { --pose: rotate(6deg) translateX(3%) scale(1.04);   --aL: 34deg;  --aR: 158deg; --ko: -7deg; }     /* Land in Sicht */
+.vw-samurai   { --pose: rotate(-4deg) translateY(1%) scale(1.05);  --aL: 78deg;  --aR: 24deg;  --ko: 4deg; }      /* tiefer Stand */
+.vw-polizei   { --pose: translateY(-1%) scale(1.04);               --aL: 90deg;  --aR: 150deg; --ko: 0deg; }      /* halt und los: Verkehr regeln */
+.vw-rennwagen { --pose: rotate(11deg) translateX(-4%) scale(1.04); --aL: 118deg; --aR: 48deg;  --ko: -6deg; }     /* legt sich in die Kurve */
+.vw-tiefsee   { --pose: translateY(-6%) rotate(-10deg);            --aL: 132deg; --aR: 44deg;  --ko: 7deg; }      /* taucht */
+.vw-kaefer    { --pose: rotate(-3deg) scale(1.08);                 --aL: 126deg; --aR: 126deg; --ko: 0deg; }      /* Fluegel auf */
+.vw-monster   { --pose: rotate(4deg) scale(1.12);                  --aL: 104deg; --aR: 104deg; --ko: -10deg; }    /* Buh! */
+.vw-musik     { --pose: rotate(-9deg) translateY(-2%) scale(1.04); --aL: 30deg;  --aR: 82deg;  --ko: 10deg; }     /* tanzt */
+.vw-dampf     { --pose: translateY(1%) scale(1.06);                --aL: 64deg;  --aR: 138deg; --ko: 3deg; }      /* zieht die Dampfpfeife */
 .vw-ende .vw-dunkel, .vw-ende .vw-titel, .vw-ende .vw-pose, .vw-ende .vw-halo, .vw-ende .vw-ring, .vw-ende .vw-knall, .vw-ende .vw-blitz, .vw-ende .vw-text, .vw-ende .vw-unten,
 .vw-ende .vw-rob * { animation: none !important; }
 
@@ -168,7 +178,7 @@
     .cw-reihe { flex-wrap: wrap; align-content: center; gap: 10px 4px; }
     .cw-mit, .cw-mit.cw-ich { height: 46%; flex: 0 1 31%; } .cw-mit.cw-kr { height: 30%; }
     .cw-mit.cw-ich { order: -1; }
-    .cw-modi { flex-direction: column; gap: 10px; } .cw-mliste { flex: none; width: 100%; }
+    .cw-modi { flex-direction: column; gap: 10px; } .cw-mliste { flex: none; width: 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .km { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "ort" "titel" "buehne" "neu" "text" "unten";
         background: radial-gradient(circle at 50% 46%, #2f55b8, #0d1426 74%); }
     .km .strahlen { left: 50%; top: 46%; }

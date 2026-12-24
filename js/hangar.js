@@ -130,7 +130,7 @@
 
     /* ---------- Werkstatt ---------- */
     LB.app.registriere('werkstatt', function (B) {
-        var S = LB.stand, platz = 'kopf', seite = 2 /* 0 links, 1 rechts, 2 beide */, modus = 'teile';
+        var farbZiel = 'c1', S = LB.stand, platz = 'kopf', seite = 2 /* 0 links, 1 rechts, 2 beide */, modus = 'teile';
         var ICON = { kopf: '🪖', visier: '👀', torso: '🛡️', kern: '💠', arme: '💪', haende: '🤲', schultern: '🔰', beine: '🦿', fuesse: '👟', ruecken: '🎒' };
         B.innerHTML =
             '<div class="werk">' +
@@ -193,13 +193,19 @@
             liste.innerHTML = s;
         }
         function malFarben() {
-            function reihe(titel, key, werte) {
+            var oben = liste.scrollTop;
+            function reihe(titel, werte) {
                 return '<div class="farbreihe"><b>' + titel + '</b>' + werte.map(function (f) {
-                    return '<button class="farbe' + (S.robot.farben[key] === f[0] ? ' an' : '') + '" data-key="' + key + '" data-wert="' + f[0] +
-                        '" style="background:' + f[0] + '" aria-label="' + f[1] + '"></button>';
+                    return '<button class="farbe' + (S.robot.farben[farbZiel] === f[0] ? ' an' : '') + '" data-key="' + farbZiel + '" data-wert="' + f[0] +
+                        '" style="background:' + (f[4] || f[0]) + '" aria-label="' + f[1] + '"></button>';
                 }).join('') + '</div>';
             }
-            liste.innerHTML = reihe('Farbe', 'c1', R().FARBEN) + reihe('Zweite Farbe', 'c2', R().FARBEN) + reihe('Licht', 'c3', R().LICHT);
+            function gruppe(g) { return R().FARBEN.filter(function (f) { return f[2] === g; }); }
+            liste.innerHTML = '<div class="farbziel">' + [['c1', 'Farbe'], ['c2', 'Zweite Farbe'], ['c3', 'Licht']].map(function (z) {
+                var w = S.robot.farben[z[0]], f = R().FARBEN.filter(function (x) { return x[0] === w; })[0];
+                return '<button class="knopf' + (farbZiel === z[0] ? ' an' : '') + '" data-ziel="' + z[0] + '"><i style="background:' + ((f && f[4]) || R().farbe(w)) + '"></i><span class="wort">' + z[1] + '</span></button>';
+            }).join('') + '</div>' + (farbZiel === 'c3' ? reihe('Licht', R().LICHT) : reihe('Farben', gruppe('farbe')) + reihe('Metallic', gruppe('metall')) + reihe('Zauberfarben', gruppe('zauber')));
+            liste.scrollTop = oben;
         }
         function alles() { malRobot(); malReiter(); malListe(); }
 
@@ -228,6 +234,7 @@
                 LB.fx.funkenAn(ziel || fig, ['✨', '⚡', '🔩'], 8);
                 return;
             }
+            if (k.dataset.ziel && k.closest('.farbziel')) { farbZiel = k.dataset.ziel; LB.ton.spiel('klick'); liste.scrollTop = 0; return malListe(); }
             if (k.dataset.key) {
                 S.robot.farben[k.dataset.key] = k.dataset.wert;
                 LB.speicher.ereignis('farbe', { was: k.dataset.key, wert: k.dataset.wert });

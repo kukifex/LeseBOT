@@ -122,6 +122,7 @@
         }]
     ];
 
+    HINTER = HINTER.concat(LB.hinterListe({ n: n, z: z, r: r, c: c, p: p, sterne: sterne, himmel: himmel, WOLKE: WOLKE, STERN: STERN, B7: B7 }));       /* js/mod/mehr-hinter.js */
     /* die zehn Gebiete von Kapitel 2 und 3: ihre Kulisse als Belohnung (fernwelt.js) */
     LB.fernwelt.GEBIETE.forEach(function (g, i) { HINTER.push([g.id, g.n, function () { return LB.fernwelt.svg(g.id).replace(/^<svg[^>]*>|<\/svg>$/g, ''); }, { z: ['gebiet', 6 + i] }]); });
 
@@ -131,7 +132,7 @@
         ['karate', 'Karate', '🥋', 1900, 'bumm'], ['kopfstand', 'Kopfstand', '🙃', 2600, 'greifer', { z: ['album', 10] }], ['robotanz', 'Robo-Tanz', '🤖', 2800, 'akku'], ['hampel', 'Hampelmann', '⭐', 2400, 'ziel'],
         ['wackel', 'Wackel-Po', '🦆', 2200, 'troete'], ['ninja', 'Ninja-Trick', '🥷', 2400, 'puff', { z: ['teile', 5] }], ['stampf', 'Stampfer', '🦶', 2200, 'bumm'], ['gummi', 'Gummi-Robo', '🎈', 2000, 'ziel'],
         ['propeller', 'Propeller', '🚁', 2600, 'turbo', { z: ['momente', 1000] }]
-    ];
+    ].concat(LB.trickListe);        /* js/mod/mehr-tricks.js, css/s-tricks.css */
 
     /* ---------- Erfolge: was wird gezaehlt? ---------- */
     var ZIEL = {
@@ -152,6 +153,25 @@
     X.dazu({ art: 'effekt', n: 'Effekte', bild: '✨', an: 'Einschalten', gruppe: 'show' }, EFFEKTE.map(function (e) { return { id: 'effekt-' + e[0], n: e[1], hinten: e[2], vorn: e[3], ziel: e[4] && e[4].z }; }));
     X.dazu({ art: 'hintergrund', n: 'Hintergründe', bild: '🌄', an: 'Aufhängen', gruppe: 'show' }, HINTER.map(function (h) { return { id: 'hinter-' + h[0], n: h[1], szene: h[2], ziel: h[3] && h[3].z }; }));
     function extra(id) { return X.nach(id); }
+
+    /* Ziele fuer alles, was oben noch keins hat: je Sorte bekommt ein Teil der Stuecke eins, die leichten Ziele sind ueber alle Sorten verteilt.
+       Der Rest (ohne Ziel) kommt weiter als Ueberraschung. Feste Verteilung: neue Stuecke immer HINTEN an die Listen, sonst wandern Ziele. */
+    (function () {
+        var STUFEN = {
+            runden: [2, 4, 5, 8, 12, 14, 18, 22, 28, 32, 38, 42, 48, 55, 65, 70, 80, 90, 95, 110, 120, 135, 145, 160, 170, 180, 190, 200, 220],
+            momente: [10, 20, 40, 60, 80, 120, 140, 180, 200, 220, 280, 320, 380, 420, 460, 550, 600, 650, 700, 800, 850, 900, 1100, 1200, 1300, 1400, 1600, 1800, 2000],
+            teile: [1, 2, 4, 6, 7, 9, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23, 24, 26, 28, 30, 32, 34, 37, 40, 43, 46, 50, 55],
+            album: [2, 4, 7, 12, 17, 23, 26, 33, 36, 43, 46, 53, 56, 60, 65, 70, 80, 85, 90, 95, 105, 110, 115, 120, 130, 140, 150, 165, 180]
+        }, WIE = { hut: 20, jubel: 18, bewegung: 18, sticker: 20, hintergrund: 18, hupe: 18 }, arten = Object.keys(WIE), sorten = Object.keys(STUFEN), listen = {}, i = 0, k = 0, x, art;
+        arten.forEach(function (a) {       /* gleichmaessig verteilt aus den Stuecken ohne Ziel */
+            var frei = X.VORRAT.filter(function (y) { return y.art === a && !y.ziel; }), m = WIE[a];
+            listen[a] = frei.length <= m ? [] : frei.filter(function (y, j) { return Math.floor(j * m / frei.length) !== Math.floor((j - 1) * m / frei.length); });
+        });
+        while (arten.some(function (a) { return listen[a].length; })) {
+            art = arten[k % arten.length]; k += 1; x = listen[art].shift();
+            if (x) { x.ziel = [sorten[i % 4], STUFEN[sorten[i % 4]][Math.floor(i / 4)]]; if (!x.ziel[1]) { delete x.ziel; } i += 1; }
+        }
+    })();
 
     /* ---------- Effekt am Roboter ---------- */
     LB.robot.ueber(function (cfg) {

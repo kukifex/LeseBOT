@@ -11,6 +11,7 @@
 .rb .y { fill: #ffc531; }                            /* Warngelb */
 .rb .r { fill: #ff5a3c; }                            /* Glut */
 .rb .e { fill: #8a5a3c; }                            /* Erde, Horn */
+.rb .u { fill: #46ad4f; }                            /* Gruen (Pflanzen) */
 .rb .t { fill: #bfe9ff; fill-opacity: .55; }         /* Glas */
 .rb .l { fill: none; stroke: var(--c3, #29e6ff); stroke-width: 4; }   /* Leuchtlinie */
 .rb .k { fill: none; }                               /* nur Umriss */

@@ -17,6 +17,7 @@
     function X() { return LB.extras.stand(); }
     function klick(el) { if (el) { el.dispatchEvent(new MouseEvent('click', { bubbles: true })); } return !!el; }
     function buehne() { return document.getElementById('buehne'); }
+    function sorte(art) { klick(LB.q('.ex-sorten [data-sorte="' + art + '"]')); return LB.qa('.wk-liste button.ex-karte').length; }
     function reiter(wort) { return LB.qa('.wk-reiter .reiter').filter(function (r) { return r.textContent.indexOf(wort) >= 0; })[0]; }
     function lies(id) {       /* ein geloester Lesemoment ueber den echten Weg (lernen.js) */
         var w = LB.inhalt.WOERTER.filter(function (x) { return x.id === id; })[0];
@@ -156,7 +157,7 @@
                 z[x.art] = (z[x.art] || 0) + 1;
                 if (x.svg) {
                     if (/fill=|stroke=|style=|<text|<image|url\(/.test(x.svg)) { schlecht.push(x.id + ' Attribut'); }
-                    (x.svg.match(/class="([^"]*)"/g) || []).join(' ').replace(/class=|"/g, '').split(/\s+/).forEach(function (k) { if (k && 'abgmdwyretlkshn'.indexOf(k) < 0) { schlecht.push(x.id + ' Klasse ' + k); } });
+                    (x.svg.match(/class="([^"]*)"/g) || []).join(' ').replace(/class=|"/g, '').split(/\s+/).forEach(function (k) { if (k && 'abgmdwyretlkshnu'.indexOf(k) < 0) { schlecht.push(x.id + ' Klasse ' + k); } });
                 }
             });
             pruef('Vorrat: ' + V.length + ' Extras (Hüte ' + z.hut + ', Aufkleber ' + z.sticker + ', Hupen ' + z.hupe + ', Jubel ' + z.jubel + ')', V.length >= 40 && z.hut >= 16 && z.sticker >= 12 && z.hupe >= 6 && z.jubel >= 6);
@@ -251,9 +252,12 @@
             LB.app.zeige('hangar');
             var k = LB.qa('.hg-klein .knopf'), alb = k.filter(function (b) { return b.textContent.indexOf('Album') >= 0; })[0];
             pruef('Hangar: Knopf Album mit Marke 3', alb && LB.q('.neu', alb) && LB.q('.neu', alb).textContent === '3', alb ? alb.textContent : 'kein Knopf');
-            pruef('Hangar: Zeigen da, Hupe noch nicht', k.some(function (b) { return b.textContent.indexOf('Zeigen') >= 0; }) && !k.some(function (b) { return b.textContent.indexOf('Hupe') >= 0; }), k.map(function (b) { return b.textContent; }).join('|'));
+            pruef('Hangar: Zeigen da, Hupe erst mit einer Hupe', k.some(function (b) { return b.textContent.indexOf('Zeigen') >= 0; }) && !!X().hupe === k.some(function (b) { return b.textContent.indexOf('Hupe') >= 0; }), k.map(function (b) { return b.textContent; }).join('|'));
         });
+        var echtErreicht = LB.show.erreicht;
         schritt('Runde', function () {
+            LB.show.erreicht = function () { return false; };      /* Ziele prueft t-show; hier geht es um die Ueberraschungen */
+            X().besitz = []; X().zeig = []; X().frisch = {};
             var vorher = LB.robot.svg(S.robot), id, karte, name;
             LB.melde('runde', { spiel: 'kran', n: 5, selbst: 5 });
             pruef('fertige Runde gibt genau ein Extra', X().besitz.length === 1 && X().zeig.length === 1, X().besitz.join(','));
@@ -297,15 +301,15 @@
             LB.app.zeige('werkstatt');
             pruef('Werkstatt: Reiter Extras und Merken', !!reiter('Extras') && !!reiter('Merken'));
             klick(reiter('Extras'));
-            pruef('Reiter Extras zeigt 3 eigene Karten', LB.qa('.wk-liste button.ex-karte').length === 3, LB.qa('.wk-liste button.ex-karte').length);
+            var n = ['hut', 'sticker', 'hupe', 'jubel'].reduce(function (s, a) { sorte(a); return s + LB.qa('.wk-liste [data-extra]').length; }, 0); pruef('Reiter Extras zeigt alle eigenen Karten', n === X().besitz.filter(function (id) { return /^(hut|sticker|hupe|jubel)-/.test(id); }).length && n >= 3, n);
             pruef('Robot in der Werkstatt trägt den Hut', !!LB.q('.wk-fig .ex-hut'));
-            klick(LB.q('.wk-liste .ex-k-hut'));
+            sorte('hut'); klick(LB.q('.wk-liste .ex-k-hut'));
             pruef('Tipp auf den getragenen Hut legt ihn ab', X().hut === null && !LB.q('.wk-fig .ex-hut'), X().hut);
             klick(LB.q('.wk-liste .ex-k-hut'));
             pruef('zweiter Tipp setzt ihn wieder auf', X().hut === hut && !!LB.q('.wk-fig .ex-hut') && LB.q('.wk-liste .ex-k-hut').classList.contains('an'), X().hut);
-            klick(LB.q('.wk-liste .ex-k-sticker'));
+            sorte('sticker'); klick(LB.q('.wk-liste .ex-k-sticker'));
             pruef('Aufkleber klebt am Roboter', X().sticker === 'sticker-blitz' && !!LB.q('.wk-fig .ex-sticker'), X().sticker);
-            karte = LB.q('.wk-liste .ex-k-hupe'); klick(karte);
+            sorte('hupe'); karte = LB.q('.wk-liste .ex-k-hupe'); klick(karte);
             pruef('Hupe antippen: bleibt meine Hupe', X().hupe === X().besitz[1], X().hupe);
             ziele(LB.q('.wk-liste'), 'Reiter Extras'); worte('Reiter Extras');
         });
@@ -424,18 +428,19 @@
             LB.app.zeige('hangar');
         });
         schritt('ganzer Vorrat', function () {
+            LB.show.erreicht = echtErreicht;
             var n = 0, V = LB.extras.VORRAT.length, merk = {}, doppelt = 0;
-            S.zaehler.leseRunden = 150; S.zaehler.lesemomente = 1500; S.teileGebaut = 35; S.teilRunde = 0; S.kampagne = { gebiet: 15, mission: 0 }; LB.inhalt.WOERTER.slice(0, 130).forEach(function (w) { X().album[w.id] = X().album[w.id] || { n: 1, erst: 1 }; });       /* alle Erfolge erreicht */
-            while (LB.extras.naechstes() && n < 200) { LB.melde('runde', { spiel: 'kran', n: 5, selbst: 5 }); n++; }
+            S.zaehler.leseRunden = 230; S.zaehler.lesemomente = 2100; S.teileGebaut = 60; S.teilRunde = 0; S.kampagne = { gebiet: 15, mission: 0 }; LB.inhalt.WOERTER.slice(0, 190).forEach(function (w) { X().album[w.id] = X().album[w.id] || { n: 1, erst: 1 }; });       /* alle Erfolge erreicht */
+            while (LB.extras.naechstes() && n < 900) { LB.melde('runde', { spiel: 'kran', n: 5, selbst: 5 }); n++; }
             X().besitz.forEach(function (id) { if (merk[id]) { doppelt++; } merk[id] = 1; });
             pruef('nach ' + V + ' Runden ist alles da, nichts doppelt', X().besitz.length === V && !doppelt, X().besitz.length + ' / ' + doppelt);
             LB.melde('runde', { spiel: 'kran', n: 5, selbst: 5 });
             pruef('danach kommt nichts mehr (kein Fehler)', X().besitz.length === V);
             X().zeig = [];
             LB.app.zeige('werkstatt'); klick(reiter('Extras'));
-            n = LB.qa('.wk-liste button.ex-karte').length; klick(reiter('Show')); n += LB.qa('.wk-liste button.ex-karte').length;
-            pruef('Reiter Extras und Show zeigen zusammen alle ' + V + ' Karten', n === V && !LB.q('.wk-liste .ex-offen') && !LB.q('.wk-liste .ex-ziel'), n); klick(reiter('Extras'));
-            klick(LB.qa('.wk-liste .ex-k-jubel')[0]);
+            n = ['hut', 'sticker', 'hupe', 'jubel'].map(sorte); klick(reiter('Show')); n = n.concat(['bewegung', 'effekt', 'hintergrund'].map(sorte));
+            pruef('Reiter Extras und Show zeigen je Sorte 60 Karten', n.join() === '60,60,60,60,60,60,60' && !LB.q('.wk-liste .ex-offen') && !LB.q('.wk-liste .ex-ziel'), n); klick(reiter('Extras'));
+            sorte('jubel'); klick(LB.qa('.wk-liste .ex-k-jubel')[0]);
             pruef('Jubel gewählt: Konfetti in seinen Farben', !!X().jubel);
             LB.app.zeige('hangar');
         });

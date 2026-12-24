@@ -27,6 +27,7 @@
 .ef-schlag { animation: ef-schlag .85s ease-in-out infinite alternate; } @keyframes ef-schlag { from { transform: rotate(-7deg) scaleX(1); } to { transform: rotate(9deg) scaleX(.8); } }
 .ef-wirbel { animation: ef-wirbel .75s ease-in-out infinite alternate; } @keyframes ef-wirbel { from { transform: translateX(-24px) rotate(-3deg); } to { transform: translateX(24px) rotate(3deg); } }
 .ef-zittern { animation: ef-zittern .38s steps(2) infinite; } @keyframes ef-zittern { 0% { transform: translateY(-9px) scaleY(1); } 50% { transform: translateY(9px) scaleY(-1); } 100% { transform: translateY(-9px) scaleY(1); } }
+.ef-aus { animation: ef-aus 2.8s ease-out infinite; } @keyframes ef-aus { 0% { transform: scale(.35); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(2.1); opacity: 0; } }
 .ef-lid { animation: ef-lid 3.6s linear infinite; } @keyframes ef-lid { 0%, 88%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.06); } }
 .ef-hoch { animation: ef-hoch 3.4s cubic-bezier(.5, 0, .8, 1) infinite; } @keyframes ef-hoch { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(-640px); opacity: 0; } }
 .ef-dreh { animation: ef-dreh 9s linear infinite; } .ef-langsam { animation-duration: 40s; } .ef-schnell { animation-duration: .8s; } .ef-rueck { animation-direction: reverse; } @keyframes ef-dreh { to { transform: rotate(1turn); } }
@@ -68,8 +69,14 @@ svg.hi { display: block; width: 100%; height: 100%; }
 .ex-balken { width: 92%; height: 12px; border-radius: 6px; background: #10183a; border: 2px solid #7f92cf; overflow: hidden; } .ex-balken i { display: block; height: 100%; background: linear-gradient(90deg, var(--gelb), var(--orange)); }
 .ex-stand { font: 700 15px var(--spiel); }
 
+/* ---------- Auswahl der Sorte in "Extras" und "Show" ---------- */
+.ex-sorten { grid-column: 1 / -1; position: sticky; top: -4px; z-index: 3; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; padding: 6px 0 10px; background: #0d1426; }
+.ex-sorten .knopf { position: relative; min-height: 66px; padding: 4px; gap: 2px; align-items: center; justify-content: center; } .ex-sorten .knopf .ic { font-size: 24px; } .ex-sorten .knopf .wort { font-size: 17px; }
+.ex-sorten .knopf.an { border-color: var(--gelb); box-shadow: 0 0 0 3px var(--gelb); }
+.ex-hi { content-visibility: auto; contain-intrinsic-size: auto 110px; } .wk-liste .karte > svg { content-visibility: auto; contain-intrinsic-size: auto 110px; }
+
 /* ---------- Neues in der Werkstatt ---------- */
-.reiter .zahl { position: absolute; right: -3px; top: -6px; min-width: 24px; height: 24px; padding: 0 6px; display: grid; place-items: center; border-radius: 12px; background: var(--rot); color: #fff; border: 2px solid #fff; font: 700 14px var(--spiel); z-index: 2; animation: sh-puls 1.1s ease-in-out infinite alternate; }
+:is(.reiter, .ex-sorten .knopf) > .zahl { position: absolute; right: -3px; top: -6px; min-width: 24px; height: 24px; padding: 0 6px; display: grid; place-items: center; border-radius: 12px; background: var(--rot); color: #fff; border: 2px solid #fff; font: 700 14px var(--spiel); z-index: 2; animation: sh-puls 1.1s ease-in-out infinite alternate; }
 .reiter.hatneu:not(.an) { border-color: var(--gelb); box-shadow: 0 0 14px rgba(255, 197, 49, .75); }
 @keyframes sh-puls { to { transform: scale(1.18); } }
 .karte.frisch { border-color: var(--gelb); box-shadow: 0 0 0 4px var(--gelb), 0 0 24px var(--gelb); animation: sh-glanz 1.2s ease-in-out infinite alternate; } @keyframes sh-glanz { to { box-shadow: 0 0 0 4px #fff, 0 0 34px var(--gelb); } }

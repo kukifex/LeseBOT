@@ -1,10 +1,10 @@
 /* Service Worker: legt alle Dateien der App auf dem Geraet ab, damit sie ohne Internet laeuft.
    Bei jeder neuen Fassung VERSION hochzaehlen (gleich wie LB.VERSION in js/kern.js) – sonst bleibt das iPad auf dem alten Stand. */
-var VERSION = '0.7.1';
+var VERSION = '0.8.0';
 var CACHE = 'lesebot-' + VERSION;
 /* Pikos Stimme liegt in einem eigenen Speicher: die Dateinamen tragen eine Pruefsumme, eine neue Fassung der App laedt sie also nicht noch einmal */
 var STIMME = 'lesebot-stimme';
-var STIMMEN = ['stimme/s0-31e53ab5.bin', 'stimme/s1-55952c3b.bin', 'stimme/s10-7b33d0cc.bin', 'stimme/s11-9442e290.bin', 'stimme/s12-a3f8347d.bin', 'stimme/s13-3a5392e4.bin', 'stimme/s14-e3a13c18.bin', 'stimme/s2-6418965b.bin', 'stimme/s3-0219c906.bin', 'stimme/s4-ccdd64ea.bin', 'stimme/s5-16121e93.bin', 'stimme/s6-7b51c0d2.bin', 'stimme/s7-9b5cc2fc.bin', 'stimme/s8-2e8e0f0d.bin', 'stimme/s9-fdd6cfae.bin'];
+var STIMMEN = ['stimme/s0-31e53ab5.bin', 'stimme/s1-1790c0f1.bin', 'stimme/s10-7b33d0cc.bin', 'stimme/s11-9442e290.bin', 'stimme/s12-a3f8347d.bin', 'stimme/s13-3a5392e4.bin', 'stimme/s14-e3a13c18.bin', 'stimme/s2-166aedd5.bin', 'stimme/s3-30784bcd.bin', 'stimme/s4-cbdbe108.bin', 'stimme/s5-c01943d4.bin', 'stimme/s6-cf51c1df.bin', 'stimme/s7-cf9ece4c.bin', 'stimme/s8-4a4ae9ee.bin', 'stimme/s9-fdd6cfae.bin'];
 var DATEIEN = [
     './',
     'css/app.css',
@@ -45,6 +45,7 @@ var DATEIEN = [
     'css/s-teppich.css',
     'css/s-terminal.css',
     'css/s-tor.css',
+    'css/s-tricks.css',
     'css/s-turm.css',
     'css/s-vorlesen.css',
     'css/s-welt.css',
@@ -80,6 +81,11 @@ var DATEIEN = [
     'js/mod/desktop.js',
     'js/mod/effekte.js',
     'js/mod/intro.js',
+    'js/mod/mehr-hinter.js',
+    'js/mod/mehr-huete.js',
+    'js/mod/mehr-klang.js',
+    'js/mod/mehr-sticker.js',
+    'js/mod/mehr-tricks.js',
     'js/mod/musik.js',
     'js/mod/saison.js',
     'js/mod/satz.js',
@@ -127,15 +133,25 @@ var DATEIEN = [
     'js/spiele/zettel.js',
     'js/statistik.js',
     'js/teile/arme.js',
+    'js/teile/arme2.js',
     'js/teile/beine.js',
+    'js/teile/beine2.js',
     'js/teile/fuesse.js',
+    'js/teile/fuesse2.js',
     'js/teile/haende.js',
+    'js/teile/haende2.js',
     'js/teile/kern.js',
+    'js/teile/kern2.js',
     'js/teile/kopf.js',
+    'js/teile/kopf2.js',
     'js/teile/ruecken.js',
+    'js/teile/ruecken2.js',
     'js/teile/schultern.js',
+    'js/teile/schultern2.js',
     'js/teile/torso.js',
+    'js/teile/torso2.js',
     'js/teile/visier.js',
+    'js/teile/visier2.js',
     'js/ton.js',
     'manifest.webmanifest',
     'stimme/index.js'
