@@ -339,14 +339,16 @@
         LB.speicher.sichern();
         return true;
     }
-    /* Welches Extra kommt als naechstes? Zuerst ein erreichter Erfolg (x.ziel), dann von jeder Sorte eines, dann bunt gemischt.
-       Was ein Ziel hat, kommt nie per Zufall. Fester Vorrat, keine Stufen. */
+    /* Erfolge einloesen: jedes Extra, dessen Ziel erreicht ist, gehoert ihm SOFORT – alle auf einmal, nicht eins je Runde (sonst steht ein
+       voller Balken noch grau da). Laeuft am Ende jeder Runde und immer, wenn Hangar oder Werkstatt nach Neuem fragen (neuIn, malExtras). */
+    function einloesen(woher) {
+        var X = E();
+        return VORRAT.filter(function (x) { return x.ziel && X.besitz.indexOf(x.id) < 0 && LB.show.erreicht(x) && gib(x.id, woher || 'ziel'); }).map(function (x) { return x.id; });
+    }
+    /* Welche Ueberraschung kommt als naechstes? Von jeder Sorte eines, dann bunt gemischt. Was ein Ziel hat, kommt nie per Zufall. Fester Vorrat, keine Stufen. */
     var FOLGE = ['hut', 'bewegung', 'effekt', 'hintergrund', 'hupe', 'sticker', 'jubel'];
     function naechstes() {
-        var X = E(), frei = VORRAT.filter(function (x) { return X.besitz.indexOf(x.id) < 0; }), erfolg, art, arten;
-        erfolg = frei.filter(function (x) { return x.ziel && LB.show.erreicht(x); })[0];
-        if (erfolg) { return erfolg.id; }
-        frei = frei.filter(function (x) { return !x.ziel; });
+        var X = E(), frei = VORRAT.filter(function (x) { return !x.ziel && X.besitz.indexOf(x.id) < 0; }), art, arten;
         if (!frei.length) { return null; }
         arten = FOLGE.filter(function (a) { return frei.some(function (x) { return x.art === a; }); });
         art = arten.filter(function (a) { return !X.besitz.some(function (id) { return EXTRA[id].art === a; }); })[0] || LB.wahl(arten);
@@ -394,22 +396,24 @@
     LB.fx.funken = function (x, y, zeichen, n) { var j = jubel(); return altFunken(x, y, zeichen || (j ? j.zeichen : null), n); };
     LB.fx.funkenAn = function (el, zeichen, n) { var j = jubel(); return altFunkenAn(el, zeichen || (j ? j.zeichen : null), n); };
 
-    /* Nach jeder fertigen Lese-Runde genau eine neue Sache: gab es kein neues Teil, dann ein Extra, das noch fehlt */
+    /* Nach jeder fertigen Lese-Runde: alle erreichten Erfolge; gab es weder die noch ein neues Teil, dann eine Ueberraschung, die noch fehlt */
     LB.an('runde', function (d) {
-        var id = LB.belohnung.teilDran() ? null : naechstes();
-        if (id && gib(id, d && d.spiel ? d.spiel : 'runde')) { E().zeig.push(id); LB.speicher.sichern(); }
+        var wo = d && d.spiel ? d.spiel : 'runde', neu = einloesen(wo), id = neu.length || LB.belohnung.teilDran() ? null : naechstes();
+        if (id && gib(id, wo)) { neu.push(id); }
+        if (neu.length) { E().zeig = E().zeig.concat(neu); LB.speicher.sichern(); }
     });
     /* Das neue Extra steht als Karte auf dem Abschluss-Bildschirm der Runde (spiele.js): Tippen setzt es gleich auf,
        klebt es an oder waehlt es; noch ein Tipp legt Hut, Aufkleber oder Jubel wieder ab. Kein eigener Bildschirm mehr dazwischen. */
+    /* Sind es mehrere (Erfolge), zeigt die Karte das letzte und dazu die Zahl der uebrigen */
     LB.app.abschlussKarte(function () {
-        var X = E(), id, x;
+        var X = E(), id, x, mehr;
         X.zeig = X.zeig.filter(function (y) { return !!EXTRA[y]; });
         if (!X.zeig.length) { return null; }
-        id = X.zeig[X.zeig.length - 1]; x = EXTRA[id];
+        id = X.zeig[X.zeig.length - 1]; x = EXTRA[id]; mehr = X.zeig.length - 1;
         X.zeig = []; LB.speicher.sichern();        /* hiermit vorgestellt; aeltere stehen mit "Neu" im Werkstatt-Reiter Extras */
         return {
             rang: 50,
-            html: '<span class="eg-bild ex-eg-' + x.art + '">' + bild(x) + '</span><span class="wort">' + LB.esc(x.n) + '</span><span class="neu">' + (x.ziel ? '🏆 Erfolg' : 'Extra') + '</span>',
+            html: '<span class="eg-bild ex-eg-' + x.art + '">' + bild(x) + '</span><span class="wort">' + LB.esc(x.n) + '</span><span class="neu">' + (x.ziel ? '🏆 Erfolg' : 'Extra') + '</span>' + (mehr ? '<span class="ex-mehr">und ' + mehr + ' mehr</span>' : ''),
             klick: function (el) {
                 var an = el.classList.contains('an');
                 /* der Rahmen zeichnet den Roboter nach dem Tippen neu: erst danach vormachen */
@@ -456,6 +460,7 @@
     /* ---------- Werkstatt: Reiter "Extras" ---------- */
     function malExtras(el, neuMalen) {
         var X = E(), gruppe = this.id;
+        einloesen('werkstatt');
         el.innerHTML = '';
         if (gruppe === 'extras' && !inGruppe(gruppe).some(function (x) { return X.besitz.indexOf(x.id) >= 0; })) {
             el.appendChild(LB.el('div', { class: 'ex-leer' }, '<span class="riesig">🎁</span><b>Extras findest du bei den Einsätzen!</b>'));
@@ -489,11 +494,13 @@
             if (zufall) {
                 el.appendChild(LB.el('div', { class: 'karte ex-karte ex-offen' }, '<span class="ex-emoji">🎁</span><span class="wort">noch ' + zufall + '</span>'));
             }
-            /* Erfolge: was es wofuer gibt und wie weit es ist */
-            alle.filter(function (x) { return x.ziel && X.besitz.indexOf(x.id) < 0; }).forEach(function (x) {
+            /* Erfolge: was es wofuer gibt und wie weit es ist; was am naechsten dran ist, steht vorn */
+            alle.filter(function (x) { return x.ziel && X.besitz.indexOf(x.id) < 0; }).map(function (x, i) { var f = LB.show.fort(x); return { x: x, i: i, w: f.ist / f.soll, r: f.soll - f.ist }; })
+                .sort(function (a, b) { return b.w - a.w || a.r - b.r || a.i - b.i; }).forEach(function (o) {
+                var x = o.x;
                 var f = LB.show.fort(x), k = LB.el('button', { class: 'karte ex-karte ex-ziel ex-k-' + A.art, 'aria-label': x.n, 'data-ziel': x.id },
                     bild(x) + '<span class="ex-stand">' + f.bild + ' ' + f.ist + ' / ' + f.soll + '</span><span class="ex-balken"><i style="width:' + Math.round(100 * f.ist / f.soll) + '%"></i></span>');
-                k.addEventListener('click', function () { LB.ton.spiel('ziel'); LB.fx.ruettel(k); if (LB.show.erreicht(x)) { LB.fx.sag('Geschafft! Nach dem nächsten Einsatz ist es da!', { dauer: 2600 }); } else { LB.fx.sag(LB.show.hinweis(x), { dauer: 2600, sprich: false }); LB.ton.sprich(LB.show.gesprochen(x)); } });
+                k.addEventListener('click', function () { LB.ton.spiel('ziel'); LB.fx.ruettel(k); if (LB.show.erreicht(x)) { return neuMalen(); } LB.fx.sag(LB.show.hinweis(x), { dauer: 2600, sprich: false }); LB.ton.sprich(LB.show.gesprochen(x)); });
                 el.appendChild(k);
             });
         });
@@ -503,7 +510,7 @@
        X.frisch[id] = 1 + Besuche; blick = in diesem Besuch schon gezaehlt */
     var blick = {};
     function inGruppe(g) { return VORRAT.filter(function (x) { return (artVon(x.art).gruppe || 'extras') === g; }); }
-    function neuIn(g) { var X = E(); return inGruppe(g).filter(function (x) { return X.frisch[x.id] && X.besitz.indexOf(x.id) >= 0; }).length; }
+    function neuIn(g) { var X = E(); einloesen('hangar'); return inGruppe(g).filter(function (x) { return X.frisch[x.id] && X.besitz.indexOf(x.id) >= 0; }).length; }
     LB.an('schirm', function (d) {
         var X;
         if (d.name === 'werkstatt' || !LB.stand) { return; }

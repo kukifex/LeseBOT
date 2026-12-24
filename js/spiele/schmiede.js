@@ -78,8 +78,9 @@
         return LB.misch(aus);
     }
 
+    function huch(w) { return 'Huch, ' + (w.art === 'die' ? 'eine ' : 'ein ') + w.text + '!'; }        /* jeder dieser Saetze hat seine Aufnahme (tests/korpus.js) */
     LB.spiele.reg({
-        id: 'schmiede', art: 'lesen', n: 'Silben-Schmiede', bild: '🔨', ab: 1,
+        id: 'schmiede', test: { huch: huch }, art: 'lesen', n: 'Silben-Schmiede', bild: '🔨', ab: 1,
         bereit: function () { return vorrat().length >= MIN; },
         start: function (B) {
             var liste = spielVorrat();
@@ -197,7 +198,7 @@
                 /* daneben: Rauch und eine Panne. Ist zufaellig ein anderes Ding entstanden, sagt Piko, was es ist. */
                 rauch.classList.remove('puff'); void rauch.offsetWidth; rauch.classList.add('puff');
                 anderes = LB.inhalt.woerter(LB.lernen.bekannt()).filter(function (w) { return w.text === text; })[0];
-                hilfe = R.fehl(a, tisch, anderes ? 'Huch, ' + (anderes.art === 'die' ? 'eine ' : 'ein ') + anderes.text + '!' : null);
+                hilfe = R.fehl(a, tisch, anderes ? huch(anderes) : null);
                 krakel.classList.add('lacht');
                 R.spaeter(function () {
                     LB.qa('.sm-block', slots).forEach(zurueck);

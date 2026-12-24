@@ -12,8 +12,23 @@
             if (!A) { return null; }
             try { ctx = new A(); } catch (e) { return null; }
         }
-        if (ctx.state === 'suspended') { ctx.resume(); }
+        wecke(ctx);
         return ctx;
+    }
+    /* Das iPad haelt den Ton nicht nur an ('suspended'), es unterbricht ihn auch ('interrupted': Sperre, Anruf, Siri, Hinweis eines anderen Programms) */
+    function wecke(c) {
+        var p;
+        if (c.state === 'running' || c.state === 'closed' || !c.resume) { return; }
+        try { p = c.resume(); if (p && p.catch) { p.catch(function () { /* naechste Beruehrung */ }); } } catch (e) { /* naechste Beruehrung */ }
+    }
+    ['pointerup', 'touchend', 'click'].forEach(function (typ) { document.addEventListener(typ, function () { if (ctx) { wecke(ctx); } }, true); });
+    /* wartet, bis der Ton wieder laeuft (hoechstens ms), und meldet dann ob */
+    function wennWach(c, ms, fertig) {
+        var bis = Date.now() + ms;
+        (function schau() {
+            if (c.state === 'running' || Date.now() >= bis) { return fertig(c.state === 'running'); }
+            wecke(c); setTimeout(schau, 60);
+        })();
     }
     /* Drei Kanaele mit eigenem Regler im Elternbereich: ton (Geraeusche), sprache (Piko, Familie), musik. Alles, was klingt, geht durch LB.ton.kanal(…).
        Reglerstellung 0–100: 70 = so laut, wie es gebaut ist, 0 = aus, 100 = doppelt. Quadratisch, damit der Weg gleichmaessig klingt. */
@@ -117,11 +132,12 @@
         s.forEach(function (k, i) { if (!t[i] && ohneClip.indexOf(k) < 0) { ohneClip.push(k); } });
         return null;
     }
+    function laden(datei) { return fetch('stimme/' + datei).then(function (r) { if (!r.ok) { throw new Error('Stimme ' + r.status); } return r.arrayBuffer(); }); }
     function holeBuendel(datei) {
         var alle;
         if (!buendel[datei]) {
             alle = Object.keys(buendel); if (alle.length > 5) { delete buendel[alle[0]]; }
-            buendel[datei] = fetch('stimme/' + datei).then(function (r) { if (!r.ok) { throw new Error('Stimme ' + r.status); } return r.arrayBuffer(); });
+            buendel[datei] = laden(datei).catch(function (e) { if (location.protocol === 'file:') { throw e; } return new Promise(function (ok) { setTimeout(ok, 500); }).then(function () { return laden(datei); }); });      /* ein zweiter Versuch, bevor das Geraet spricht (als Datei geoeffnet ist er zwecklos) */
             buendel[datei].catch(function () { delete buendel[datei]; });
         }
         return buendel[datei];
@@ -142,9 +158,14 @@
         if (!c) { return sonst(); }
         redetBis = Date.now() + 2500;               /* laedt noch: gilt schon als "redet" */
         Promise.all(teile.map(function (t) { return holeTeil(c, t); })).then(function (toene) {
-            var ab;
             if (lauf !== sprechLauf) { return; }
-            if (c.state !== 'running') { redetBis = 0; return sonst(); }      /* noch keine Beruehrung */
+            if (c.state === 'running') { return spiele(toene); }
+            if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { redetBis = 0; return sonst(); }      /* noch keine Beruehrung: Wecken ist zwecklos */
+            redetBis = Date.now() + 2000;           /* angehalten oder unterbrochen: erst wecken; das Geraet spricht nur, wenn das nicht gelingt */
+            wennWach(c, 1500, function (wach) { if (lauf !== sprechLauf) { return; } if (wach) { spiele(toene); } else { redetBis = 0; sonst(); } });
+        }).catch(function () { if (lauf === sprechLauf) { redetBis = 0; sonst(); } });
+        function spiele(toene) {
+            var ab;
             ab = c.currentTime + 0.03;
             quellen = toene.map(function (ton) {
                 var q = c.createBufferSource();
@@ -153,7 +174,7 @@
                 return q;
             });
             redetBis = Date.now() + (ab - c.currentTime) * 1000;
-        }).catch(function () { if (lauf === sprechLauf) { redetBis = 0; sonst(); } });
+        }
     }
     function clipsStill() { sprechLauf += 1; redetBis = 0; quellen.forEach(function (q) { try { q.stop(); } catch (e) { /* schon zu Ende */ } }); quellen = []; }
 

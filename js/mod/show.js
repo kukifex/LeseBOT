@@ -4,7 +4,7 @@
    - hintergrund: gezeichnete Szene (Klasse .hi)
    - bewegung:    CSS-Klasse rb-m-<id> am Roboter-SVG (css/s-show.css), einmal abgespielt
    Ein Teil traegt ein Ziel (z): das bekommt man nicht per Zufall, sondern wenn es erreicht ist – der Reiter "Show" zeigt den Stand.
-   Eine neue Sache je Runde: siehe extras.js, LB.an('runde'). */
+   Ein erreichtes Ziel gilt sofort (extras.js: einloesen); sonst eine Ueberraschung je Runde: extras.js, LB.an('runde'). */
 (function () {
     'use strict';
     var LB = window.LB;
@@ -37,7 +37,7 @@
         ['blitze', 'Blitze', n(5, function (i) { return an([-168, 170, -120, 135, 0][i], [-120, -40, 120, 150, -215][i], 'ef-zuck', i, 0.6, BLITZ, i === 4 ? 0.7 : 1.1); }), '', { z: ['momente', 250] }],
         ['planeten', 'Planeten', '<g class="ef-dreh">' + '<circle cx="-185" cy="0" r="24" fill="#ff9a4d"/><path fill="none" style="stroke:#ffe0a8;stroke-width:7" d="M-222,12 Q-185,-14 -148,-12"/><circle cx="150" cy="-130" r="17" fill="#57d2ff"/><circle cx="110" cy="165" r="20" fill="#8cf06a"/><circle cx="116" cy="159" r="6" fill="#5cbf3f"/></g>', '', { z: ['teile', 25] }],
         ['strahlen', 'Helden-Strahlen', '<g class="ef-dreh ef-langsam">' + n(12, function (i) { return '<path fill="' + (i % 2 ? '#ffe23c' : '#fff7c4') + '" fill-opacity=".62" transform="rotate(' + i * 30 + ')" d="M0,0 L-26,-300 L26,-300Z"/>'; }) + '</g>', '', { z: ['runden', 100] }]
-    ];
+    ].concat(LB.effektListe(n, z, an));        /* die weiteren Zeichnungen: js/mod/effekte.js */
 
     /* ---------- Hintergruende: gezeichnet auf 600 × 400, der Boden beginnt bei 285 ---------- */
     function r(x, y, b, h, f, m) { return '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="' + h + '" fill="' + f + '"' + (m || '') + '/>'; }
@@ -139,7 +139,7 @@
         momente: { bild: '⚡', t: function (r) { return r === 1 ? 'Nur noch eine Energiezelle!' : 'Noch ' + r + ' Energiezellen!'; }, ist: function () { return LB.stand.zaehler.lesemomente; }, viele: 'Noch viele Energiezellen!' },
         teile: { bild: '🔧', t: function (r) { return r === 1 ? 'Bau noch ein Teil!' : 'Bau noch ' + r + ' Teile!'; }, ist: function () { return LB.stand.teileGebaut || 0; }, viele: 'Bau noch viele Teile!' },
         album: { bild: '📖', t: function (r) { return r === 1 ? 'Nur noch ein Fund fürs Album!' : 'Noch ' + r + ' Funde fürs Album!'; }, ist: function () { return LB.extras.anzahl(); }, viele: 'Noch viele Funde fürs Album!' },
-        gebiet: { bild: '🗺️', t: function (r, x) { return 'Schaffe das Gebiet ' + x.n + '!'; }, ist: function () { var k = LB.kampagne && LB.kampagne.stand(); return k ? k.gebiet : 0; } }
+        gebiet: { bild: '🗺️', t: function (r, x) { return 'Schaffe das Gebiet ' + LB.kampagne.GEBIETE[x.ziel[1] - 1].n + '!'; }, ist: function () { var k = LB.kampagne && LB.kampagne.stand(); return k ? k.gebiet : 0; } }
     };
     function fort(x) { var Z = ZIEL[x.ziel[0]]; return { bild: Z.bild, ist: Math.min(Z.ist(), x.ziel[1]), soll: x.ziel[1] }; }
     function erreicht(x) { return !!x.ziel && ZIEL[x.ziel[0]].ist() >= x.ziel[1]; }

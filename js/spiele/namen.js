@@ -69,8 +69,8 @@
         if (ziel.ende) { enden().forEach(function (e) { if (e !== ziel.ende) { dazu(ziel.teile, e); } }); }
         return aus;
     }
-    /* Pikos eingebaute Stimme kennt einen festen Vorrat an Namen (LB.clips.namen). Was gesprochen wird, kommt daraus: das Ziel immer,
-       bei 'stimme' auch die beiden anderen. Mit der Stimme des Geraets (oder ohne Vorrat) gibt es jeden Namen. */
+    /* Pikos eingebaute Stimme kennt einen festen Vorrat an Namen (LB.clips.namen). Alle Namen kommen daraus, auch die falschen:
+       Wer angetippt wird, stellt sich vor. Mit der Stimme des Geraets (oder ohne Vorrat) gibt es jeden Namen. */
     var vorratAus = null, vorratListe = [];
     function gesprochen() {
         var C = LB.clips;
@@ -94,9 +94,12 @@
             k = fest && L.filter(function (x) { return x.teile.indexOf(fest.text) >= 0 && !zuletzt[text(x)]; });
             ziel = k && k.length ? LB.wahl(k, rnd) : null;
         }
+        if (!ziel && L.length) {       /* keine der gezogenen Silben passt: lieber irgendein gesprochener Name als einer ohne Aufnahme */
+            k = L.filter(function (x) { return !zuletzt[text(x)]; }); ziel = LB.wahl(k.length ? k : L, rnd); i = S.filter(function (s) { return ziel.teile.indexOf(s.text) >= 0; })[0]; fest = i ? { id: 'nm-' + i.text, text: i.text, g: i.g } : fest;
+        }
         if (!ziel) { return null; }
         da[text(ziel)] = 1;
-        if (alle) {                    /* alle drei sprechen: Nachbarn aus dem Vorrat, je Stufe naeher */
+        if (alle || L.length >= 8) {   /* auch wer aus Versehen angetippt wird, sagt seinen Namen ('Nein! Ich bin …'): Nachbarn aus dem Vorrat, je Stufe naeher */
             L = LB.misch(L.filter(function (x) { return !da[text(x)]; }), rnd).map(function (x) { return { x: x, d: abstand(x, ziel) + (stufe === 1 ? w() * 6 : 0) }; });
             L.sort(function (a, b) { return a.d - b.d; });
             andere = L.slice(0, anzahl - 1).map(function (x) { return x.x; });
@@ -266,7 +269,7 @@
                     return;
                 }
                 k.classList.add('nein');
-                hilfe = R.fehl(a, k, art === 'stimme' ? 'Nein, ich heiße anders!' : 'Nein! Ich bin | ' + name + '!', ['❓', '💨']);
+                hilfe = R.fehl(a, k, art === 'stimme' || (LB.ton.eingebaut() && !LB.ton.teileFuer(name)) ? 'Nein, ich heiße anders!' : 'Nein! Ich bin | ' + name + '!', ['❓', '💨']);
                 R.spaeter(function () {
                     k.classList.remove('nein', 'an'); k.classList.add('aus'); k.disabled = true; zu = false; wahl = -1; nimm.classList.add('leer');
                     if (hilfe) { zeigeHilfe(); } else if (art === 'ruf') { wennStill(0); }

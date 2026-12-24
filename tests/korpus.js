@@ -22,6 +22,9 @@ window.addEventListener('load', function () {
         ['runden', 'momente', 'teile', 'album'].forEach(function (z) { var Z = LB.show.ZIEL[z], r; dazu('satz', Z.viele); for (r = 1; r <= 20; r++) { dazu('satz', Z.t(r)); } });
         LB.belohnung.spiele().forEach(function (s) { var t = s.braucht && LB.robot.teil(s.braucht); if (t) { dazu('satz', t.n); } });
         LB.spiele.hol('mixer').test.kombis(LB.spiele.hol('mixer').test.spielbar()).forEach(function (x) { dazu('mixer', x.text); });
+        /* Schmiede: aus Versehen ein anderes Ding geschmiedet ('Huch, ein Auto!') */
+        LB.inhalt.WOERTER.forEach(function (w) { if (w.silben.length === 2 || w.silben.length === 3) { dazu('satz', LB.spiele.hol('schmiede').test.huch(w)); } });
+        dazu('satz', 'Such die Zettel! Tipp den Code ein und drück auf den Haken.'); dazu('satz', 'Fast! Schau genau hin.');
         dazu('satz', 'Schau in dein Agentenbuch! Wie heißt das Codewort?');
         silben();
         namen();

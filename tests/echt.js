@@ -58,6 +58,11 @@
             pruef('eingebaute Stimme kennt „Uhr“ und „Stuhl“', !!LB.ton.teileFuer('Uhr') && !!LB.ton.teileFuer('Stuhl'));
             LB.ton.sprich('Uhr'); await warte(150); pruef('Piko spricht mit der eingebauten Stimme', LB.ton.redet() && LB.ton.eingebaut());
             r = await bis(function () { return !LB.ton.redet(); }, 5000); pruef('und ist danach wieder still', r);
+            /* Ton angehalten (iPad: Sperre, Anruf, Siri): Piko weckt ihn und spricht selbst, das Geraet springt nicht ein */
+            var n = 0; r = window.speechSynthesis && window.speechSynthesis.speak; if (r) { window.speechSynthesis.speak = function () { n += 1; }; }
+            await LB.ton.audio().suspend(); LB.ton.sprich('Huch, ein Auto!'); await warte(500);
+            pruef('Ton war angehalten: Piko spricht trotzdem mit seiner Stimme (Geraet ' + n + '-mal)', LB.ton.audio().state === 'running' && LB.ton.redet() && n === 0);
+            if (r) { delete window.speechSynthesis.speak; } await bis(function () { return !LB.ton.redet(); }, 5000);
             r = await caches.open('lesebot-stimme').then(function (c) { return c.keys(); }); pruef('Stimme liegt fuer unterwegs auf dem Geraet (' + r.length + ' von ' + LB.clips.b.length + ' Dateien)', r.length === LB.clips.b.length);
         }
         pruef('keine Programmfehler ' + LB.fehler.join(' | '), !LB.fehler.length);

@@ -25,7 +25,7 @@
                     await warte(260);
                     qa('.lesetext').forEach(function (el) {
                         var t = el.textContent.trim();
-                        if (!t || !sichtbar(el) || el.closest('.fx-blase') || /^\d+ von \d+$/.test(t)) { return; }       /* Zaehler sind kein Lesestoff */
+                        if (!t || !sichtbar(el) || el.matches('.nt-wort') || el.closest('.fx-blase') || /^\d+ von \d+$/.test(t)) { return; }       /* Zaehler sind kein Lesestoff; .nt-wort = Wort mit Loch (M_ma) */
                         texte[t] = 1; if (!LB.lernen.lesbar(t)) { fremd[t] = 1; } if (!LB.satz.kurz(t, 5)) { lang[t] = 1; }
                     });
                 }

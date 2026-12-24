@@ -178,7 +178,7 @@
                 zahl('blitz', function (d) { return d.was === 'nochmal'; }) === b0 + 1);
         }
         g0 = gesprochen.length;
-        tippe(q('.rd-ohr')); await warte(STUMM ? 300 : 1200);
+        tippe(q('.rd-ohr')); await warte(STUMM ? 300 : 1200); if (!STUMM) { await bis(function () { return gesprochen.length > g0; }, 4000); }
         pruef(L + '1: Ohr-Knopf sagt die Ansage noch einmal' + (STUMM ? ', das Wort wird wieder gezeigt' : ', danach folgt das Wort'), zahl('anleitung', function (d) { return !d.auto; }) === a0 + 1 &&
             (STUMM ? zeigt() : (gesprochen.length === g0 + 1 && spricht().text === ziel())));
         if (mitWarten) {

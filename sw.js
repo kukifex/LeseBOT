@@ -1,10 +1,10 @@
 /* Service Worker: legt alle Dateien der App auf dem Geraet ab, damit sie ohne Internet laeuft.
    Bei jeder neuen Fassung VERSION hochzaehlen (gleich wie LB.VERSION in js/kern.js) – sonst bleibt das iPad auf dem alten Stand. */
-var VERSION = '0.7.0';
+var VERSION = '0.7.1';
 var CACHE = 'lesebot-' + VERSION;
 /* Pikos Stimme liegt in einem eigenen Speicher: die Dateinamen tragen eine Pruefsumme, eine neue Fassung der App laedt sie also nicht noch einmal */
 var STIMME = 'lesebot-stimme';
-var STIMMEN = ['stimme/s0-31e53ab5.bin', 'stimme/s1-55952c3b.bin', 'stimme/s10-7b33d0cc.bin', 'stimme/s11-9442e290.bin', 'stimme/s12-a3f8347d.bin', 'stimme/s13-c42ed599.bin', 'stimme/s14-b054cc48.bin', 'stimme/s2-8baf8f12.bin', 'stimme/s3-93852bd2.bin', 'stimme/s4-f05b5f90.bin', 'stimme/s5-b09e34bd.bin', 'stimme/s6-5c46b6ef.bin', 'stimme/s7-7025510d.bin', 'stimme/s8-03654eca.bin', 'stimme/s9-6cc5ccff.bin'];
+var STIMMEN = ['stimme/s0-31e53ab5.bin', 'stimme/s1-55952c3b.bin', 'stimme/s10-7b33d0cc.bin', 'stimme/s11-9442e290.bin', 'stimme/s12-a3f8347d.bin', 'stimme/s13-3a5392e4.bin', 'stimme/s14-e3a13c18.bin', 'stimme/s2-6418965b.bin', 'stimme/s3-0219c906.bin', 'stimme/s4-ccdd64ea.bin', 'stimme/s5-16121e93.bin', 'stimme/s6-7b51c0d2.bin', 'stimme/s7-9b5cc2fc.bin', 'stimme/s8-2e8e0f0d.bin', 'stimme/s9-fdd6cfae.bin'];
 var DATEIEN = [
     './',
     'css/app.css',
@@ -78,6 +78,7 @@ var DATEIEN = [
     'js/mod/check.js',
     'js/mod/crew.js',
     'js/mod/desktop.js',
+    'js/mod/effekte.js',
     'js/mod/intro.js',
     'js/mod/musik.js',
     'js/mod/saison.js',

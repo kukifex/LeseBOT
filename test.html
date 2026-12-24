@@ -122,6 +122,7 @@
 <script src="js/mod/check.js"></script>
 <script src="js/mod/crew.js"></script>
 <script src="js/mod/desktop.js"></script>
+<script src="js/mod/effekte.js"></script>
 <script src="js/mod/intro.js"></script>
 <script src="js/mod/musik.js"></script>
 <script src="js/mod/saison.js"></script>
@@ -326,7 +327,7 @@
             var teil = LB.q('.ergebnis .eg-teil[data-teil="ruecken-flieger-s"]', B);
             plaene = LB.qa('.ergebnis [data-plan]', B);
             t('Abschluss: neues Teil als Karte', !!teil && /Neu/.test(teil.textContent), LB.qa('.eg-karte', B).length);
-            t('Abschluss: neues Teil, also kein Extra dazu (eine neue Sache je Runde)', !LB.q('.ergebnis [class*="ex-eg-"]', B) && LB.extras.stand().besitz.length === 0, S.extras.besitz.join(','));
+            t('Abschluss: neues Teil, also keine Überraschung dazu (nur erreichte Erfolge)', LB.extras.stand().besitz.every(function (id) { return LB.extras.nach(id).ziel && LB.show.erreicht(LB.extras.nach(id)); }), S.extras.besitz.join(','));
             t('Abschluss: Tagesauftrag geschafft – Orden und eine Zelle Zugabe', !!LB.q('.ergebnis .ta-orden', B) && !!S.tag.fertig && S.tag.bonus === 0 && S.zellen === 1, JSON.stringify(S.tag) + ' Zellen ' + S.zellen);
             t('Abschluss: zwei Baupläne zur Wahl, ein Knopf Weiter', plaene.length === 2 && LB.qa('.ergebnis [data-w]', B).length === 1, plaene.length);
             klick(teil);

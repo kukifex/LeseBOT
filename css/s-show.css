@@ -12,7 +12,24 @@
 .ef-ring { animation: ef-ring 2.4s linear infinite; } @keyframes ef-ring { 0% { transform: translateY(30px) scale(.8); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateY(-420px) scale(.85); opacity: 0; } }
 .ef-quill { animation: ef-quill 3s ease-out infinite; } @keyframes ef-quill { 0% { transform: scale(.3); opacity: 0; } 25% { opacity: .85; } 100% { transform: translateY(-90px) scale(1.5); opacity: 0; } }
 .ef-zuck { animation: ef-zuck 3s linear infinite; opacity: 0; } @keyframes ef-zuck { 0%, 100%, 12%, 22% { opacity: 0; } 2%, 9%, 14%, 19% { opacity: 1; } }
-.ef-dreh { animation: ef-dreh 9s linear infinite; } .ef-langsam { animation-duration: 40s; } @keyframes ef-dreh { to { transform: rotate(1turn); } }
+/* weitere Bewegungen (js/mod/effekte.js) */
+.ef-ohnedreh { animation-name: ef-auf; } @keyframes ef-auf { 0%, 100% { transform: scale(.4); opacity: 0; } 50% { transform: scale(1.08); opacity: 1; } } .ef-gemach { animation-duration: 3.8s; }
+.ef-taumel { animation: ef-taumel 5.4s linear infinite; } @keyframes ef-taumel { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 7% { opacity: 1; } 35% { transform: translate(22px, 185px) rotate(150deg); } 68% { transform: translate(-18px, 360px) rotate(300deg); } 94% { opacity: 1; } 100% { transform: translate(8px, 530px) rotate(450deg); opacity: 0; } }
+.ef-flug { animation: ef-flug 6.6s linear infinite; } .ef-flugr { animation: ef-flug 7.4s linear infinite reverse; } @keyframes ef-flug { 0% { transform: translate(-270px, 14px); opacity: 0; } 12% { opacity: 1; } 32% { transform: translate(-95px, -20px); } 62% { transform: translate(70px, 18px); } 88% { opacity: 1; } 100% { transform: translate(270px, -14px); opacity: 0; } }
+.ef-flatter { animation: ef-flatter .26s ease-in-out infinite alternate; } .ef-langflatter { animation-duration: .7s; } @keyframes ef-flatter { from { transform: scaleX(1); } to { transform: scaleX(.3); } }
+.ef-schweb { animation: ef-schweb 2.3s ease-in-out infinite alternate; } .ef-sacht { animation-duration: 3.4s; animation-name: ef-sacht; } @keyframes ef-schweb { from { transform: translate(-7px, 16px); } to { transform: translate(7px, -16px); } } @keyframes ef-sacht { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+.ef-huepf { animation: ef-huepf .52s cubic-bezier(.3, 0, .5, 1) infinite alternate; } @keyframes ef-huepf { from { transform: none; } to { transform: translateY(-62px) rotate(-6deg); } }
+.ef-spritz { animation: ef-spritz 2.4s linear infinite; } @keyframes ef-spritz { 0% { transform: scale(.5); opacity: 1; } 25% { transform: translate(calc(var(--x) * .3), -210px); } 45% { transform: translate(calc(var(--x) * .55), -262px); } 70% { transform: translate(calc(var(--x) * .8), -170px); } 95% { opacity: 1; } 100% { transform: translate(var(--x), 0) scale(.8); opacity: 0; } }
+.ef-knall { animation: ef-knall 2.5s cubic-bezier(.1, .6, .4, 1) infinite; } .ef-lang { animation-duration: 3.8s; animation-timing-function: linear; } @keyframes ef-knall { 0% { transform: scale(.3); opacity: 0; } 8% { opacity: 1; } 55% { opacity: 1; } 75%, 100% { transform: translate(var(--x), var(--y)); opacity: 0; } }
+.ef-puls { animation: ef-puls 1.1s ease-in-out infinite alternate; } .ef-versetzt { animation-delay: -.55s; } @keyframes ef-puls { from { transform: scale(.94); opacity: .6; } to { transform: scale(1.05); opacity: 1; } }
+.ef-schwenk { animation: ef-schwenk 2.7s ease-in-out infinite alternate; } @keyframes ef-schwenk { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+.ef-weh { animation: ef-weh 1.5s ease-in-out infinite alternate; } @keyframes ef-weh { from { transform: skewX(-6deg) scaleY(.96); } to { transform: skewX(7deg) scaleY(1.04); } }
+.ef-schlag { animation: ef-schlag .85s ease-in-out infinite alternate; } @keyframes ef-schlag { from { transform: rotate(-7deg) scaleX(1); } to { transform: rotate(9deg) scaleX(.8); } }
+.ef-wirbel { animation: ef-wirbel .75s ease-in-out infinite alternate; } @keyframes ef-wirbel { from { transform: translateX(-24px) rotate(-3deg); } to { transform: translateX(24px) rotate(3deg); } }
+.ef-zittern { animation: ef-zittern .38s steps(2) infinite; } @keyframes ef-zittern { 0% { transform: translateY(-9px) scaleY(1); } 50% { transform: translateY(9px) scaleY(-1); } 100% { transform: translateY(-9px) scaleY(1); } }
+.ef-lid { animation: ef-lid 3.6s linear infinite; } @keyframes ef-lid { 0%, 88%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.06); } }
+.ef-hoch { animation: ef-hoch 3.4s cubic-bezier(.5, 0, .8, 1) infinite; } @keyframes ef-hoch { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(-640px); opacity: 0; } }
+.ef-dreh { animation: ef-dreh 9s linear infinite; } .ef-langsam { animation-duration: 40s; } .ef-schnell { animation-duration: .8s; } .ef-rueck { animation-direction: reverse; } @keyframes ef-dreh { to { transform: rotate(1turn); } }
 
 /* ---------- Hintergruende ---------- */
 .hangar:has(> .hi), .wk-robot { isolation: isolate; }
@@ -45,6 +62,9 @@ svg.hi { display: block; width: 100%; height: 100%; }
 .ex-k-effekt { background: radial-gradient(circle at 50% 45%, #45599f, #17214a); color: #fff; } .ex-effekt { flex: 1; min-height: 0; display: flex; justify-content: center; width: 100%; overflow: hidden; }
 .karte.ex-ziel { background: #26325a; color: #dfe6f7; border-style: dashed; border-color: #7f92cf; box-shadow: none; justify-content: center; gap: 4px; } .ex-ziel .ex-emoji { font-size: 40px; opacity: .55; filter: grayscale(.4); flex: 1; }
 .ex-ziel .ex-hi, .ex-ziel .ex-effekt { opacity: .4; filter: grayscale(.7); }
+/* ueber 50 Effekte im Reiter: gezeichnet wird nur, was zu sehen ist, und Gesperrtes steht still */
+.ex-k-effekt .ex-effekt { content-visibility: auto; contain-intrinsic-size: auto 150px; } .ex-ziel .ef * { animation-play-state: paused !important; }
+.ex-mehr { font: 700 14px/1 var(--spiel); color: #4a5a86; }
 .ex-balken { width: 92%; height: 12px; border-radius: 6px; background: #10183a; border: 2px solid #7f92cf; overflow: hidden; } .ex-balken i { display: block; height: 100%; background: linear-gradient(90deg, var(--gelb), var(--orange)); }
 .ex-stand { font: 700 15px var(--spiel); }
 
