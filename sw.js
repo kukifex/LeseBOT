@@ -1,6 +1,6 @@
 /* Service Worker: legt alle Dateien der App auf dem Geraet ab, damit sie ohne Internet laeuft.
    Bei jeder neuen Fassung VERSION hochzaehlen (gleich wie LB.VERSION in js/kern.js) – sonst bleibt das iPad auf dem alten Stand. */
-var VERSION = '0.8.2';
+var VERSION = '0.8.3';
 var CACHE = 'lesebot-' + VERSION;
 /* Pikos Stimme liegt in einem eigenen Speicher: die Dateinamen tragen eine Pruefsumme, eine neue Fassung der App laedt sie also nicht noch einmal */
 var STIMME = 'lesebot-stimme';
@@ -71,6 +71,7 @@ var DATEIEN = [
     'js/extras.js',
     'js/familie.js',
     'js/fernwelt.js',
+    'js/frisch.js',
     'js/hangar.js',
     'js/inhalt.js',
     'js/kampagne.js',
@@ -159,8 +160,10 @@ var DATEIEN = [
     'stimme/index.js'
 ];
 self.addEventListener('install', function (e) {
-    e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(DATEIEN); }).then(stimmeHolen).then(function () { return self.skipWaiting(); }));
+    e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(DATEIEN.map(function (d) { return new Request(d, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
+/* Die Stimme (viele MB) kommt erst nach dem Start, damit sie eine neue Fassung nicht aufhaelt (js/frisch.js schickt die Nachricht) */
+self.addEventListener('message', function (e) { if (e.data === 'nachladen') { e.waitUntil(stimmeHolen()); } });
 /* fehlende Stimm-Dateien holen, alte wegwerfen; klappt eine nicht, kommt sie beim ersten Gebrauch */
 function stimmeHolen() {
     return caches.open(STIMME).then(function (c) {
@@ -172,17 +175,32 @@ function stimmeHolen() {
     }).catch(function () { /* ohne Vorrat geht es auch */ });
 }
 self.addEventListener('activate', function (e) {
+    var gabAlte = false;
     e.waitUntil(caches.keys().then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return k.indexOf('lesebot-') === 0 && k !== CACHE && k !== STIMME; }).map(function (k) { return caches.delete(k); }));
-    }).then(function () { return self.clients.claim(); }));
+        return Promise.all(keys.filter(function (k) { return k.indexOf('lesebot-') === 0 && k !== CACHE && k !== STIMME; }).map(function (k) { gabAlte = true; return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); }).then(function () { return gabAlte ? alteSeiten() : null; }));
 });
+// Pages of versions before frisch.js do not know how to renew themselves: whoever does not answer is loaded again, once.
+function alteSeiten() {
+    return self.clients.matchAll({ type: 'window' }).then(function (l) {
+        return Promise.all(l.map(function (s) {
+            return new Promise(function (ok) {
+                var k = new MessageChannel(), uhr = setTimeout(function () { try { if (s.navigate) { s.navigate(s.url).catch(function () { /* next start */ }); } } catch (e) { /* next start */ } ok(); }, 1500);
+                k.port1.onmessage = function () { clearTimeout(uhr); ok(); };
+                s.postMessage({ frisch: 'neu' }, [k.port2]);
+            });
+        }));
+    });
+}
 self.addEventListener('fetch', function (e) {
-    if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) { return; }
+    if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin || /\/sw\.js$/.test(new URL(e.request.url).pathname)) { return; }
     /* Startseite und App-Symbole: zuerst aus dem Netz (frische Fassung, frisches Symbol beim Hinzufuegen zum Home-Bildschirm),
        nur ohne Netz aus dem Speicher. Bis 0.3.1 kam alles zuerst aus dem Speicher – dann sah das Geraet die alte Seite mit den
        alten, kaputten Symbolen, bis zweimal neu geladen wurde (22.12.2026). Alles andere: zuerst aus dem Speicher (schnell, offline). */
     var pfad = new URL(e.request.url).pathname;
-    if (e.request.mode === 'navigate' || /\/(index\.html)?$/.test(pfad) || /\/img\/symbol-|manifest\.webmanifest$/.test(pfad)) {
+    /* Seit 0.8.3 kommt die Startseite wieder aus dem Speicher: frisch aus dem Netz passte sie nach einem Update nicht zu den gespeicherten
+       Skripten. Um die neue Fassung kuemmert sich js/frisch.js, immer mit allen Dateien auf einmal. */
+    if (/\/img\/symbol-|manifest\.webmanifest$/.test(pfad)) {
         e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(function (antwort) {
             if (antwort && antwort.ok) { var kopie = antwort.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, kopie); }); }
             return antwort;

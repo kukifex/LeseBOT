@@ -146,21 +146,12 @@
         neueFassung = true;
         LB.melde('fassung', {});
     }
+    /* js/frisch.js (dieselbe Datei in allen Apps): mit Internet immer die neueste Fassung, ihre Nummer klein links oben im Hangar. Mitten im Spiel
+       wird nie neu geladen; dann sagen Hangar und Elternbereich wie bisher Bescheid. */
     function dienst() {
-        if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) { return; }
-        var sw = navigator.serviceWorker, hatte = !!sw.controller;      /* beim allerersten Laden ist es keine "neue" Fassung */
-        function beobachte(w) {
-            if (!w) { return; }
-            w.addEventListener('statechange', function () { if (hatte && (w.state === 'installed' || w.state === 'activated')) { fassungNeu(); } });
-        }
-        sw.register('sw.js').then(function (reg) {
-            if (hatte && reg.waiting) { fassungNeu(); }
-            beobachte(reg.installing);
-            reg.addEventListener('updatefound', function () { beobachte(reg.installing); });
-            /* bleibt die App tagelang offen, beim Zurueckkommen nach einer neuen Fassung schauen */
-            document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { reg.update().catch(function () { /* ohne Netz */ }); } catch (e) { /* egal */ } } });
-        }).catch(function () { /* ohne Offline weiter */ });
-        sw.addEventListener('controllerchange', function () { if (hatte) { fassungNeu(); } });
+        if (!window.FRISCH) { return; }
+        window.FRISCH.start({ version: LB.VERSION, aktiv: /^https?:$/.test(location.protocol), neu: fassungNeu,
+            ruhig: function () { return aktuell === 'hangar' && !document.querySelector('.dialog, .hg-dialog'); } });
     }
 
     /* Karten fuer den Abschluss-Bildschirm nach einer Runde: fn() liefert nichts oder { html, klick(element)?, rang? } */

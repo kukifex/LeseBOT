@@ -359,7 +359,7 @@
         }).then(function () {
             t('Ablauf: nach dem Abschluss gleich der Hangar (kein „Neues Teil“, keine Bauplan-Wahl, kein Extra-Bildschirm)', LB.app.aktuell() === 'hangar' && !(S.zeigen || []).length, LB.app.aktuell());
             t('Ablauf: Hangar zeigt den neuen Bauplan und die Marke des Tagesauftrags (geschafft)', !!S.bauplan && !!LB.q('.hg-seite .plan', B) && !!LB.q('.ta-marke.fertig', B));
-            t('Hangar: Fassung klein in der Ecke', !!LB.q('.hg-fassung', B) && LB.q('.hg-fassung', B).textContent === LB.VERSION);
+            t('Fassung zeigt js/frisch.js, nicht mehr der Hangar', !LB.q('.hg-fassung', B));
             /* Bewegung: die Animationen sind da und veraendern die Figur (auf Zeitpunkt 400 ms gespult) */
             var arm = LB.q('.hg-robot .rb-arm', B), anim = arm ? arm.getAnimations() : [];
             anim.forEach(function (x) { x.pause(); x.currentTime = 1400; });

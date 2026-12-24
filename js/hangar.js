@@ -70,8 +70,7 @@
             '<button class="knopf spass' + (S.akku > 0 ? '' : ' leer') + '" data-halle="1"><span class="ic">🎮</span><span class="wort">Spiele</span>' +
             (offeneSpass ? '<span class="preis">🔋</span>' : '') + '</button></div>' +
             '<div class="hg-klein' + (sichtbare.length > 6 ? ' viele' : '') + '" style="' + kleinStil + '">' + klein + '</div>' +
-            (LB.app.neueFassung() ? '<div class="hg-neufassung">' + FASSUNG_TEXT + '</div>' : '') +
-            '<div class="hg-fassung">' + LB.esc(LB.VERSION) + '</div></div>';
+            (LB.app.neueFassung() ? '<div class="hg-neufassung">' + FASSUNG_TEXT + '</div>' : '') + '</div>';       /* die Fassung zeigt js/frisch.js */
 
         B.addEventListener('click', function (e) {
             var k = e.target.closest('button'); if (!k) { return; }
